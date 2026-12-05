@@ -327,7 +327,7 @@
     <!-- ============================================================ 02 the method -->
     <div class="kicker"><span class="num" style="color:var(--meth)">02</span><span class="name">THE METHOD</span><span class="rule"></span></div>
     <section class="card" aria-labelledby="method">
-      <h2 id="method">The gap enters early and moves with the water</h2>
+      <h2 id="method">The per-block increase peaks early and shifts with turbidity</h2>
       <p>AquaProbe renders the water, then probes every block. Averaged over conditions, the cumulative gap saturates near
         the output, while the per-block increase peaks early. Across conditions, the peak moves to earlier blocks as the
         water gets more turbid.</p>
@@ -388,22 +388,22 @@
 
       <div class="trio">
         <div class="tile" style="background:var(--t-grey)">
-          <h3>The increase predicts utility</h3>
+          <h3>The per-block increase tracks utility</h3>
           <div class="v"><span style="color:var(--evidt)"><i>ρ</i> = 0.82</span> · <span style="color:var(--muted)">−0.71</span></div>
           <div class="ci">per-block increase [0.47, 0.95] · cumulative gap; Spearman with the mIoU gain from adapting one block at a time (12 blocks)</div>
         </div>
         <div class="tile" style="background:var(--t-grey)">
-          <h3>So rank follows it</h3>
+          <h3>The profile sets each block’s rank</h3>
           <div class="eq" style="font-size:19px;margin:6px 0 8px;padding:10px 6px;background:#fff" role="math"
             aria-label="r tilde of block l equals R total times the averaged increase of block l to the power gamma, divided by the sum over blocks j of the averaged increase to the power gamma; gamma equals 1">
             <div class="row" aria-hidden="true"><span><i>r̃</i><sup>(ℓ)</sup> = <i>R</i><sub>tot</sub></span>
               <span class="frac"><span class="n">(Δ<span class="bar-over"><i>G</i></span><sup>(ℓ)</sup>)<sup>γ</sup></span>
                 <span class="d">Σ<sub><i>j</i></sub> (Δ<span class="bar-over"><i>G</i></span><sup>(<i>j</i>)</sup>)<sup>γ</sup></span></span></div>
           </div>
-          <div class="ci">γ = 1, same total rank as uniform LoRA (96). Rank goes to blocks 2–6; the two deepest blocks get none.</div>
+          <div class="ci">γ = 1, same total rank as uniform LoRA (96). Rank concentrates on blocks 2–6; the two deepest blocks get none.</div>
         </div>
         <div class="tile" style="background:var(--t-grey)">
-          <h3>It transfers at the same budget</h3>
+          <h3>The gains transfer at the same budget</h3>
           <div class="v">66.4 → 67.9</div>
           <div class="ci">SAM ViT-B on SUIM</div>
           <div class="v" style="margin-top:6px">44.1 → 45.6</div>
@@ -413,7 +413,7 @@
 
       <figure style="margin-top:26px">
         <img src="static/images/fig_validity_allocation.png" width="2000" height="496" loading="lazy"
-          alt="Left: scatter of single-block adaptation utility in mIoU against the mean per-block increase for the 12 DINOv2 blocks, rising with the increase, rho 0.82. Right: assigned rank per block at a total rank of 96 for AquaProbe, AdaLoRA, uniform and the reversed profile; AquaProbe puts rank on blocks 2 to 6 and none on the two deepest blocks.">
+          alt="Left: scatter of single-block adaptation utility in mIoU against the mean per-block increase for the 12 DINOv2 blocks, rising with the increase, rho 0.82. Right: assigned rank per block at a total rank of 96 for AquaProbe, AdaLoRA, uniform and the reversed profile; AquaProbe concentrates rank on blocks 2 to 6 and gives none to the two deepest blocks.">
         <figcaption>Left: single-block utility against the mean per-block increase (points are blocks; “marginal” in the
           plot). Right: where each strategy puts rank at a total rank of 96.</figcaption>
       </figure>
@@ -429,11 +429,11 @@
       <div class="materials">
         <a class="material" href="static/pdf/poster.pdf">
           <div class="thumb"><img src="static/images/poster_thumb.jpg" width="1000" height="708" alt="Thumbnail of the A0 poster" loading="lazy"></div>
-          <div class="cap"><strong>Poster (A0)</strong><span>PDF, 1.6 MB ↓</span></div>
+          <div class="cap"><strong>Poster (A0)</strong><span>PDF, 1.7 MB ↓</span></div>
         </a>
         <a class="material" href="static/pdf/slides.pdf">
           <div class="thumb"><img src="static/images/slides_thumb.jpg" width="1000" height="563" alt="Thumbnail of the title slide" loading="lazy"></div>
-          <div class="cap"><strong>Slides (11 slides)</strong><span>PDF, 1.5 MB ↓</span></div>
+          <div class="cap"><strong>Slides (11 slides)</strong><span>PDF, 1.7 MB ↓</span></div>
         </a>
       </div>
     </section>
