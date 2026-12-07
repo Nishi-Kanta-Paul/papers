@@ -5,191 +5,301 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AquaProbe: Efficient Adaptation of Frozen Vision Models for Underwater Images · WACVW 2027</title>
 <meta name="description" content="AquaProbe measures where the underwater domain gap grows inside a frozen vision encoder and gives those blocks the LoRA rank: +1.9 mIoU on SUIM at the same 0.59 M adapter parameters. WACVW 2027, 5th Workshop on Maritime Computer Vision (MaCVi).">
+<meta name="theme-color" content="#142D46">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AquaProbe: Efficient Adaptation of Frozen Vision Models for Underwater Images">
 <meta property="og:description" content="Measure where the underwater gap grows inside a frozen encoder, and put the LoRA rank there: +1.9 mIoU on SUIM at the same 0.59 M adapter parameters. WACVW 2027, 5th Workshop on Maritime Computer Vision (MaCVi).">
 <meta property="og:image" content="https://nishi-kanta-paul.github.io/papers/aquaprobe/static/images/fig_probe.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
   :root {
-    --navy: #142D46; --ink: #1E293B; --muted: #526077; --line: #D3DCE6; --page: #EEF2F6;
-    --prob: #2563EB; --meth: #6B21A8; --evid: #D97706; --evidt: #B45309; --adv: #A6555E; --base: #94A3B8; --routed: #EEC28F;
-    --sky: #BFD7F2; --warm: #E8AD6A;
-    --t-prob: #EBF1FD; --t-meth: #F2EBF7; --t-evid: #FBF3E8; --t-navy: #EAECEE; --t-grey: #F1F2F4; --t-base: #F5F7F9;
-    --radius: 10px; --maxw: 1120px;
+    --navy: #142D46; --ink: #1E293B; --muted: #526077; --line: #D3DCE6; --sky: #BFD7F2; --mist: #F4F7FA;
+    --aqua: #D99A4E; --unif: #8A8A8A; --ada: #4E9B94; --rev: #4A7BA7;
+    --dino: #4A7BA7; --clip: #4E9B94; --sam: #D99A4E;
+    --red: #C1584A; --green: #5C9668; --blue: #4E74B2;
+    --hl: #D97706;
+    --maxw: 1040px; --prose: 780px;
+    --sans: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --serif: "Source Serif 4", "STIX Two Text", "Times New Roman", serif;
     color-scheme: light;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body {
-    margin: 0; background: var(--page); color: var(--ink);
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased;
-  }
-  a { color: var(--prob); }
+  body { margin: 0; background: #fff; color: var(--ink); font-family: var(--sans); font-size: 18px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: #2563EB; }
   img { display: block; max-width: 100%; height: auto; }
-  :focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--hl); outline-offset: 3px; }
   .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
   sup { font-size: .62em; line-height: 0; }
-  .skip { position: absolute; left: -999px; top: 8px; background: #fff; color: var(--navy); padding: 8px 12px; border-radius: 6px; z-index: 10; }
+  sub { font-size: .7em; line-height: 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .skip { position: absolute; left: -999px; top: 8px; background: #fff; color: var(--navy); padding: 8px 12px; z-index: 60; }
   .skip:focus { left: 8px; }
-
-  /* ---------------------------------------------------------------- hero */
-  .hero { position: relative; background: var(--navy); color: #fff; text-align: center; padding: 56px 0 50px; }
-  .hero::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px;
-    background: linear-gradient(90deg, var(--prob) 0 33.33%, var(--meth) 33.33% 66.66%, var(--evid) 66.66% 100%);
-  }
-  .venue { display: inline-block; margin-bottom: 14px; font-size: 14px; font-weight: 700; letter-spacing: .14em; color: var(--sky); }
-  h1 { margin: 0; font-size: clamp(38px, 6.2vw, 66px); line-height: 1.06; font-weight: 800; letter-spacing: -.01em; }
-  .subtitle { margin: 10px 0 24px; font-size: clamp(20px, 2.8vw, 30px); line-height: 1.25; font-weight: 700; color: var(--sky); text-wrap: balance; }
-  .authors { margin: 0; font-size: 19px; font-weight: 700; }
-  .authors span { white-space: nowrap; margin: 0 8px; }
-  .affil { margin: 6px 0 0; font-size: 15px; color: var(--sky); }
-  .affil span { white-space: nowrap; margin: 0 10px; }
-  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px;
-    background: #fff; color: var(--navy); border: 2px solid #fff;
-    font-size: 15px; font-weight: 700; text-decoration: none; transition: background .15s, color .15s;
-  }
-  .btn:hover { background: transparent; color: #fff; }
   .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* ---------------------------------------------------------------- layout */
-  main { padding: 36px 0 12px; }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 32px; margin-bottom: 24px; }
-  .tile { border-radius: 8px; padding: 16px 20px; }
-  h2 { margin: 0 0 12px; font-size: 28px; line-height: 1.2; color: var(--navy); }
-  h3 { margin: 0 0 8px; font-size: 19px; line-height: 1.3; color: var(--navy); }
+  /* ---------------------------------------------------------------- header */
+  .hero { background: var(--navy); color: #fff; text-align: center; padding: 38px 0 44px; }
+  .hero .conf { height: 64px; width: auto; margin: 0 auto 14px; }
+  .venue { margin: 0 0 16px; font-size: 16px; font-weight: 600; color: var(--sky); }
+  h1 { margin: 0; font-size: clamp(42px, 7vw, 72px); line-height: 1.05; font-weight: 800; letter-spacing: -.01em; }
+  .subtitle { margin: 10px 0 24px; font-size: clamp(21px, 3vw, 30px); line-height: 1.25; font-weight: 600; color: var(--sky); }
+  .authors { margin: 0; font-size: 20px; font-weight: 700; }
+  .authors span { white-space: nowrap; margin: 0 9px; }
+  .affil { margin: 6px 0 0; font-size: 16px; color: var(--sky); }
+  .affil span { white-space: nowrap; margin: 0 10px; }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 19px; border-radius: 999px; background: #fff; color: var(--navy); border: 2px solid #fff; font-size: 16px; font-weight: 700; text-decoration: none; transition: background .15s, color .15s; }
+  .btn:hover { background: transparent; color: #fff; }
+
+  /* ---------------------------------------------------------------- sticky section nav */
+  .topnav { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.94); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--line); }
+  .topnav .wrap { display: flex; align-items: center; gap: 18px; height: 54px; }
+  .brand { flex: none; color: var(--navy); font-weight: 800; font-size: 17px; text-decoration: none; }
+  .navlinks { display: flex; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+  .navlinks::-webkit-scrollbar { display: none; }
+  .navlinks a { padding: 5px 10px; border-radius: 6px; color: var(--muted); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: color .15s, background .15s; }
+  .navlinks a:hover { color: var(--navy); }
+  .navlinks a[aria-current="true"] { color: var(--navy); background: #E8EEF5; }
+  .navpaper { flex: none; padding: 5px 14px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; }
+  @media (max-width: 900px) { .brand { display: none; } }
+  @media (max-width: 520px) { .navpaper { display: none; } .topnav .wrap { padding-right: 0; } }
+
+  /* ---------------------------------------------------------------- page sections */
+  main { padding: 0 0 8px; }
+  section { margin: 0 0 56px; scroll-margin-top: 70px; }
+  h2 { margin: 0 0 18px; padding-bottom: 6px; border-bottom: 2px solid var(--navy); font-size: 29px; line-height: 1.2; color: var(--navy); font-weight: 700; }
+  h3 { margin: 24px 0 8px; font-size: 19px; color: var(--navy); }
   p { margin: 0 0 12px; }
-  p:last-child { margin-bottom: 0; }
+  .prose { max-width: var(--prose); }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li + li { margin-top: 4px; }
   .muted { color: var(--muted); }
-  .small { font-size: 14.5px; }
-  .label { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-  .kicker { display: flex; align-items: center; gap: 12px; margin: 48px 0 16px; }
-  .kicker .num { font-size: 28px; font-weight: 800; line-height: 1; }
-  .kicker .name { font-size: 15px; font-weight: 800; letter-spacing: .12em; color: var(--navy); }
-  .kicker .rule { flex: 1; height: 1px; background: var(--line); }
-  .split { display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: start; }
-  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } .card { padding: 22px 20px; } }
-  .split > *, .figrow > *, .tiles > *, .trio > *, .pair > * { min-width: 0; }
+  .small { font-size: 16px; }
+  .lead { font-weight: 700; color: var(--navy); }
+  figure { margin: 0 0 8px; }
+  figcaption, .caption { margin-top: 10px; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+  figcaption b { color: var(--ink); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+  .split.wide-l { grid-template-columns: 1.35fr 1fr; }
+  .split > * { min-width: 0; }
+  @media (max-width: 780px) { .split, .split.wide-l { grid-template-columns: 1fr; gap: 28px; } }
+  a.zoom { display: block; cursor: zoom-in; }
+  a.zoom img { transition: opacity .15s; }
+  a.zoom:hover img { opacity: .9; }
+  .ovl { text-decoration: overline; text-decoration-thickness: 1px; }
 
-  figure { margin: 0; }
-  figcaption { margin-top: 12px; text-wrap: pretty; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+  /* scroll reveal: only when JS runs and motion is allowed */
+  .reveal { transition: opacity .6s ease, transform .6s ease; }
+  .js .reveal:not(.in) { opacity: 0; transform: translateY(18px); }
+  .grow { transition: clip-path 1.1s cubic-bezier(.2,.7,.2,1) .15s; clip-path: inset(-60px); }
+  .js .reveal:not(.in) .grow { clip-path: inset(0 100% 0 0); }
 
-  /* ---------------------------------------------------------------- TL;DR + key numbers */
-  .tldr { font-size: 20px; line-height: 1.5; }
-  .tldr strong { color: var(--navy); }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
-  .stat { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; min-width: 0; }
-  .stat .v { font-size: 30px; font-weight: 800; line-height: 1.1; color: var(--navy); white-space: nowrap; }
-  .stat .v.evid { color: var(--evidt); }
-  .stat .v .arr { font-weight: 400; }
-  .stat .l { margin-top: 8px; font-size: 14.5px; color: var(--muted); }
-  @media (max-width: 960px) { .stats { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 520px) { .stats { grid-template-columns: 1fr; } }
-
-  /* ---------------------------------------------------------------- problem: tiles, equations, setup */
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0 16px; }
-  @media (max-width: 620px) { .pair { grid-template-columns: 1fr; } }
-  .eq { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 14px 0 12px; padding: 16px; border-radius: 8px;
-        background: var(--t-grey); font-family: "Times New Roman", Times, serif; font-size: 23px; line-height: 1.3; text-align: center; }
-  .eq i { font-style: italic; }
-  .eq sup, .eq sub { font-size: .66em; }
-  .eq .row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 6px; }
-  .frac { display: inline-flex; flex-direction: column; text-align: center; vertical-align: middle; }
-  .frac .n { padding: 0 8px 3px; border-bottom: 2px solid var(--ink); }
-  .frac .d { padding: 3px 8px 0; }
-  .bar-over { display: inline-block; position: relative; }
-  .bar-over::before { content: ""; position: absolute; left: 8%; right: 8%; top: .08em; border-top: 1.5px solid currentColor; }
-  .setup dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 12px 0 0; font-size: 15.5px; }
-  .setup dt { font-weight: 700; color: var(--navy); }
-  .setup dd { margin: 0; }
-  .datasets { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .datasets > * { min-width: 0; }
-  .datasets .v { font-size: 30px; font-weight: 800; line-height: 1.15; color: var(--navy); }
-  @media (max-width: 520px) { .eq { font-size: 18px; padding: 12px 8px; } .datasets .v { font-size: 26px; } .setup dl { grid-template-columns: 1fr; gap: 0; } .setup dd { margin-bottom: 6px; } }
-
-  /* ---------------------------------------------------------------- method tiles */
-  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0 24px; }
-  .tiles .v { font-size: 34px; font-weight: 800; line-height: 1.15; color: var(--meth); }
-  @media (max-width: 860px) { .tiles { grid-template-columns: 1fr; } }
-
-  /* ---------------------------------------------------------------- chart: change from uniform LoRA */
-  .chart-title { margin-bottom: 4px; font-weight: 700; }
-  .chart-sub { margin-bottom: 14px; font-size: 14.5px; color: var(--muted); }
-  .dv-row { display: grid; grid-template-columns: 150px 44px 1fr; align-items: center; gap: 10px; height: 44px; }
-  .dv-name { font-weight: 700; font-size: 15.5px; line-height: 1.2; }
-  .dv-abs { text-align: right; color: var(--muted); font-size: 15px; }
-  .dv-track { position: relative; height: 100%; }
-  .dv-track::before { content: ""; position: absolute; left: var(--zero); top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
-  .dv-bar { position: absolute; top: 7px; bottom: 7px; cursor: default; }
-  .dv-bar.pos { left: var(--zero); border-radius: 0 4px 4px 0; }
-  .dv-bar.neg { right: calc(100% - var(--zero)); border-radius: 4px 0 0 4px; }
-  .dv-val { position: absolute; top: 50%; transform: translateY(-50%); font-size: 18px; font-weight: 800; white-space: nowrap; pointer-events: none; }
-  .dv-bar.pos .dv-val { left: calc(100% + 6px); }
-  .dv-bar.neg .dv-val { right: calc(100% + 6px); }
-  .dv-bar:hover { filter: brightness(1.06); }
-  .dv-bar:hover::after, .dv-bar:focus-visible::after {
-    content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
-    padding: 6px 10px; border-radius: 6px; background: var(--ink); color: #fff;
-    font-size: 13px; font-weight: 600; white-space: nowrap; pointer-events: none; z-index: 3;
-  }
-  .dv-axis { display: grid; grid-template-columns: 150px 44px 1fr; gap: 10px; margin-top: 2px; font-size: 13px; color: var(--muted); }
-  .dv-axis span:last-child { position: relative; height: 16px; }
-  .dv-axis b { position: absolute; left: var(--zero); transform: translateX(-50%); font-weight: 400; }
+  /* ---------------------------------------------------------------- segmented toggles */
+  .seg-toggle { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+  .seg-toggle button { display: inline-flex; align-items: center; gap: 0; padding: 7px 15px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 15.5px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+  .seg-toggle button:hover { background: #EEF2F7; }
+  .seg-toggle button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+  .seg-toggle button[aria-pressed="true"] .dot { box-shadow: 0 0 0 2px #fff; }
+  .dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; flex: none; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-bottom: 18px; }
+  .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .ctl-l { font-size: 15px; font-weight: 700; color: var(--muted); }
+  .hint { font-size: 15.5px; color: var(--muted); }
+  select { padding: 7px 34px 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 15.5px; font-weight: 700; }
   @media (max-width: 520px) {
-    .dv-row, .dv-axis { grid-template-columns: 96px 36px 1fr; gap: 6px; }
-    .dv-name { font-size: 13.5px; } .dv-abs { font-size: 13.5px; } .dv-val { font-size: 15px; }
+    .seg-toggle { display: flex; width: 100%; border-radius: 12px; }
+    .seg-toggle button { flex: 1; justify-content: center; padding: 7px 4px; border-radius: 9px; font-size: 14.5px; }
+    .ctl { width: 100%; }
+    .long { display: none; }
+    .seg-toggle { flex-wrap: nowrap; }
+    .seg-toggle .dot { display: none; }
   }
-  details { margin-top: 12px; font-size: 14.5px; }
-  summary { cursor: pointer; color: var(--muted); }
-  .tablewrap { overflow-x: auto; }
-  table { border-collapse: collapse; margin-top: 10px; font-size: 14.5px; }
-  th, td { padding: 6px 14px; border-bottom: 1px solid var(--line); text-align: left; }
-  td.num, th.num { text-align: right; }
-  .side { display: grid; gap: 14px; }
-  .side .v { font-size: 34px; font-weight: 800; line-height: 1.15; }
-  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
-  .trio .v { font-size: 24px; font-weight: 800; line-height: 1.25; color: var(--navy); }
-  .trio .ci { font-size: 13.5px; color: var(--muted); }
-  @media (max-width: 860px) { .trio { grid-template-columns: 1fr; } }
 
-  /* ---------------------------------------------------------------- takeaway boxes (as on the poster) */
-  .takeaway { margin: 0 0 8px; padding: 14px 22px; border: 2px solid; border-radius: 8px; background: #fff; text-align: center; font-size: 18px; line-height: 1.5; text-wrap: balance; }
-  .takeaway strong { font-weight: 700; }
-  .tk-prob { border-color: var(--prob); } .tk-prob strong { color: var(--prob); }
-  .tk-meth { border-color: var(--meth); } .tk-meth strong { color: var(--meth); }
-  .tk-evid { border-color: var(--evid); } .tk-evid strong { color: var(--evidt); }
+  /* ---------------------------------------------------------------- interactive overview */
+  .band { background: var(--mist); border-bottom: 1px solid var(--line); padding: 40px 0 36px; margin-bottom: 48px; }
+  .demo { display: grid; grid-template-columns: .82fr 26px 1.3fr 26px .8fr 26px 1.08fr; align-items: start; }
+  .stage { min-width: 0; }
+  .stage-h { display: flex; align-items: center; gap: 8px; min-height: 26px; margin-bottom: 8px; font-size: 15.5px; font-weight: 700; color: var(--navy); line-height: 1.2; }
+  .step { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--navy); color: #fff; font-size: 13px; }
+  .arrow { align-self: center; justify-self: center; color: var(--muted); margin-top: 34px; }
+  .arrow .icon { width: 20px; height: 20px; }
+  .note { margin-top: 6px; font-size: 14.5px; line-height: 1.4; color: var(--muted); }
+  .note b { color: var(--ink); }
+  .pair { display: grid; gap: 8px; }
+  .pair figure { margin: 0; position: relative; }
+  .pair img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--line); }
+  .tag { position: absolute; left: 6px; top: 6px; padding: 1px 7px; background: rgba(20,45,70,.82); color: #fff; font-size: 13px; font-weight: 700; font-family: var(--serif); font-style: italic; }
+  .cmp { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid var(--line); background: #ddd; --cut: 50%; touch-action: pan-y; }
+  .cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cmp-top { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--cut)); }
+  .cmp-top img { opacity: 0; transition: opacity .45s ease; }
+  .cmp-top img.on { opacity: 1; }
+  .cmp-line { position: absolute; top: 0; bottom: 0; left: var(--cut); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(20,45,70,.35); pointer-events: none; }
+  .cmp-line::after { content: "\2194"; position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--navy); font-size: 17px; font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  .cmp-lab { position: absolute; top: 6px; padding: 1px 7px; background: rgba(20,45,70,.82); color: #fff; font-size: 13px; font-weight: 700; pointer-events: none; }
+  .cmp-lab.l { left: 6px; } .cmp-lab.r { right: 6px; }
+  .cmp input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+  .cmp input:focus-visible + .cmp-line::after { outline: 3px solid var(--hl); }
+  .surv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; height: 150px; padding: 0 4px; border-bottom: 1.5px solid var(--ink); background: repeating-linear-gradient(to top, transparent 0 calc(50% - 1px), var(--line) calc(50% - 1px) 50%); }
+  .surv div { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+  .surv i { display: block; height: calc(var(--v) * 100%); transition: height .6s cubic-bezier(.2,.7,.2,1); border-radius: 3px 3px 0 0; }
+  .surv-x { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 3px 4px 0; font-size: 14px; text-align: center; }
+  .surv-x b { display: block; font-size: 15px; }
+  .pbars { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; align-items: end; height: 150px; border-bottom: 1.5px solid var(--ink); }
+  .pbars i { display: block; height: calc(var(--v) / 0.06 * 100%); min-height: 1px; background: #A9BCD0; border-radius: 2px 2px 0 0; transition: height .6s cubic-bezier(.2,.7,.2,1), background .3s; }
+  .pbars i.pk { background: var(--navy); }
+  .pbars-x { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; padding-top: 3px; font-size: 11.5px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+  .pbars-x span.pk { color: var(--navy); font-weight: 800; }
+  .agg { display: grid; grid-template-columns: 190px 1fr 170px; align-items: center; gap: 16px; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .agg-l { font-size: 15.5px; font-weight: 700; color: var(--navy); line-height: 1.3; }
+  .agg-l span { display: block; font-weight: 400; color: var(--muted); font-size: 14.5px; }
+  .track { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+  .track span { display: grid; place-items: center; height: 38px; background: #fff; border: 1px solid var(--line); font-size: 14px; font-weight: 700; color: var(--muted); transition: background .35s, color .35s, border-color .35s; }
+  .track span.band2 { background: #E6EDF5; }
+  .track span.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .agg-r { font-size: 16px; line-height: 1.35; }
+  .agg-r b { display: block; font-size: 22px; color: var(--navy); }
+  .provenance { margin: 18px 0 0; font-size: 14.5px; color: var(--muted); max-width: 900px; }
+  @media (max-width: 860px) {
+    .demo { grid-template-columns: 1fr 1fr; gap: 22px 16px; }
+    .demo .arrow { display: none; }
+    .agg { grid-template-columns: 1fr; gap: 8px; }
+  }
+  @media (max-width: 600px) {
+    .demo .stage.s1, .demo .stage.s2 { grid-column: 1 / -1; }
+    .demo .s1 .pair { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 520px) { .surv, .pbars { height: 120px; } .track span { height: 32px; font-size: 12.5px; } }
 
-  /* ---------------------------------------------------------------- materials, bibtex, footer */
-  .materials { display: grid; grid-template-columns: 1.45fr 1fr; gap: 24px; }
-  .materials > * { min-width: 0; }
-  .material { display: flex; flex-direction: column; text-decoration: none; color: inherit; }
-  .material .thumb { overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--t-grey); }
-  .material img { transition: transform .2s; }
-  .material:hover img { transform: scale(1.015); }
-  .material .cap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 12px; }
+  /* ---------------------------------------------------------------- equations, setup */
+  .math, .eq { font-family: var(--serif); }
+  .eqs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 22px 0 8px; }
+  .eqbox { min-width: 0; padding: 12px 14px 10px; border-top: 2px solid var(--navy); background: var(--mist); }
+  .eqbox h3 { margin: 0 0 4px; font-size: 16px; }
+  .eq { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 74px; font-size: 20px; overflow-x: auto; white-space: nowrap; }
+  .eqbox .note { margin-top: 2px; }
+  .frac { display: inline-flex; flex-direction: column; text-align: center; vertical-align: middle; }
+  .frac .n { padding: 0 6px 2px; border-bottom: 1.3px solid var(--ink); }
+  .frac .d { padding: 2px 6px 0; }
+  .ss { display: inline-flex; flex-direction: column; vertical-align: middle; font-size: .62em; line-height: 1.05; margin-left: 1px; }
+  .ss sup, .ss sub { font-size: 1em; line-height: 1.05; }
+  @media (max-width: 860px) { .eqs { grid-template-columns: 1fr; } }
+  dl.setup { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 18px 0 0; font-size: 16.5px; }
+  dl.setup dt { font-weight: 700; color: var(--navy); }
+  dl.setup dd { margin: 0; }
+  @media (max-width: 600px) { dl.setup { grid-template-columns: 1fr; gap: 0; } dl.setup dd { margin-bottom: 8px; } }
+
+  /* ---------------------------------------------------------------- charts */
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--sans); }
+  .chart text { fill: var(--ink); }
+  .chart .ax text { fill: var(--muted); }
+  .chart .ax line, .chart .ax path { stroke: var(--ink); }
+  .chart .grid line { stroke: #E3E9F0; }
+  .fade { transition: opacity .45s ease; }
+  [data-mode="marg"] .m-cum, [data-mode="cum"] .m-marg { opacity: 0; pointer-events: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 10px; font-size: 15.5px; }
+  .legend > span { display: inline-flex; align-items: center; gap: 7px; }
+  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; flex: none; }
+  .sw.line { height: 3px; border-radius: 0; }
+  .chart-tip { position: fixed; z-index: 50; max-width: 300px; padding: 8px 11px; background: var(--ink); color: #fff; font-size: 14px; line-height: 1.45; opacity: 0; pointer-events: none; transition: opacity .12s; }
+  .chart-tip.on { opacity: 1; }
+  .chart-tip b { color: #fff; }
+  .readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin: 2px 0 8px; }
+  .readout b { font-size: 34px; line-height: 1.1; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .readout span { font-size: 16px; color: var(--muted); }
+  .pt { transition: transform .8s cubic-bezier(.2,.7,.2,1); cursor: default; }
+  .pt circle { transition: r .15s; }
+  .pt:hover circle, .pt:focus circle { r: 9; }
+  .pt:focus { outline: none; }
+  .rb, .rbl { transition: transform .65s cubic-bezier(.2,.7,.2,1), fill .35s; transform-box: fill-box; transform-origin: 50% 100%; }
+  .rbl { transform-box: view-box; transform-origin: 0 0; }
+  .heat-sel { transition: x .3s ease; }
+
+  /* heat map panel */
+  .heatwrap { display: grid; grid-template-columns: 1fr 250px; gap: 26px; align-items: start; }
+  .heatwrap > * { min-width: 0; }
+  .side { padding: 14px 16px 12px; background: var(--mist); border: 1px solid var(--line); }
+  .side-h { font-size: 16px; font-weight: 700; color: var(--navy); line-height: 1.3; }
+  .side-h span { display: block; font-weight: 400; font-size: 14.5px; color: var(--muted); }
+  .side .pbars { height: 120px; margin-top: 10px; }
+  .side .pk-out { margin-top: 10px; font-size: 16px; }
+  .side .pk-out b { font-size: 26px; color: var(--navy); }
+  .heat-cell { cursor: pointer; }
+  @media (max-width: 860px) { .heatwrap { grid-template-columns: 1fr; } }
+
+  /* allocation explorer */
+  .metrics { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 4px 34px; margin: 4px 0 6px; }
+  .metric span { display: block; font-size: 14.5px; color: var(--muted); }
+  .metric b { font-size: 30px; line-height: 1.15; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .metric em { margin-left: 6px; font-style: normal; font-size: 15px; font-weight: 700; color: var(--muted); }
+  .explorer { display: grid; grid-template-columns: 1fr 1.25fr; gap: 30px; align-items: center; margin-top: 30px; padding: 22px 24px; background: var(--mist); border: 1px solid var(--line); }
+  .explorer h3 { margin-top: 0; }
+  .explorer .chart { background: #fff; padding: 6px 4px 0; }
+  input[type="range"] { width: 100%; margin: 6px 0 2px; accent-color: var(--navy); }
+  .stops { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); font-family: var(--serif); }
+  .zone { min-height: 3em; margin: 10px 0 0; font-size: 16px; }
+  @media (max-width: 780px) { .explorer { grid-template-columns: 1fr; padding: 18px 16px; } .metrics { gap: 4px 20px; } .metric b { font-size: 25px; } }
+
+  /* ---------------------------------------------------------------- tables */
+  .tbl { overflow-x: auto; margin: 6px 0 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 16.5px; }
+  caption { caption-side: top; text-align: left; padding-bottom: 6px; font-size: 16px; }
+  thead tr { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  tbody tr:last-child { border-bottom: 2px solid var(--ink); }
+  tbody.split-top tr:first-child { border-top: 1px solid var(--ink); }
+  th, td { padding: 5px 10px; text-align: left; white-space: nowrap; }
+  th { font-weight: 700; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.ours td { background: #FBF3E8; }
+  tr.ours td:first-child { box-shadow: inset 3px 0 0 var(--aqua); }
+  .pm { color: var(--muted); font-size: .9em; }
+  @media (max-width: 600px) { table { font-size: 15px; } th, td { padding: 5px 6px; } }
+
+  /* ---------------------------------------------------------------- materials, bibtex, refs, footer */
+  .materials { display: grid; grid-template-columns: 1.42fr 1fr; gap: 26px; align-items: start; }
+  .material { display: block; text-decoration: none; color: inherit; }
+  .material img { border: 1px solid var(--line); transition: transform .2s ease, box-shadow .2s ease; }
+  .material:hover img { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(20,45,70,.14); }
+  .material .cap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 8px; font-size: 16px; }
   .material .cap strong { color: var(--navy); }
-  .material .cap span { font-size: 14px; color: var(--prob); font-weight: 700; white-space: nowrap; }
-  @media (max-width: 760px) { .materials { grid-template-columns: 1fr; } }
+  .material .cap span { color: #2563EB; font-weight: 700; white-space: nowrap; }
+  @media (max-width: 780px) { .materials { grid-template-columns: 1fr; } }
   .bib { position: relative; }
-  pre { margin: 0; padding: 18px 20px; overflow-x: auto; border-radius: 8px; background: var(--navy); color: #E6EDF5; font-size: 14px; line-height: 1.55; }
-  .copy {
-    position: absolute; top: 10px; right: 10px; padding: 6px 12px; border: 1px solid var(--sky); border-radius: 6px;
-    background: var(--navy); color: var(--sky); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
-  }
-  .copy:hover { background: var(--sky); color: var(--navy); }
-  @media (max-width: 520px) { .bib pre { padding-top: 50px; } }
-  .ack { margin: 0 2px; font-size: 15px; line-height: 1.6; color: var(--muted); }
-  footer { margin-top: 36px; background: #fff; border-top: 1px solid var(--line); }
-  footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding-top: 22px; padding-bottom: 22px; }
+  pre { margin: 0; padding: 16px 18px; overflow-x: auto; background: var(--mist); border: 1px solid var(--line); color: var(--ink); font-size: 14px; line-height: 1.55; }
+  .copy { position: absolute; top: 8px; right: 8px; padding: 5px 12px; border: 1px solid var(--muted); background: #fff; color: var(--navy); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .copy:hover { background: var(--navy); color: #fff; }
+  @media (max-width: 600px) { .bib pre { padding-top: 46px; } }
+  ol.refs { padding-left: 0; list-style: none; font-size: 16.5px; }
+  ol.refs li { display: grid; grid-template-columns: 40px 1fr; scroll-margin-top: 80px; transition: background .4s; }
+  ol.refs li:target { background: #FFF6E5; }
+  ol.refs li > span:first-child { color: var(--muted); }
+  a.cite { color: #2563EB; text-decoration: none; }
+  a.cite:hover { text-decoration: underline; }
+  .cite-tip { position: fixed; z-index: 50; max-width: 360px; padding: 10px 12px; background: var(--ink); color: #fff; font-size: 14.5px; line-height: 1.45; opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .cite-tip.on { opacity: 1; }
+  footer { margin-top: 24px; border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding-top: 20px; padding-bottom: 20px; }
   .logos { display: flex; align-items: center; gap: 22px; }
   .logos img { height: 40px; width: auto; }
   .logos .div { width: 1px; height: 36px; background: var(--line); }
   @media (max-width: 520px) { .logos { gap: 12px; } .logos img { height: 28px; } .logos .div { height: 26px; } }
-  footer p { margin: 0; font-size: 14px; color: var(--muted); }
+  footer p { margin: 0; font-size: 15px; color: var(--muted); }
+
+  /* lightbox */
+  dialog.lightbox { max-width: 96vw; max-height: 94vh; padding: 0; border: 0; background: #fff; }
+  dialog.lightbox::backdrop { background: rgba(15, 23, 42, .8); }
+  dialog.lightbox img { max-width: 94vw; max-height: 88vh; width: auto; margin: 0 auto; cursor: zoom-out; }
+  dialog.lightbox p { margin: 0; padding: 8px 14px 10px; font-size: 15px; color: var(--muted); }
+  .lb-close { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(20,45,70,.85); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -201,11 +311,13 @@
   <symbol id="i-poster" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
   <symbol id="i-slides" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
   <symbol id="i-cite" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17M14 6l6 6-6 6"/></symbol>
 </svg>
 
-<header class="hero">
+<header class="hero" id="top">
   <div class="wrap">
-    <div class="venue">WACVW 2027 · 5TH WORKSHOP ON MARITIME COMPUTER VISION (MaCVi)</div>
+    <img class="conf" src="static/logos/wacv.png" width="570" height="200" alt="WACV 2027, Orlando, Florida, January 4 to 8, 2027">
+    <p class="venue">WACVW 2027 · 5th Workshop on Maritime Computer Vision (MaCVi)</p>
     <h1>AquaProbe</h1>
     <p class="subtitle">Efficient Adaptation of Frozen Vision Models for Underwater Images</p>
     <p class="authors">
@@ -228,231 +340,473 @@
   </div>
 </header>
 
+<nav class="topnav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">AquaProbe</a>
+    <div class="navlinks">
+      <a href="#overview">Overview</a>
+      <a href="#method">Method</a>
+      <a href="#location">Gap location</a>
+      <a href="#drift">Drift</a>
+      <a href="#utility">Utility</a>
+      <a href="#allocation">Allocation</a>
+      <a href="#results">Results</a>
+      <a href="#bibtex">Cite</a>
+    </div>
+    <a class="navpaper" href="static/pdf/paper.pdf">Paper</a>
+  </div>
+</nav>
+
 <main id="content">
+
+  <!-- ============================================================ interactive overview -->
+  <section class="band" id="overview" aria-labelledby="overview-h">
+    <div class="wrap">
+      <h2 id="overview-h">One Scene, Nine Water Conditions</h2>
+      <div class="controls">
+        <div class="ctl">
+          <span class="ctl-l" id="wt-l">Water type</span>
+          <div class="seg-toggle" role="group" aria-labelledby="wt-l">
+            <button type="button" data-demo-t="I" aria-pressed="false">I<span class="long">&nbsp;· clear ocean</span></button>
+            <button type="button" data-demo-t="III" aria-pressed="false">III<span class="long">&nbsp;· open ocean</span></button>
+            <button type="button" data-demo-t="9C" aria-pressed="true">9C<span class="long">&nbsp;· turbid coast</span></button>
+          </div>
+        </div>
+        <div class="ctl">
+          <span class="ctl-l" id="rg-l">Range</span>
+          <div class="seg-toggle" role="group" aria-labelledby="rg-l">
+            <button type="button" data-demo-r="05" aria-pressed="false">0.5×</button>
+            <button type="button" data-demo-r="1" aria-pressed="false">1×</button>
+            <button type="button" data-demo-r="2" aria-pressed="true">2×</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo">
+        <div class="stage s1">
+          <div class="stage-h"><span class="step">1</span><span>Clean RGB-D scene</span></div>
+          <div class="pair">
+            <figure><img src="static/images/demo/clean.jpg" width="300" height="225" alt="Clean indoor scene from NYU Depth V2: a bookstore aisle"><span class="tag">J</span></figure>
+            <figure><img src="static/images/demo/depth.jpg" width="300" height="225" alt="Depth map of the same scene"><span class="tag">d(x)</span></figure>
+          </div>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></div>
+
+        <div class="stage s2">
+          <div class="stage-h"><span class="step">2</span><span>Physically rendered</span></div>
+          <div class="cmp" id="cmp">
+            <img src="static/images/demo/clean.jpg" width="300" height="225" alt="">
+            <div class="cmp-top">
+              <img data-w="I-05" src="static/images/demo/w-I-05.jpg" width="220" height="165" alt="">
+              <img data-w="I-1" src="static/images/demo/w-I-1.jpg" width="220" height="165" alt="">
+              <img data-w="I-2" src="static/images/demo/w-I-2.jpg" width="220" height="165" alt="">
+              <img data-w="III-05" src="static/images/demo/w-III-05.jpg" width="220" height="165" alt="">
+              <img data-w="III-1" src="static/images/demo/w-III-1.jpg" width="220" height="165" alt="">
+              <img data-w="III-2" src="static/images/demo/w-III-2.jpg" width="220" height="165" alt="">
+              <img data-w="9C-05" src="static/images/demo/w-9C-05.jpg" width="220" height="165" alt="">
+              <img data-w="9C-1" src="static/images/demo/w-9C-1.jpg" width="220" height="165" alt="">
+              <img class="on" data-w="9C-2" src="static/images/demo/w-9C-2.jpg" width="220" height="165" alt="">
+            </div>
+            <span class="cmp-lab l">Clean</span><span class="cmp-lab r">Rendered</span>
+            <input type="range" min="0" max="100" value="50" aria-label="Drag to compare the clean and rendered images">
+            <span class="cmp-line" aria-hidden="true"></span>
+          </div>
+          <p class="note"><b data-demo-name>Type 9C, range 2×</b>. Drag the handle to compare.</p>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></div>
+
+        <div class="stage">
+          <div class="stage-h"><span class="step">3</span><span>Per-metre survival N<sub>c</sub></span></div>
+          <div class="surv" role="img" aria-label="Per-metre survival of the red, green and blue channels" data-surv>
+            <div><i style="--v:.550;background:var(--red)"></i></div>
+            <div><i style="--v:.461;background:var(--green)"></i></div>
+            <div><i style="--v:.290;background:var(--blue)"></i></div>
+          </div>
+          <div class="surv-x" data-surv-x><span><b>R</b>0.55</span><span><b>G</b>0.46</span><span><b>B</b>0.29</span></div>
+          <p class="note" data-surv-note>Blue is lost first: the order inverts.</p>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></div>
+
+        <div class="stage">
+          <div class="stage-h"><span class="step">4</span><span>Gap added per block, ΔG<sup>(ℓ)</sup></span></div>
+          <div class="pbars" data-pbars="demo" role="img" aria-label="Per-block increase in divergence for the selected condition"></div>
+          <div class="pbars-x" data-pbars-x="demo"></div>
+          <p class="note"><b data-demo-peak>Peak at block 3</b>. DINOv2 ViT-B/14, 12 blocks.</p>
+        </div>
+      </div>
+
+      <div class="agg">
+        <div class="agg-l">Where the gap grows most<span>Peak block ℓ*; shaded: range over all 40 conditions</span></div>
+        <div class="track" data-track aria-hidden="true"></div>
+        <div class="agg-r" aria-live="polite" id="demo-status"><b data-demo-l>Block 3 of 12</b><span data-demo-says>turbid coastal water, 2× range</span></div>
+      </div>
+
+      <p class="provenance">Images are the paper's renders. Survival fractions are read from the vector data of the paper's
+        figures; per-block increases come from its heat map, converted to values through the colorbar.</p>
+    </div>
+  </section>
+
   <div class="wrap">
 
-    <!-- ============================================================ teaser -->
-    <section class="card" aria-label="Overview">
-      <p class="tldr"><strong>TL;DR</strong> Uniform LoRA gives every block of a frozen encoder the same rank. AquaProbe
-        renders clean scenes under 40 water conditions, measures <strong>where the gap grows, block by block</strong>, and
-        gives those blocks the rank: <strong>+1.9 mIoU on SUIM at the same 0.59&nbsp;M adapter parameters</strong>.</p>
-      <figure style="margin-top:20px">
-        <img src="static/images/fig_probe.jpg" width="2400" height="1552"
-          alt="AquaProbe probe. Top: clean NYU Depth V2 scenes and their depth maps are rendered by a physical model across Jerlov water types and range multipliers, 40 conditions; a bar chart of per-metre survival of red, green and blue shows the channel order inverting with turbidity. Bottom: clean and rendered images pass through the same frozen encoder; linear CKA gives the cumulative gap, block differencing gives the per-block increase, which forms a gap field over conditions and a normalized profile per condition.">
-        <figcaption>Each clean NYU Depth V2 scene is rendered under 10 Jerlov water types × 4 imaging ranges = 40
-          conditions. Clean and rendered images pass through the same frozen encoder; linear CKA after every block gives
-          the cumulative gap, and differencing it gives the per-block increase (“marginal” in the figure): one
-          normalized profile per condition.</figcaption>
-      </figure>
-    </section>
-
-    <div class="stats" role="list" aria-label="Key numbers">
-      <div class="stat" role="listitem"><div class="v evid">68.2 <span class="arr">→</span> 70.1</div>
-        <div class="l">SUIM test mIoU (DINOv2), uniform LoRA → AquaProbe, both at 0.59&nbsp;M parameters</div></div>
-      <div class="stat" role="listitem"><div class="v"><i>ρ</i> = 0.82</div>
-        <div class="l">per-block increase vs single-block adaptation utility; the cumulative gap gives −0.71</div></div>
-      <div class="stat" role="listitem"><div class="v">6 <span class="arr">→</span> 2</div>
-        <div class="l">peak block from clear, short-range water to the most turbid, long-range water</div></div>
-      <div class="stat" role="listitem"><div class="v">4×</div>
-        <div class="l">the parameters uniform LoRA needs to reach 70.2 mIoU (total rank 384)</div></div>
-    </div>
-
-    <section class="card" aria-labelledby="abstract">
+    <!-- ============================================================ abstract -->
+    <section class="reveal" aria-labelledby="abstract">
       <h2 id="abstract">Abstract</h2>
-      <p>Safe autonomous underwater exploration requires reliable visual perception, yet vision models pretrained on
-        terrestrial images degrade as turbidity, backscatter, and wavelength-dependent attenuation alter scene appearance.
-        Existing methods set adapter capacity uniformly across depth, based on training statistics or from divergence
-        between two fixed domains. We introduce AquaProbe, which locates where the domain gap emerges in frozen vision
-        encoders as water type and imaging range vary. From paired clean and physically rendered images, it records the
-        per-block increase in divergence and allocates a fixed LoRA budget accordingly. Cumulative divergence places the
-        gap at the network output, whereas the per-block profile peaks early, tracks adaptation utility, and shifts with
-        turbidity in all three backbones. On SUIM with DINOv2, allocating by this profile reaches 70.1 mean
+      <p class="prose">Safe autonomous underwater exploration requires reliable visual perception, yet vision models
+        pretrained on terrestrial images degrade as turbidity, backscatter, and wavelength-dependent attenuation alter
+        scene appearance. Existing methods set adapter capacity uniformly across depth, based on training statistics or
+        from divergence between two fixed domains. We introduce AquaProbe, which locates where the domain gap emerges in
+        frozen vision encoders as water type and imaging range vary. From paired clean and physically rendered images, it
+        records the per-block increase in divergence and allocates a fixed LoRA budget accordingly. Cumulative divergence
+        places the gap at the network output, whereas the per-block profile peaks early, tracks adaptation utility, and
+        shifts with turbidity in all three backbones. On SUIM with DINOv2, allocating by this profile reaches 70.1 mean
         Intersection-over-Union (mIoU), 1.9 points above uniform allocation at an equal 0.59 million adapter parameters,
         with 1.5-point gains for SAM and on TrashCan. An exploratory three-way router over estimated condition clusters
         reaches 70.6 mIoU on SUIM and lifts degradation robustness (AUDRC) under held-out imaging ranges from 61.9 to
-        63.4. Code is available at
-        <a href="https://github.com/Shihabul-Shuvo/Aquaprobe">github.com/Shihabul-Shuvo/Aquaprobe</a>.</p>
+        63.4.</p>
     </section>
 
-    <!-- ============================================================ 01 the problem -->
-    <div class="kicker"><span class="num" style="color:var(--prob)">01</span><span class="name">THE PROBLEM</span><span class="rule"></span></div>
-    <section class="card" aria-labelledby="problem">
-      <h2 id="problem">Where should a fixed LoRA budget go?</h2>
-      <div class="pair">
-        <div class="tile" style="background:var(--t-prob)"><h3 style="color:var(--prob)">Common practice</h3>
-          <p class="small">The same LoRA rank in every block, as if the shift hit all depths equally.</p></div>
-        <div class="tile" style="background:var(--t-navy)"><h3>Underwater images</h3>
-          <p class="small">Water type and range change attenuation and backscatter, so the shift varies too.</p></div>
-      </div>
-      <p><b>Gap.</b> Prior methods set rank from <strong style="color:var(--prob)">training statistics</strong> (AdaLoRA)
-        or from <strong style="color:var(--prob)">one fixed pair of domains</strong> (RepSAM): one static profile for all water.</p>
-      <div class="split" style="margin-top:22px">
+    <!-- ============================================================ problem and contributions -->
+    <section class="reveal" aria-labelledby="contrib">
+      <h2 id="contrib">Problem and Contributions</h2>
+      <div class="split">
         <div>
-          <h3>Measure where the gap grows, not where it ends</h3>
-          <p class="small">Render each clean scene <i>J</i> under 40 water conditions <b>c</b>, then compare clean and
-            rendered features after each block <i>ℓ</i> with linear CKA:</p>
-          <div class="eq" role="math" aria-label="G of block l equals 1 minus CKA of the clean features and the rendered features; delta G of block l equals the maximum of 0 and G of block l minus G of block l minus 1">
-            <div class="row" aria-hidden="true"><span><i>G</i><sup>(ℓ)</sup> = 1 − CKA(<i>F</i><sup>(ℓ)</sup>(<i>J</i>), <i>F</i><sup>(ℓ)</sup>(<i>I</i><sub><b>c</b></sub>))</span></div>
-            <div class="row" aria-hidden="true"><span>Δ<i>G</i><sup>(ℓ)</sup> = max(0, <i>G</i><sup>(ℓ)</sup> − <i>G</i><sup>(ℓ−1)</sup>)</span></div>
-          </div>
-          <p class="small">The cumulative gap <i>G</i> rises with depth wherever the damage starts. Its
-            <strong style="color:var(--prob)">per-block increase</strong> Δ<i>G</i> shows where the gap grows; normalized over
-            blocks, it is the <strong style="color:var(--prob)">profile</strong> of <b>c</b>.</p>
+          <p>A frozen encoder adapted with LoRA <a class="cite" href="#ref-3">[3]</a> gets a fixed rank budget, and the
+            budget has to be split across blocks. Uniform allocation assumes the underwater shift affects every depth
+            equally. AdaLoRA <a class="cite" href="#ref-4">[4]</a> uses training statistics, and RepSAM
+            <a class="cite" href="#ref-5">[5]</a> measures one fixed pair of domains.</p>
+          <p>Underwater degradation changes continuously with water type and imaging range. AquaProbe measures where the
+            gap grows as these change, and allocates rank there.</p>
         </div>
-        <div class="setup">
-          <h3>Setup: frozen encoders, one LoRA budget</h3>
-          <div class="datasets">
-            <div class="tile" style="background:var(--t-prob)"><div class="label" style="color:var(--prob)">NYU Depth V2 · probe</div>
-              <div class="v">1,449</div><div class="small">RGB-D scenes × 40 conditions</div></div>
-            <div class="tile" style="background:var(--t-navy)"><div class="label" style="color:var(--navy)">SUIM · main task</div>
-              <div class="v">110</div><div class="small">test images, 8 classes</div></div>
-            <div class="tile" style="background:var(--t-navy)"><div class="label" style="color:var(--navy)">TrashCan · transfer</div>
-              <div class="v">16</div><div class="small">material classes, deep sea</div></div>
-            <div class="tile" style="background:var(--t-navy)"><div class="label" style="color:var(--navy)">UIEB · real photos</div>
-              <div class="v">890</div><div class="small">raw-reference pairs</div></div>
-          </div>
-          <dl>
-            <dt>Backbones</dt><dd><span style="white-space:nowrap">DINOv2 ViT-B/14</span> (main), <span style="white-space:nowrap">CLIP ViT-B/16</span>, <span style="white-space:nowrap">SAM ViT-B</span></dd>
-            <dt>Budget</dt><dd>total rank 96 = 0.59&nbsp;M parameters (0.68% of the backbone)</dd>
-            <dt>Task</dt><dd>semantic segmentation, one shared linear decoder</dd>
-          </dl>
-          <p class="small muted" style="margin-top:10px">Test split held out from probing and allocation; 3 seeds per arm (random: 5).</p>
-        </div>
+        <ul>
+          <li>A degradation-conditioned probe that records the per-block increase in divergence. It peaks at blocks
+            3–5 in all three backbones; cumulative divergence always peaks at the output.</li>
+          <li>The peak moves with the water, from block 6 in clear, short-range water to block 2 in the most turbid,
+            long-range condition.</li>
+          <li>A single-block sweep shows that the increase predicts adaptation utility (ρ = 0.82; cumulative gap:
+            −0.71).</li>
+          <li>Allocating rank by the profile reaches 70.1 mIoU on SUIM, 1.9 above uniform at the same 0.59 M
+            parameters.</li>
+        </ul>
       </div>
     </section>
-    <p class="takeaway tk-prob">Uniform LoRA gives <strong>every block the same rank</strong>, yet the underwater shift
-      <strong>varies with the water</strong>.</p>
 
-    <!-- ============================================================ 02 the method -->
-    <div class="kicker"><span class="num" style="color:var(--meth)">02</span><span class="name">THE METHOD</span><span class="rule"></span></div>
-    <section class="card" aria-labelledby="method">
-      <h2 id="method">The per-block increase peaks early and shifts with turbidity</h2>
-      <p>AquaProbe renders the water, then probes every block. Averaged over conditions, the cumulative gap saturates near
-        the output, while the per-block increase peaks early. Across conditions, the peak moves to earlier blocks as the
-        water gets more turbid.</p>
-      <div class="tiles">
-        <div class="tile" style="background:var(--t-meth)"><div class="v">3–5</div>
-          <div class="small">peak block of the averaged profile, all three backbones</div></div>
-        <div class="tile" style="background:var(--t-meth)"><div class="v">6 → 2</div>
-          <div class="small">peak block: clear, short range → most turbid, long range</div></div>
-        <div class="tile" style="background:var(--t-meth)"><div class="v">5.2×</div>
-          <div class="small">drift index over its resampling-null mean (DINOv2); CLIP 10.2×, SAM 4.1×</div></div>
+    <!-- ============================================================ method -->
+    <section class="reveal" id="method" aria-labelledby="method-h">
+      <h2 id="method-h">Method</h2>
+      <figure>
+        <a class="zoom" href="static/images/fig_probe.jpg"><img src="static/images/fig_probe.jpg" width="2400" height="1552" alt="Probe: clean RGB-D scenes are rendered across Jerlov water types and ranges; clean and rendered images pass through the same frozen encoder; linear CKA gives the cumulative gap, block differences give the per-block increase, which forms a gap field over conditions and a normalized profile per condition" loading="lazy"></a>
+        <figcaption><b>Probe.</b> Clean and rendered pairs pass through the same frozen encoder and give the per-block
+          divergence field over 40 conditions. Click to enlarge.</figcaption>
+      </figure>
+      <figure style="margin-top:26px">
+        <a class="zoom" href="static/images/fig_adaptation.jpg"><img src="static/images/fig_adaptation.jpg" width="2400" height="1174" alt="Adaptation: the measured profile sets each block's LoRA rank under a fixed budget; the rank-allocated encoder feeds a linear decoder; a router selects nested per-cluster prefixes" loading="lazy"></a>
+        <figcaption><b>Adaptation.</b> The profile sets each block's LoRA rank under a fixed budget. An optional router picks
+          nested per-cluster prefixes when the profile depends on the condition.</figcaption>
+      </figure>
+
+      <div class="eqs">
+        <div class="eqbox">
+          <h3>Rendering</h3>
+          <div class="eq"><span>I<sub>c</sub> = J<sub>c</sub>t<sub>c</sub> + B<span class="ss"><sup>∞</sup><sub>c</sub></span>(1 − t<sub>c</sub>)</span></div>
+          <p class="note">t<sub>c</sub> = (N<sub>c</sub><sup>(w)</sup>)<sup>z</sup>: survival per metre for water type w,
+            over range z <a class="cite" href="#ref-1">[1]</a>.</p>
+        </div>
+        <div class="eqbox">
+          <h3>Per-block increase</h3>
+          <div class="eq"><span>ΔG<sup>(ℓ)</sup> = max(0, G<sup>(ℓ)</sup> − G<sup>(ℓ−1)</sup>)</span></div>
+          <p class="note">G<sup>(ℓ)</sup> = 1 − CKA between clean and rendered features after block ℓ
+            <a class="cite" href="#ref-2">[2]</a>.</p>
+        </div>
+        <div class="eqbox">
+          <h3>Rank allocation</h3>
+          <div class="eq"><span>r̃<sup>(ℓ)</sup> = R<sub>tot</sub>
+            <span class="frac"><span class="n">(Δ<span class="ovl">G</span><sup>(ℓ)</sup>)<sup>γ</sup></span><span class="d">Σ<sub>j</sub> (Δ<span class="ovl">G</span><sup>(j)</sup>)<sup>γ</sup></span></span></span></div>
+          <p class="note">Averaged over conditions; projected to integers with bounds [0, 24].</p>
+        </div>
+      </div>
+
+      <dl class="setup">
+        <dt>Probe</dt><dd>1,449 NYU Depth V2 RGB-D pairs <a class="cite" href="#ref-8">[8]</a>; 10 Jerlov types × 4 ranges (0.5, 1, 2, 4) = 40 conditions</dd>
+        <dt>Backbones</dt><dd>DINOv2 ViT-B/14 <a class="cite" href="#ref-6">[6]</a>, CLIP ViT-B/16, SAM ViT-B, all frozen</dd>
+        <dt>Tasks</dt><dd>SUIM segmentation <a class="cite" href="#ref-7">[7]</a>, 8 classes; TrashCan <a class="cite" href="#ref-10">[10]</a>; 890 real UIEB pairs <a class="cite" href="#ref-9">[9]</a> for probing</dd>
+        <dt>Budget</dt><dd>R<sub>tot</sub> = 96 (rank 8 per block if uniform) = 0.59 M parameters, 0.68% of the backbone</dd>
+        <dt>Cost</dt><dd>Probing takes about 9 accelerator-minutes on one A100</dd>
+      </dl>
+    </section>
+
+    <!-- ============================================================ gap location -->
+    <section class="reveal" id="location" aria-labelledby="location-h">
+      <h2 id="location-h">Cumulative vs Per-Block Divergence</h2>
+      <div class="controls">
+        <div class="seg-toggle" role="group" aria-label="Divergence measure">
+          <button type="button" data-gap-mode="marg" aria-pressed="true">Per-block increase ΔG</button>
+          <button type="button" data-gap-mode="cum" aria-pressed="false">Cumulative G</button>
+        </div>
+        <span class="hint">Hover a block for values.</span>
+      </div>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--dino)"></i>DINOv2</span>
+        <span><i class="sw" style="background:var(--clip)"></i>CLIP</span>
+        <span><i class="sw" style="background:var(--sam)"></i>SAM</span>
       </div>
       <figure>
-        <img src="static/images/fig_gap_overview.png" width="2400" height="570" loading="lazy"
-          alt="Three plots. Left: the cumulative gap G rises and saturates near the final blocks for DINOv2, CLIP and SAM. Middle: the per-block increase is unimodal and peaks between blocks 3 and 5. Right: a heat map of the per-block increase over the 40 conditions, ordered by turbidity, with the peak block moving from 6 to 2 as turbidity rises.">
-        <figcaption>Left: cumulative gap <i>G</i>; middle: per-block increase Δ<i>G</i> (“marginal” in the plots), averaged
-          over conditions; right: Δ<i>G</i> over the 40 conditions, ordered by turbidity, with the peak block marked.
-          Drift index: mean divergence between condition profiles. On 890 real UIEB photo pairs, the profile correlates
-          with the synthetic ones at <strong style="color:var(--meth)"><i>ρ</i> = 0.79</strong>.</figcaption>
+        <div class="chart grow" id="gapchart" data-mode="marg"></div>
+        <figcaption><b>Averaged over the 40 conditions.</b> <span data-gap-cap>The per-block increase is unimodal and
+          peaks early, at blocks 3–5.</span></figcaption>
       </figure>
     </section>
-    <p class="takeaway tk-meth">Cumulative divergence points to the output; the <strong>per-block increase peaks early</strong>
-      and <strong>moves to earlier blocks as turbidity rises</strong>.</p>
 
-    <!-- ============================================================ 03 the evidence -->
-    <div class="kicker"><span class="num" style="color:var(--evid)">03</span><span class="name">THE EVIDENCE</span><span class="rule"></span></div>
-    <section class="card" aria-labelledby="evidence" style="border-color:var(--evid)">
-      <h2 id="evidence">Same 0.59 M parameters, higher mIoU</h2>
-      <div class="split" style="margin-top:16px">
+    <!-- ============================================================ drift -->
+    <section class="reveal" id="drift" aria-labelledby="drift-h">
+      <h2 id="drift-h">The Gap Moves with the Water</h2>
+      <div class="controls">
+        <div class="ctl">
+          <label class="ctl-l" for="heat-type">Water type</label>
+          <select id="heat-type">
+            <option value="0">I (clearest ocean)</option><option value="1">IA</option><option value="2">IB</option>
+            <option value="3">II</option><option value="4">III</option><option value="5">1C (coastal)</option>
+            <option value="6">3C</option><option value="7">5C</option><option value="8">7C</option>
+            <option value="9">9C (most turbid)</option>
+          </select>
+        </div>
+        <div class="ctl">
+          <span class="ctl-l" id="hr-l">Range</span>
+          <div class="seg-toggle" role="group" aria-labelledby="hr-l">
+            <button type="button" data-heat-r="0" aria-pressed="true">0.5×</button>
+            <button type="button" data-heat-r="1" aria-pressed="false">1×</button>
+            <button type="button" data-heat-r="2" aria-pressed="false">2×</button>
+            <button type="button" data-heat-r="3" aria-pressed="false">4×</button>
+          </div>
+        </div>
+      </div>
+      <div class="heatwrap">
+        <figure>
+          <div class="chart" id="heat"></div>
+          <figcaption><b>Gap field.</b> ΔG<sup>(ℓ)</sup> for DINOv2 over the 40 conditions, ordered by turbidity, with four
+            ranges per water type. The line traces the peak block. Click a column.</figcaption>
+        </figure>
+        <div class="side" aria-live="polite">
+          <div class="side-h" data-heat-name>Type 9C, range 2×<span>most turbid coastal water</span></div>
+          <div class="pbars" data-pbars="heat" role="img" aria-label="Per-block increase for the selected condition"></div>
+          <div class="pbars-x" data-pbars-x="heat"></div>
+          <p class="pk-out">Peak block <b data-heat-peak>3</b></p>
+        </div>
+      </div>
+
+      <div class="split" style="margin-top:30px">
         <div>
-          <div class="chart" role="group" aria-labelledby="chart-title">
-            <div id="chart-title" class="chart-title">SUIM test mIoU (DINOv2), change from uniform LoRA at 68.2</div>
-            <div class="chart-sub">Every arm at 0.59&nbsp;M adapter parameters. Mean of 3 seeds (random: 5).</div>
-            <div id="dv"></div>
-            <div class="dv-axis" aria-hidden="true"><span></span><span></span><span><b>uniform</b></span></div>
-            <details>
-              <summary>Show as a table</summary>
-              <div class="tablewrap">
-              <table>
-                <caption class="small muted" style="text-align:left">SUIM test mIoU (%), DINOv2, mean ± seed standard deviation</caption>
-                <thead><tr><th>Arm</th><th class="num">mIoU</th><th class="num">Change from uniform</th></tr></thead>
-                <tbody id="dv-table"></tbody>
-              </table>
-              </div>
-            </details>
+          <div class="tbl">
+            <table>
+              <caption><b>Peak drift</b> over the 40 conditions. PDI: profile drift index; null: resampling at one fixed condition.</caption>
+              <thead><tr><th>Backbone</th><th class="num">ℓ*</th><th class="num">std(ℓ*)</th><th class="num">PDI / null</th><th class="num">ρ(w, ℓ*)</th></tr></thead>
+              <tbody>
+                <tr><td>DINOv2</td><td class="num">2–6</td><td class="num">1.07</td><td class="num">5.2</td><td class="num">−0.86</td></tr>
+                <tr><td>CLIP</td><td class="num">2–7</td><td class="num">1.22</td><td class="num">10.2</td><td class="num">−0.88</td></tr>
+                <tr><td>SAM</td><td class="num">2–6</td><td class="num">0.98</td><td class="num">4.1</td><td class="num">−0.86</td></tr>
+              </tbody>
+            </table>
           </div>
-          <p class="small muted" style="margin-top:14px">Routing over 3 condition clusters is exploratory: its seed spread
-            overlaps the static arm.</p>
+          <p class="small">The peak moves earlier as turbidity rises in every backbone (ρ ≈ −0.86 with water type, about
+            −0.42 with range). On 890 real UIEB pairs <a class="cite" href="#ref-9">[9]</a>, profiles correlate with the
+            synthetic ones at ρ = 0.79, and grouping by image quality gives peaks at blocks 4, 3 and 2.</p>
         </div>
-        <div class="side">
-          <div class="tile" style="background:var(--t-evid)"><div class="v" style="color:var(--evidt)">4×</div>
-            <div class="small">the parameters uniform LoRA needs to reach 70.2 (total rank 384)</div></div>
-          <div class="tile" style="background:var(--t-base)"><div class="v" style="color:var(--muted)">71.8</div>
-            <div class="small">full fine-tuning, about 147× the parameters (unequal budget)</div></div>
-          <div class="tile" style="background:var(--t-navy)"><div class="v" style="color:var(--navy)">61.4</div>
-            <div class="small">frozen encoder with the decoder only</div></div>
-        </div>
+        <figure>
+          <div class="chart grow" id="attr"></div>
+          <figcaption><b>Channel attribution</b> A<sub>c</sub>: gap removed by restoring one channel, with 95%
+            intervals. The order flips from red to blue as the water turns turbid, as Jerlov attenuation predicts.</figcaption>
+        </figure>
       </div>
-
-      <div class="trio">
-        <div class="tile" style="background:var(--t-grey)">
-          <h3>The per-block increase tracks utility</h3>
-          <div class="v"><span style="color:var(--evidt)"><i>ρ</i> = 0.82</span> · <span style="color:var(--muted)">−0.71</span></div>
-          <div class="ci">per-block increase [0.47, 0.95] · cumulative gap; Spearman with the mIoU gain from adapting one block at a time (12 blocks)</div>
-        </div>
-        <div class="tile" style="background:var(--t-grey)">
-          <h3>The profile sets each block’s rank</h3>
-          <div class="eq" style="font-size:19px;margin:6px 0 8px;padding:10px 6px;background:#fff" role="math"
-            aria-label="r tilde of block l equals R total times the averaged increase of block l to the power gamma, divided by the sum over blocks j of the averaged increase to the power gamma; gamma equals 1">
-            <div class="row" aria-hidden="true"><span><i>r̃</i><sup>(ℓ)</sup> = <i>R</i><sub>tot</sub></span>
-              <span class="frac"><span class="n">(Δ<span class="bar-over"><i>G</i></span><sup>(ℓ)</sup>)<sup>γ</sup></span>
-                <span class="d">Σ<sub><i>j</i></sub> (Δ<span class="bar-over"><i>G</i></span><sup>(<i>j</i>)</sup>)<sup>γ</sup></span></span></div>
-          </div>
-          <div class="ci">γ = 1, same total rank as uniform LoRA (96). Rank concentrates on blocks 2–6; the two deepest blocks get none.</div>
-        </div>
-        <div class="tile" style="background:var(--t-grey)">
-          <h3>The gains transfer at the same budget</h3>
-          <div class="v">66.4 → 67.9</div>
-          <div class="ci">SAM ViT-B on SUIM</div>
-          <div class="v" style="margin-top:6px">44.1 → 45.6</div>
-          <div class="ci">DINOv2 on TrashCan, whose artificial lighting lies outside the render model</div>
-        </div>
-      </div>
-
-      <figure style="margin-top:26px">
-        <img src="static/images/fig_validity_allocation.png" width="2000" height="496" loading="lazy"
-          alt="Left: scatter of single-block adaptation utility in mIoU against the mean per-block increase for the 12 DINOv2 blocks, rising with the increase, rho 0.82. Right: assigned rank per block at a total rank of 96 for AquaProbe, AdaLoRA, uniform and the reversed profile; AquaProbe concentrates rank on blocks 2 to 6 and gives none to the two deepest blocks.">
-        <figcaption>Left: single-block utility against the mean per-block increase (points are blocks; “marginal” in the
-          plot). Right: where each strategy puts rank at a total rank of 96.</figcaption>
-      </figure>
-      <p class="small muted" style="margin-top:18px"><b>Limitations.</b> The probe renders indoor NYU Depth V2 scenes with
-        a simplified two-term water model; evaluated on semantic segmentation only.</p>
     </section>
-    <p class="takeaway tk-evid">Rank set by the profile: <strong>+1.9 mIoU over uniform</strong> on SUIM at the
-      <strong>same 0.59 M parameters</strong>; +1.5 for SAM and on TrashCan.</p>
+
+    <!-- ============================================================ utility -->
+    <section class="reveal" id="utility" aria-labelledby="utility-h">
+      <h2 id="utility-h">Divergence Predicts Adaptation Utility</h2>
+      <div class="split wide-l">
+        <figure>
+          <div class="chart" id="scatter" data-mode="marg"></div>
+          <figcaption><b>Single-block utility</b> U<sup>(ℓ)</sup>: mIoU gain from adapting block ℓ alone (rank 4, two seeds),
+            DINOv2 on SUIM. Labels are block indices.</figcaption>
+        </figure>
+        <div>
+          <div class="seg-toggle" role="group" aria-label="Measure on the horizontal axis" style="margin-bottom:16px">
+            <button type="button" data-sc-mode="marg" aria-pressed="true"><span>Per-block Δ<span class="ovl">G</span></span></button>
+            <button type="button" data-sc-mode="cum" aria-pressed="false">Cumulative G</button>
+          </div>
+          <div class="readout"><b data-sc-rho>ρ = 0.82</b><span data-sc-ci>Spearman, 95% CI [0.47, 0.95]</span></div>
+          <p data-sc-text>Blocks that add more divergence gain more from adaptation. Utility peaks at block 3 and the
+            increase at block 4.</p>
+          <p class="small muted">Switch the measure: the cumulative gap ranks the late blocks highest, the opposite of
+            the utility sweep. Rank correlations computed from the figure data match the paper (0.82 and −0.71).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ allocation -->
+    <section class="reveal" id="allocation" aria-labelledby="allocation-h">
+      <h2 id="allocation-h">Rank Allocation at a Fixed Budget</h2>
+      <div class="controls">
+        <div class="seg-toggle" role="group" aria-label="Allocation strategy">
+          <button type="button" data-alloc="aqua" aria-pressed="true"><i class="dot" style="background:var(--aqua)"></i>AquaProbe</button>
+          <button type="button" data-alloc="unif" aria-pressed="false"><i class="dot" style="background:var(--unif)"></i>Uniform</button>
+          <button type="button" data-alloc="ada" aria-pressed="false"><i class="dot" style="background:var(--ada)"></i>AdaLoRA</button>
+          <button type="button" data-alloc="rev" aria-pressed="false"><i class="dot" style="background:var(--rev)"></i>Reversed</button>
+        </div>
+        <span class="hint">Every arm: Σ r = 96, 0.59 M parameters.</span>
+      </div>
+      <div class="split wide-l">
+        <figure>
+          <div class="legend small" style="margin-bottom:4px"><span><i class="sw line" style="background:var(--navy)"></i><span>Measured profile Δ<span class="ovl">G</span>, scaled to 96</span></span></div>
+          <div class="chart grow" id="alloc"></div>
+          <figcaption><b>LoRA rank per block</b> for each strategy, DINOv2 on SUIM.</figcaption>
+        </figure>
+        <div aria-live="polite">
+          <div class="metrics">
+            <div class="metric"><span>mIoU</span><b data-m="0">70.1</b><em data-d="0">+1.9</em></div>
+            <div class="metric"><span>Boundary F</span><b data-m="1">53.6</b><em data-d="1">+2.3</em></div>
+            <div class="metric"><span>AUDRC</span><b data-m="2">61.9</b><em data-d="2">+2.1</em></div>
+          </div>
+          <p class="small muted" style="margin-bottom:14px">Differences are against uniform allocation. AUDRC: robustness to
+            held-out imaging ranges.</p>
+          <p data-alloc-text></p>
+        </div>
+      </div>
+
+      <div class="explorer" id="gamma">
+        <div>
+          <h3>Sharpening exponent γ</h3>
+          <div class="readout"><b data-g-out>γ = 1</b><span data-g-miou>70.1 mIoU</span></div>
+          <input type="range" min="0" max="4" step="1" value="2" aria-label="Sharpening exponent gamma">
+          <div class="stops"><span>0</span><span>0.5</span><span>1</span><span>2</span><span>4</span></div>
+          <p class="zone" data-g-zone></p>
+          <p class="note">Ranks are computed here with the paper's Algorithm 1 from the measured profile; mIoU values are
+            the paper's ablation study.</p>
+        </div>
+        <div class="chart" id="galloc"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ results -->
+    <section class="reveal" id="results" aria-labelledby="results-h">
+      <h2 id="results-h">Equal-Budget Comparison</h2>
+      <figure>
+        <div class="chart grow" id="dots"></div>
+        <figcaption><b>SUIM mIoU</b> (mean ± std over seeds), DINOv2 ViT-B/14. All LoRA arms train 0.59 M
+          parameters; full fine-tuning trains 86.6 M.</figcaption>
+      </figure>
+
+      <div class="split" style="margin-top:30px">
+        <figure>
+          <div class="chart grow" id="sweep"></div>
+          <figcaption><b>Budget sweep.</b> Uniform allocation needs R<sub>tot</sub> = 384, four times the adapter
+            parameters, to match AquaProbe at 96.</figcaption>
+        </figure>
+        <div>
+          <div class="tbl">
+            <table>
+              <caption><b>Transfer</b> at the same budget (mIoU). Profiles are measured per backbone.</caption>
+              <thead><tr><th>Setting</th><th class="num">Unif.</th><th class="num">AdaLoRA</th><th class="num">Ours</th><th class="num">Full</th></tr></thead>
+              <tbody>
+                <tr><td>SUIM, SAM ViT-B</td><td class="num">66.4</td><td class="num">67.0</td><td class="num"><b>67.9</b></td><td class="num">69.6</td></tr>
+                <tr><td>TrashCan, DINOv2</td><td class="num">44.1</td><td class="num">44.6</td><td class="num"><b>45.6</b></td><td class="num">47.0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="small"><span class="lead">Routing (exploratory).</span> Three condition clusters share nested LoRA
+            factors (active rank 52, stored 88), with parameters matched within 0.03%. It reaches 70.6 mIoU and AUDRC 63.4,
+            but needs a condition classifier (91.3% accurate) and blocks merging at inference. Static allocation is the
+            default.</p>
+        </div>
+      </div>
+
+      <div class="tbl" style="margin-top:24px">
+        <table>
+          <caption><b>Equal-budget comparison</b> on SUIM. Trainable parameters exclude the shared 6.2 K decoder.</caption>
+          <thead><tr><th>Method</th><th>Allocation signal</th><th class="num">Params (M)</th><th class="num">mIoU</th><th class="num">Bound. F</th><th class="num">AUDRC</th></tr></thead>
+          <tbody>
+            <tr><td>Frozen encoder + decoder</td><td>none</td><td class="num">0.00</td><td class="num">61.4 <span class="pm">± 0.3</span></td><td class="num">44.1</td><td class="num">52.1</td></tr>
+            <tr><td>Uniform LoRA</td><td>none</td><td class="num">0.59</td><td class="num">68.2 <span class="pm">± 0.5</span></td><td class="num">51.3</td><td class="num">59.8</td></tr>
+            <tr><td>Random allocation</td><td>none</td><td class="num">0.59</td><td class="num">68.0 <span class="pm">± 0.9</span></td><td class="num">51.0</td><td class="num">59.4</td></tr>
+            <tr><td>Reversed profile</td><td>reversed Δ<span class="ovl">G</span></td><td class="num">0.59</td><td class="num">66.9 <span class="pm">± 0.6</span></td><td class="num">49.8</td><td class="num">58.1</td></tr>
+            <tr><td>AdaLoRA <a class="cite" href="#ref-4">[4]</a></td><td>training importance</td><td class="num">0.59</td><td class="num">68.9 <span class="pm">± 0.5</span></td><td class="num">52.1</td><td class="num">60.3</td></tr>
+            <tr><td>RepSAM bands <a class="cite" href="#ref-5">[5]</a></td><td>cross-domain G</td><td class="num">0.59</td><td class="num">69.3 <span class="pm">± 0.5</span></td><td class="num">52.8</td><td class="num">60.9</td></tr>
+            <tr class="ours"><td><b>AquaProbe, static</b></td><td>Δ<span class="ovl">G</span></td><td class="num">0.59</td><td class="num"><b>70.1</b> <span class="pm">± 0.4</span></td><td class="num">53.6</td><td class="num">61.9</td></tr>
+            <tr class="ours"><td><b>AquaProbe, routed</b></td><td>per-cluster</td><td class="num">0.59</td><td class="num"><b>70.6</b> <span class="pm">± 0.5</span></td><td class="num"><b>54.2</b></td><td class="num"><b>63.4</b></td></tr>
+          </tbody>
+          <tbody class="split-top">
+            <tr><td>Full fine-tuning</td><td>none</td><td class="num">86.60</td><td class="num">71.8 <span class="pm">± 0.7</span></td><td class="num">55.4</td><td class="num">63.9</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================================================ conclusions -->
+    <section class="reveal" aria-labelledby="conclusions">
+      <h2 id="conclusions">Conclusions</h2>
+      <div class="prose">
+        <ul>
+          <li>Cumulative divergence puts the gap at the output; the per-block increase peaks early and tracks utility.</li>
+          <li>The peak moves to earlier blocks as turbidity rises, in all three backbones.</li>
+          <li>At the same 0.59 M parameters, profile-based ranks add 1.9 mIoU on SUIM with DINOv2, 1.5 with SAM, and
+            1.5 on TrashCan.</li>
+        </ul>
+        <p><span class="lead">Limitations.</span> Indoor NYU scenes and a simplified two-term water model; segmentation
+          only; routing is exploratory.</p>
+      </div>
+    </section>
 
     <!-- ============================================================ materials -->
-    <div class="kicker"><span class="name">POSTER AND SLIDES</span><span class="rule"></span></div>
-    <section class="card" aria-label="Poster and slides">
+    <section class="reveal" aria-labelledby="materials">
+      <h2 id="materials">Poster and Slides</h2>
       <div class="materials">
         <a class="material" href="static/pdf/poster.pdf">
-          <div class="thumb"><img src="static/images/poster_thumb.jpg" width="1000" height="708" alt="Thumbnail of the A0 poster" loading="lazy"></div>
-          <div class="cap"><strong>Poster (A0)</strong><span>PDF, 1.7 MB ↓</span></div>
+          <img src="static/images/poster_thumb.jpg" width="1000" height="708" alt="Thumbnail of the A0 poster" loading="lazy">
+          <div class="cap"><strong>Poster (A0)</strong><span>PDF, 3.0 MB ↓</span></div>
         </a>
         <a class="material" href="static/pdf/slides.pdf">
-          <div class="thumb"><img src="static/images/slides_thumb.jpg" width="1000" height="563" alt="Thumbnail of the title slide" loading="lazy"></div>
-          <div class="cap"><strong>Slides (11 slides)</strong><span>PDF, 1.7 MB ↓</span></div>
+          <img src="static/images/slides_thumb.jpg" width="1000" height="563" alt="Thumbnail of the title slide" loading="lazy">
+          <div class="cap"><strong>Slides (11 slides)</strong><span>PDF, 1.9 MB ↓</span></div>
         </a>
       </div>
     </section>
 
     <!-- ============================================================ bibtex -->
-    <div class="kicker" id="bibtex"><span class="name">BIBTEX</span><span class="rule"></span></div>
-    <section class="bib" aria-label="BibTeX">
-      <button class="copy" type="button" data-copy="bibtex-code">Copy</button>
-      <pre><code id="bibtex-code">@inproceedings{shovo2027aquaprobe,
+    <section class="reveal" id="bibtex" aria-labelledby="bibtex-h">
+      <h2 id="bibtex-h">BibTeX</h2>
+      <div class="bib">
+        <button class="copy" type="button" data-copy="bibtex-code">Copy</button>
+        <pre><code id="bibtex-code">@inproceedings{shovo2027aquaprobe,
   title     = {AquaProbe: Efficient Adaptation of Frozen Vision Models for Underwater Images},
   author    = {Shovo, Md Shihabul Islam and Paul, Nishi Kanta and Dong, Trung Tien and Lin, Xiaomin},
   booktitle = {Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV) Workshops},
   year      = {2027}
 }</code></pre>
+      </div>
+    </section>
+
+    <!-- ============================================================ references -->
+    <section class="reveal" aria-labelledby="references">
+      <h2 id="references">References</h2>
+      <ol class="refs">
+        <li id="ref-1"><span>[1]</span><span class="ref-text">C. Li, S. Anwar, and F. Porikli. Underwater scene prior inspired deep underwater image and video enhancement. <i>Pattern Recognition</i>, 2020.</span></li>
+        <li id="ref-2"><span>[2]</span><span class="ref-text">S. Kornblith, M. Norouzi, H. Lee, and G. Hinton. Similarity of neural network representations revisited. <i>ICML</i>, 2019.</span></li>
+        <li id="ref-3"><span>[3]</span><span class="ref-text">E. J. Hu et al. LoRA: Low-rank adaptation of large language models. <i>ICLR</i>, 2022.</span></li>
+        <li id="ref-4"><span>[4]</span><span class="ref-text">Q. Zhang et al. Adaptive budget allocation for parameter-efficient fine-tuning. <i>ICLR</i>, 2023.</span></li>
+        <li id="ref-5"><span>[5]</span><span class="ref-text">W. Chu. RepSAM: Bridging foundation models to robotic vision via representation-guided adaptation. <i>arXiv:2605.25495</i>, 2026.</span></li>
+        <li id="ref-6"><span>[6]</span><span class="ref-text">M. Oquab et al. DINOv2: Learning robust visual features without supervision. <i>TMLR</i>, 2024.</span></li>
+        <li id="ref-7"><span>[7]</span><span class="ref-text">M. J. Islam et al. Semantic segmentation of underwater imagery: Dataset and benchmark. <i>IROS</i>, 2020.</span></li>
+        <li id="ref-8"><span>[8]</span><span class="ref-text">N. Silberman, D. Hoiem, P. Kohli, and R. Fergus. Indoor segmentation and support inference from RGBD images. <i>ECCV</i>, 2012.</span></li>
+        <li id="ref-9"><span>[9]</span><span class="ref-text">C. Li et al. An underwater image enhancement benchmark dataset and beyond. <i>IEEE Trans. Image Processing</i>, 2020.</span></li>
+        <li id="ref-10"><span>[10]</span><span class="ref-text">J. Hong, M. S. Fulton, and J. Sattar. TrashCan 1.0: An instance-segmentation labeled dataset of trash observations. <i>Data Repository for the University of Minnesota</i>, 2020.</span></li>
+      </ol>
+      <p class="small muted">The paper lists all 54 references.</p>
     </section>
 
     <!-- ============================================================ acknowledgments -->
-    <div class="kicker" id="acknowledgments"><span class="name">ACKNOWLEDGMENTS</span><span class="rule"></span></div>
-    <p class="ack">Supported in part by NOAA’s Office of Coast Survey through COMIT 2.0 at the University of South Florida
-      (NA26NOSX402C0001) and the NVIDIA Academic Grant Program.</p>
+    <section class="reveal" aria-labelledby="acknowledgments">
+      <h2 id="acknowledgments">Acknowledgments</h2>
+      <p class="small prose">Supported in part by NOAA's Office of Coast Survey through COMIT 2.0 at the University of South
+        Florida (NA26NOSX402C0001) and the NVIDIA Academic Grant Program.</p>
+    </section>
 
   </div>
 </main>
@@ -469,72 +823,601 @@
   </div>
 </footer>
 
-<script>
-  // Change from uniform LoRA (68.2 mIoU), SUIM test split, DINOv2; values from the paper's main table.
-  const ARMS = [
-    { name: 'AquaProbe, routed', miou: 70.6, sd: 0.5, color: 'var(--routed)', note: ' (exploratory)' },
-    { name: 'AquaProbe, static', miou: 70.1, sd: 0.4, color: 'var(--evid)', note: '' },
-    { name: 'RepSAM bands', miou: 69.3, sd: 0.5, color: 'var(--base)', note: '' },
-    { name: 'AdaLoRA', miou: 68.9, sd: 0.5, color: 'var(--base)', note: '' },
-    { name: 'Random allocation', miou: 68.0, sd: 0.9, color: 'var(--base)', note: ' (5 seeds)' },
-    { name: 'Reversed profile', miou: 66.9, sd: 0.6, color: 'var(--adv)', note: '' },
-  ];
-  const UNIFORM = 68.2;
-  const fmt = (d) => (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toFixed(1);
-  const dv = document.getElementById('dv');
-  const axis = document.querySelector('.dv-axis');
-  const rows = document.getElementById('dv-table');
-  const bars = [];
-  ARMS.forEach((a) => {
-    const d = Math.round((a.miou - UNIFORM) * 10) / 10;
-    const row = document.createElement('div');
-    row.className = 'dv-row';
-    row.innerHTML = `<div class="dv-name"></div><div class="dv-abs">${a.miou.toFixed(1)}</div>` +
-      `<div class="dv-track"><div class="dv-bar ${d >= 0 ? 'pos' : 'neg'}" tabindex="0"><span class="dv-val">${fmt(d)}</span></div></div>`;
-    row.querySelector('.dv-name').textContent = a.name;
-    const bar = row.querySelector('.dv-bar');
-    bar.style.background = a.color;
-    bar.dataset.tip = `${a.name}${a.note}: ${a.miou.toFixed(1)} ± ${a.sd.toFixed(1)} mIoU, ${fmt(d)} vs uniform`;
-    bar.setAttribute('aria-label', bar.dataset.tip);
-    bars.push([bar, d]);
-    dv.appendChild(row);
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td></td><td class="num">${a.miou.toFixed(1)} ± ${a.sd.toFixed(1)}</td><td class="num">${fmt(d)}</td>`;
-    tr.firstChild.textContent = a.name + a.note;
-    rows.appendChild(tr);
-  });
-  // Scale so the value labels fit beside the longest bars at any width.
-  const hi = Math.max(...bars.map((b) => b[1])), lo = Math.min(...bars.map((b) => b[1]));
-  function layout() {
-    const T = dv.querySelector('.dv-track').getBoundingClientRect().width, L = 44;
-    const pad = Math.max(0.5, ((hi - lo) * L) / Math.max(T - 2 * L, 1));
-    const vmin = lo - pad, vmax = hi + pad, span = vmax - vmin;
-    const zero = (-vmin / span) * 100 + '%';
-    dv.style.setProperty('--zero', zero);
-    axis.style.setProperty('--zero', zero);
-    bars.forEach(([bar, d]) => { bar.style.width = (Math.abs(d) / span) * 100 + '%'; });
-  }
-  layout();
-  window.addEventListener('resize', layout);
-  const base = document.createElement('tr');
-  base.innerHTML = '<td>Uniform LoRA</td><td class="num">68.2 ± 0.5</td><td class="num">0.0</td>';
-  rows.appendChild(base);
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged figure">
+  <button class="lb-close" type="button" aria-label="Close">×</button>
+  <img alt="">
+  <p>Press Esc or click to close.</p>
+</dialog>
 
+<script>
+(() => {
+  const root = document.documentElement;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.classList.add('js');
+
+  /* ======================================================== data
+     Read from the paper's figures (vector data; heat map through its colorbar) and tables. */
+  const D = {
+    types: ['I', 'IA', 'IB', 'II', 'III', '1C', '3C', '5C', '7C', '9C'],
+    ranges: ['0.5×', '1×', '2×', '4×'],
+    heat: [[0.0029,0.0051,0.0097,0.0171,0.025,0.0296,0.0267,0.0188,0.0103,0.0046,0.0023,0.0012],[0.004,0.0068,0.0131,0.0216,0.0296,0.0307,0.025,0.0159,0.008,0.0034,0.0017,0.0012],[0.0057,0.0097,0.0176,0.0273,0.0324,0.0307,0.0228,0.0131,0.0063,0.0029,0.0012,0.0012],[0.0074,0.0137,0.0233,0.0318,0.0347,0.0296,0.0193,0.0103,0.0046,0.0017,0.0012,0.0012],[0.004,0.0063,0.0125,0.0216,0.0296,0.0318,0.0267,0.0176,0.0091,0.004,0.0017,0.0012],[0.0051,0.0091,0.0171,0.0267,0.033,0.0324,0.0245,0.0148,0.0068,0.0029,0.0017,0.0012],[0.0068,0.0125,0.0222,0.0318,0.0358,0.0313,0.021,0.0114,0.0051,0.0023,0.0012,0.0012],[0.0097,0.0176,0.0284,0.0364,0.0364,0.0284,0.0176,0.0091,0.0034,0.0017,0.0012,0.0012],[0.0051,0.0085,0.0165,0.0262,0.0335,0.0335,0.0262,0.0159,0.008,0.0034,0.0017,0.0012],[0.0063,0.012,0.0216,0.0318,0.0364,0.033,0.0233,0.0125,0.0057,0.0023,0.0012,0.0012],[0.0091,0.0165,0.0273,0.0364,0.0381,0.0307,0.0193,0.0097,0.004,0.0017,0.0012,0.0012],[0.0125,0.0222,0.033,0.0398,0.0375,0.0273,0.0159,0.0074,0.0029,0.0017,0.0012,0.0012],[0.0063,0.0114,0.0205,0.0313,0.0375,0.0347,0.025,0.0142,0.0063,0.0029,0.0017,0.0012],[0.0085,0.0159,0.0262,0.0364,0.0392,0.0324,0.021,0.0108,0.0046,0.0023,0.0012,0.0012],[0.012,0.021,0.0324,0.0404,0.0392,0.029,0.0171,0.008,0.0034,0.0017,0.0012,0.0012],[0.0165,0.0273,0.0387,0.0432,0.0375,0.025,0.0137,0.0063,0.0029,0.0017,0.0012,0.0012],[0.008,0.0148,0.0256,0.0358,0.0398,0.0347,0.0233,0.0125,0.0057,0.0023,0.0012,0.0012],[0.0114,0.0199,0.0318,0.0409,0.0404,0.0313,0.0188,0.0091,0.004,0.0017,0.0012,0.0012],[0.0154,0.0262,0.0381,0.0438,0.0392,0.0273,0.0148,0.0068,0.0029,0.0017,0.0012,0.0012],[0.0205,0.033,0.0432,0.0449,0.0358,0.0228,0.0114,0.0051,0.0023,0.0012,0.0012,0.0012],[0.0103,0.0188,0.0313,0.0409,0.0421,0.033,0.0205,0.0103,0.0046,0.0017,0.0012,0.0012],[0.0142,0.025,0.0375,0.0443,0.0409,0.0296,0.0165,0.0074,0.0034,0.0017,0.0012,0.0012],[0.0193,0.0318,0.0432,0.046,0.0387,0.025,0.0125,0.0057,0.0023,0.0017,0.0012,0.0012],[0.0256,0.0392,0.0477,0.0455,0.0341,0.0199,0.0097,0.004,0.0017,0.0012,0.0012,0.0012],[0.0137,0.0245,0.037,0.0449,0.0426,0.0318,0.0182,0.0085,0.0034,0.0017,0.0012,0.0012],[0.0182,0.0313,0.0432,0.0472,0.0404,0.0273,0.0142,0.0063,0.0029,0.0017,0.0012,0.0012],[0.025,0.0381,0.0477,0.0477,0.0364,0.0222,0.0108,0.0046,0.0023,0.0017,0.0012,0.0012],[0.0318,0.0449,0.0512,0.0455,0.0318,0.0171,0.008,0.0034,0.0017,0.0012,0.0012,0.0012],[0.0176,0.0296,0.0426,0.0483,0.0426,0.029,0.0159,0.0074,0.0029,0.0017,0.0012,0.0012],[0.0233,0.037,0.0477,0.0489,0.0387,0.0245,0.012,0.0051,0.0023,0.0017,0.0012,0.0012],[0.0301,0.0443,0.0523,0.0477,0.0341,0.0188,0.0091,0.0034,0.0017,0.0012,0.0012,0.0012],[0.0381,0.0506,0.0534,0.0443,0.0284,0.0148,0.0063,0.0029,0.0017,0.0012,0.0012,0.0012],[0.0222,0.0358,0.0477,0.05,0.0409,0.0262,0.0137,0.0057,0.0029,0.0017,0.0012,0.0012],[0.029,0.0432,0.0523,0.0494,0.0364,0.021,0.0103,0.004,0.0017,0.0017,0.0012,0.0012],[0.037,0.05,0.0546,0.0466,0.0307,0.0165,0.0074,0.0029,0.0017,0.0012,0.0012,0.0012],[0.0449,0.0557,0.0546,0.0421,0.025,0.0125,0.0051,0.0023,0.0017,0.0012,0.0012,0.0012],[0.0279,0.0421,0.0529,0.0512,0.0387,0.0233,0.0114,0.0046,0.0023,0.0017,0.0012,0.0012],[0.0352,0.0494,0.0557,0.0489,0.033,0.0182,0.008,0.0034,0.0017,0.0017,0.0012,0.0012],[0.0432,0.0557,0.0563,0.0443,0.0273,0.0137,0.0057,0.0029,0.0017,0.0017,0.0012,0.0012],[0.0512,0.0591,0.0546,0.0387,0.0216,0.0103,0.004,0.0023,0.0017,0.0017,0.0012,0.0012]],                                  // [condition = type*4 + range][block 1..12], DINOv2, gap-overview heat map
+    surv: { I: [0.805, 0.961, 0.982], III: [0.750, 0.885, 0.890], '9C': [0.550, 0.461, 0.290] },   // probe figure
+    cum: {"dino": [0.035, 0.053, 0.0806, 0.1168, 0.1561, 0.1911, 0.2167, 0.2322, 0.24, 0.2435, 0.2451, 0.246, 0.2467], "clip": [0.035, 0.0513, 0.0793, 0.1209, 0.1709, 0.219, 0.2564, 0.2796, 0.2913, 0.2963, 0.2985, 0.2997, 0.3007], "sam": [0.035, 0.0621, 0.1005, 0.1471, 0.1948, 0.2356, 0.2649, 0.2825, 0.2915, 0.2958, 0.2977, 0.2989, 0.2997]},                                    // G, blocks 0..12, gap overview, left panel
+    marg: {"dino": [0.018, 0.0276, 0.0362, 0.0393, 0.035, 0.0256, 0.0155, 0.0078, 0.0035, 0.0016, 0.0009, 0.0007], "clip": [0.0163, 0.028, 0.0416, 0.05, 0.0482, 0.0373, 0.0232, 0.0117, 0.005, 0.0022, 0.0012, 0.001], "sam": [0.0272, 0.0383, 0.0466, 0.0477, 0.0408, 0.0292, 0.0176, 0.0091, 0.0042, 0.002, 0.0011, 0.0009]},                                  // condition-averaged ΔG, blocks 1..12, gap overview, middle panel
+    dbar: [0.01802, 0.02759, 0.03618, 0.03929, 0.03503, 0.02563, 0.01546, 0.00782, 0.00349, 0.00159, 0.00091, 0.00070],
+    util: [1.21, 1.49, 2.53, 1.90, 2.49, 1.03, 1.33, 0.68, 0.28, 1.01, 0.63, 1.03],   // utility scatter of the paper
+    alloc: {
+      aqua: [8, 12, 16, 18, 16, 12, 7, 4, 2, 1, 0, 0],
+      unif: [8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8],
+      ada:  [6, 10, 14, 16, 15, 11, 7, 5, 3, 3, 3, 3],
+      rev:  [0, 0, 1, 2, 4, 7, 12, 16, 18, 16, 12, 8]
+    },
+    metr: { aqua: [70.1, 53.6, 61.9], unif: [68.2, 51.3, 59.8], ada: [68.9, 52.1, 60.3], rev: [66.9, 49.8, 58.1] },
+    gam: [[0, 68.2], [0.5, 69.4], [1, 70.1], [2, 69.7], [4, 68.9]]
+  };
+  const COL = { dino: '#4A7BA7', clip: '#4E9B94', sam: '#D99A4E', aqua: '#D99A4E', unif: '#8A8A8A', ada: '#4E9B94', rev: '#4A7BA7', navy: '#142D46', ink: '#1E293B', muted: '#526077', line: '#D3DCE6' };
+  const NAMES = { dino: 'DINOv2', clip: 'CLIP', sam: 'SAM' };
+  const peakOf = (a) => a.indexOf(Math.max(...a)) + 1;
+  const fmt = (v, d = 3) => v.toFixed(d);
+
+  /* ======================================================== svg helpers */
+  const NS = 'http://www.w3.org/2000/svg';
+  const E = (tag, attrs, parent, text) => {
+    const e = document.createElementNS(NS, tag);
+    if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const mkSvg = (box, w, h, label) => {
+    box.innerHTML = '';
+    const s = E('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img', 'aria-label': label });
+    box.appendChild(s);
+    return s;
+  };
+  const lin = (d0, d1, r0, r1) => (v) => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+  const small = (w) => w < 440;
+
+  /* shared chart tooltip */
+  const tip = document.createElement('div');
+  tip.className = 'chart-tip'; tip.setAttribute('role', 'tooltip');
+  document.body.appendChild(tip);
+  const showTip = (html, x, y) => {
+    tip.innerHTML = html; tip.classList.add('on');
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, x - w / 2)) + 'px';
+    tip.style.top = (y - h - 14 > 60 ? y - h - 14 : y + 18) + 'px';
+  };
+  const hideTip = () => tip.classList.remove('on');
+  window.addEventListener('scroll', hideTip, { passive: true });
+  const tipOn = (node, html) => {
+    node.addEventListener('pointermove', (e) => showTip(typeof html === 'function' ? html() : html, e.clientX, e.clientY));
+    node.addEventListener('pointerleave', hideTip);
+    node.addEventListener('focus', () => { const r = node.getBoundingClientRect(); showTip(typeof html === 'function' ? html() : html, r.left + r.width / 2, r.top); });
+    node.addEventListener('blur', hideTip);
+  };
+
+  /* profile bars (HTML), used by the overview and the heat-map panel */
+  const pbars = {};
+  document.querySelectorAll('[data-pbars]').forEach((box) => {
+    const key = box.dataset.pbars;
+    const xs = document.querySelector(`[data-pbars-x="${key}"]`);
+    const labs = [];
+    for (let l = 1; l <= 12; l++) {
+      box.appendChild(document.createElement('i'));
+      const s = document.createElement('span'); s.textContent = l; xs.appendChild(s); labs.push(s);
+    }
+    const is = [...box.querySelectorAll('i')];
+    pbars[key] = (vals) => {
+      const pk = peakOf(vals);
+      is.forEach((b, i) => { b.style.setProperty('--v', vals[i]); b.classList.toggle('pk', i + 1 === pk); });
+      labs.forEach((s, i) => s.classList.toggle('pk', i + 1 === pk));
+      return pk;
+    };
+  });
+
+  /* ======================================================== overview demo */
+  const allPeaks = D.heat.map(peakOf);
+  const pkMin = Math.min(...allPeaks), pkMax = Math.max(...allPeaks);
+  const track = document.querySelector('[data-track]');
+  const cells = [];
+  for (let l = 1; l <= 12; l++) {
+    const s = document.createElement('span'); s.textContent = l;
+    if (l >= pkMin && l <= pkMax) s.classList.add('band2');
+    track.appendChild(s); cells.push(s);
+  }
+  const RIDX = { '05': 0, '1': 1, '2': 2 };
+  const RTXT = { '05': '0.5×', '1': '1×', '2': '2×' };
+  const SAYS = {
+    I: 'clear ocean water', III: 'open ocean water', '9C': 'turbid coastal water'
+  };
+  const SURVNOTE = { I: 'Red is lost first.', III: 'Red is lost first.', '9C': 'Blue is lost first: the order inverts.' };
+  const demo = { t: '9C', r: '2' };
+  const cmp = document.getElementById('cmp');
+  const setDemo = (announce) => {
+    const { t, r } = demo;
+    document.querySelectorAll('[data-demo-t]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.demoT === t)));
+    document.querySelectorAll('[data-demo-r]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.demoR === r)));
+    cmp.querySelectorAll('.cmp-top img').forEach((im) => im.classList.toggle('on', im.dataset.w === `${t}-${r}`));
+    const name = `Type ${t}, range ${RTXT[r]}`;
+    document.querySelector('[data-demo-name]').textContent = name;
+    const sv = D.surv[t];
+    document.querySelectorAll('[data-surv] i').forEach((b, i) => b.style.setProperty('--v', sv[i]));
+    document.querySelectorAll('[data-surv-x] span').forEach((s, i) => { s.lastChild.textContent = sv[i].toFixed(2); });
+    document.querySelector('[data-surv-note]').textContent = SURVNOTE[t];
+    const ci = D.types.indexOf(t) * 4 + RIDX[r];
+    const pk = pbars.demo(D.heat[ci]);
+    document.querySelector('[data-demo-peak]').textContent = `Peak at block ${pk}`;
+    cells.forEach((c, i) => c.classList.toggle('on', i + 1 === pk));
+    document.querySelector('[data-demo-l]').textContent = `Block ${pk} of 12`;
+    document.querySelector('[data-demo-says]').textContent = `${SAYS[t]}, ${RTXT[r]} range`;
+    if (announce && heatSelect) heatSelect(ci);
+  };
+  document.querySelectorAll('[data-demo-t]').forEach((b) => b.addEventListener('click', () => { demo.t = b.dataset.demoT; setDemo(true); }));
+  document.querySelectorAll('[data-demo-r]').forEach((b) => b.addEventListener('click', () => { demo.r = b.dataset.demoR; setDemo(true); }));
+  const cin = cmp.querySelector('input');
+  cin.addEventListener('input', () => cmp.style.setProperty('--cut', cin.value + '%'));
+
+  /* ======================================================== charts (rebuilt on width change) */
+  const charts = [];
+  const chart = (id, build) => { const box = document.getElementById(id); if (box) charts.push({ box, build, w: 0 }); };
+  const drawAll = (force) => charts.forEach((c) => {
+    const w = Math.round(c.box.clientWidth);
+    if (!force && w === c.w) return;
+    c.w = w; c.build(c.box, Math.max(300, w));
+  });
+
+  /* ---------- cumulative vs per-block */
+  let gapMode = 'marg';
+  chart('gapchart', (box, W) => {
+    const sm = small(W), H = sm ? 300 : 340, fs = sm ? 13 : 15;
+    const m = { l: sm ? 46 : 58, r: 16, t: 14, b: 44 };
+    const s = mkSvg(box, W, H, 'Divergence per encoder block for DINOv2, CLIP and SAM');
+    const x = lin(0, 12, m.l + 8, W - m.r - 6);
+    const ax = E('g', { class: 'ax' }, s);
+    E('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }, ax);
+    for (let l = 0; l <= 12; l++) {
+      if (sm && l % 2) continue;
+      E('text', { x: x(l), y: H - m.b + 18, 'text-anchor': 'middle', 'font-size': fs }, ax, l);
+    }
+    E('text', { x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': fs }, ax, 'encoder block ℓ (0 = patch embedding)');
+    const modes = {
+      marg: { max: 0.05, ticks: [0, 0.01, 0.02, 0.03, 0.04, 0.05], d: 2, from: 1, data: D.marg, lab: 'ΔG per block' },
+      cum: { max: 0.32, ticks: [0, 0.1, 0.2, 0.3], d: 1, from: 0, data: D.cum, lab: 'cumulative G' }
+    };
+    for (const k in modes) {
+      const md = modes[k];
+      const g = E('g', { class: `fade m-${k}` }, s);
+      const y = lin(0, md.max, H - m.b, m.t);
+      const gr = E('g', { class: 'grid' }, g), ay = E('g', { class: 'ax' }, g);
+      md.ticks.forEach((tv) => {
+        if (tv > 0) E('line', { x1: m.l, x2: W - m.r, y1: y(tv), y2: y(tv) }, gr);
+        E('text', { x: m.l - 7, y: y(tv) + 4.5, 'text-anchor': 'end', 'font-size': fs }, ay, tv.toFixed(md.d));
+      });
+      E('text', { transform: `translate(${sm ? 11 : 14},${(m.t + H - m.b) / 2}) rotate(-90)`, 'text-anchor': 'middle', 'font-size': fs }, ay, md.lab);
+      ['dino', 'clip', 'sam'].forEach((b) => {
+        const vals = md.data[b];
+        const pts = vals.map((v, i) => [x(i + md.from), y(v)]);
+        E('path', { d: 'M' + pts.map((p) => p.map((n) => n.toFixed(1)).join(',')).join('L'), fill: 'none', stroke: COL[b], 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, g);
+        pts.forEach((p) => E('circle', { cx: p[0], cy: p[1], r: 3.5, fill: COL[b], stroke: '#fff', 'stroke-width': 1.5 }, g));
+      });
+      // annotate where each measure puts the gap
+      const pkx = k === 'marg' ? x(4) : x(12);
+      E('line', { x1: pkx, x2: pkx, y1: m.t + 2, y2: H - m.b, stroke: COL.navy, 'stroke-dasharray': '4 4', 'stroke-width': 1.2 }, g);
+      E('text', { x: pkx - 8, y: k === 'marg' ? y(0.006) : y(0.04), 'text-anchor': 'end', 'font-size': fs, 'font-weight': 700 }, g,
+        k === 'marg' ? (sm ? 'peak: block 4' : 'peak: block 4 (all three)') : 'maximum: the output block');
+    }
+    // hover bands
+    const cross = E('line', { y1: m.t, y2: H - m.b, stroke: COL.muted, 'stroke-width': 1, opacity: 0 }, s);
+    for (let l = 0; l <= 12; l++) {
+      const bw = x(1) - x(0);
+      const r = E('rect', { x: x(l) - bw / 2, y: m.t, width: bw, height: H - m.b - m.t, fill: 'transparent' }, s);
+      r.addEventListener('pointerenter', () => { cross.setAttribute('x1', x(l)); cross.setAttribute('x2', x(l)); cross.setAttribute('opacity', 1); });
+      r.addEventListener('pointerleave', () => cross.setAttribute('opacity', 0));
+      tipOn(r, () => {
+        const md = modes[gapMode];
+        if (l < md.from) return `<b>Block 0</b><br>No increase is defined before block 1.`;
+        return `<b>Block ${l}</b>` + ['dino', 'clip', 'sam'].map((b) => `<br>${NAMES[b]}: ${fmt(md.data[b][l - md.from])}`).join('');
+      });
+    }
+  });
+  const gapBox = document.getElementById('gapchart');
+  const gapCap = document.querySelector('[data-gap-cap]');
+  document.querySelectorAll('[data-gap-mode]').forEach((b) => b.addEventListener('click', () => {
+    gapMode = b.dataset.gapMode;
+    gapBox.dataset.mode = gapMode;
+    document.querySelectorAll('[data-gap-mode]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    gapCap.textContent = gapMode === 'marg'
+      ? 'The per-block increase is unimodal and peaks early, at blocks 3–5.'
+      : 'Cumulative divergence keeps rising and saturates, so its maximum is always the output block, whatever the backbone.';
+  }));
+
+  /* ---------- heat map over the 40 conditions */
+  const viridis = ['#440154', '#472D7B', '#3B528B', '#2C728E', '#21918C', '#28AE80', '#5EC962', '#ADDC30', '#FDE725'];
+  const vmin = 0.0012, vmax = 0.0591;
+  const cmap = (v) => {
+    const t = Math.min(1, Math.max(0, (v - vmin) / (vmax - vmin))) * (viridis.length - 1);
+    const i = Math.min(viridis.length - 2, Math.floor(t)), f = t - i;
+    const a = viridis[i], b = viridis[i + 1];
+    const c = [1, 3, 5].map((o) => Math.round(parseInt(a.substr(o, 2), 16) * (1 - f) + parseInt(b.substr(o, 2), 16) * f));
+    return `rgb(${c.join(',')})`;
+  };
+  let heatSel = 0, heatHover = -1;
+  let heatSelect = null;
+  const heatName = document.querySelector('[data-heat-name]');
+  const heatPeak = document.querySelector('[data-heat-peak]');
+  const heatType = document.getElementById('heat-type');
+  const TDESC = (t) => t <= 4 ? (t === 0 ? 'clearest open-ocean water' : 'open-ocean water') : (t === 9 ? 'most turbid coastal water' : 'coastal water');
+  const showCond = (ci) => {
+    const t = Math.floor(ci / 4), r = ci % 4;
+    heatName.innerHTML = `Type ${D.types[t]}, range ${D.ranges[r]}<span>${TDESC(t)}</span>`;
+    heatPeak.textContent = pbars.heat(D.heat[ci]);
+  };
+  let heatOutline = null, heatX = null;
+  chart('heat', (box, W) => {
+    const sm = small(W), fs = sm ? 12.5 : 14;
+    const m = { l: sm ? 34 : 44, r: sm ? 50 : 62, t: 8, b: sm ? 40 : 44 };
+    const ch = sm ? 15 : 20, H = m.t + 12 * ch + m.b;
+    const cw = (W - m.l - m.r) / 40;
+    const s = mkSvg(box, W, H, 'Heat map of the per-block increase over 40 water conditions');
+    heatX = (ci) => m.l + ci * cw;
+    const gC = E('g', null, s);
+    for (let ci = 0; ci < 40; ci++) {
+      for (let l = 1; l <= 12; l++) {
+        E('rect', { x: m.l + ci * cw, y: m.t + (12 - l) * ch, width: cw + 0.5, height: ch + 0.5, fill: cmap(D.heat[ci][l - 1]) }, gC);
+      }
+    }
+    for (let t = 1; t < 10; t++) E('line', { x1: m.l + t * 4 * cw, x2: m.l + t * 4 * cw, y1: m.t, y2: m.t + 12 * ch, stroke: '#fff', 'stroke-width': 1.5 }, s);
+    // peak line
+    const pp = allPeaks.map((pk, ci) => `${(m.l + (ci + 0.5) * cw).toFixed(1)},${(m.t + (12 - pk + 0.5) * ch).toFixed(1)}`).join(' ');
+    E('polyline', { points: pp, fill: 'none', stroke: COL.navy, 'stroke-width': 4, 'stroke-linejoin': 'round', opacity: 0.55 }, s);
+    E('polyline', { points: pp, fill: 'none', stroke: '#fff', 'stroke-width': 2, 'stroke-dasharray': '5 3', 'stroke-linejoin': 'round' }, s);
+    // axes
+    const ax = E('g', { class: 'ax' }, s);
+    for (let l = 1; l <= 12; l++) {
+      if (sm && l % 2 === 0 && l !== 12) continue;
+      E('text', { x: m.l - 6, y: m.t + (12 - l + 0.5) * ch + 4.5, 'text-anchor': 'end', 'font-size': fs }, ax, l);
+    }
+    E('text', { transform: `translate(${sm ? 9 : 11},${m.t + 6 * ch}) rotate(-90)`, 'text-anchor': 'middle', 'font-size': fs }, ax, 'block ℓ');
+    D.types.forEach((tn, t) => E('text', { x: m.l + (t * 4 + 2) * cw, y: m.t + 12 * ch + 16, 'text-anchor': 'middle', 'font-size': fs, 'font-weight': 700 }, ax, tn));
+    E('text', { x: m.l + 20 * cw, y: H - 6, 'text-anchor': 'middle', 'font-size': fs }, ax, 'water type, turbidity increasing →');
+    // colorbar
+    const cbx = W - m.r + 12, cbw = 10, defs = E('defs', null, s);
+    const lg = E('linearGradient', { id: 'vir', x1: 0, y1: 1, x2: 0, y2: 0 }, defs);
+    viridis.forEach((c, i) => E('stop', { offset: i / (viridis.length - 1), 'stop-color': c }, lg));
+    E('rect', { x: cbx, y: m.t, width: cbw, height: 12 * ch, fill: 'url(#vir)' }, s);
+    const cy = lin(vmin, vmax, m.t + 12 * ch, m.t);
+    [0.01, 0.02, 0.03, 0.04, 0.05].forEach((v) => {
+      E('line', { x1: cbx + cbw, x2: cbx + cbw + 3, y1: cy(v), y2: cy(v), stroke: COL.ink }, ax);
+      E('text', { x: cbx + cbw + 5, y: cy(v) + 4, 'font-size': fs - 1 }, ax, v.toFixed(2));
+    });
+    // selection outline and hit columns
+    heatOutline = E('rect', { class: 'heat-sel', x: heatX(heatSel), y: m.t - 1, width: cw, height: 12 * ch + 2, fill: 'none', stroke: '#fff', 'stroke-width': 2.5 }, s);
+    const hov = E('rect', { x: 0, y: m.t, width: cw, height: 12 * ch, fill: 'none', stroke: COL.navy, 'stroke-width': 1.5, opacity: 0 }, s);
+    for (let ci = 0; ci < 40; ci++) {
+      const r = E('rect', { class: 'heat-cell', x: m.l + ci * cw, y: m.t, width: cw, height: 12 * ch, fill: 'transparent' }, s);
+      r.addEventListener('pointerenter', () => { heatHover = ci; hov.setAttribute('x', m.l + ci * cw); hov.setAttribute('opacity', 1); showCond(ci); });
+      r.addEventListener('pointerleave', () => { heatHover = -1; hov.setAttribute('opacity', 0); showCond(heatSel); });
+      r.addEventListener('click', () => heatSelect(ci));
+    }
+  });
+  heatSelect = (ci) => {
+    heatSel = ci;
+    if (heatOutline) heatOutline.setAttribute('x', heatX(ci));
+    heatType.value = String(Math.floor(ci / 4));
+    document.querySelectorAll('[data-heat-r]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.heatR === ci % 4)));
+    showCond(ci);
+  };
+  heatType.addEventListener('change', () => heatSelect(+heatType.value * 4 + heatSel % 4));
+  document.querySelectorAll('[data-heat-r]').forEach((b) => b.addEventListener('click', () => heatSelect(Math.floor(heatSel / 4) * 4 + +b.dataset.heatR)));
+
+  /* ---------- channel attribution */
+  chart('attr', (box, W) => {
+    const sm = small(W), fs = sm ? 13 : 15, H = 214;
+    const m = { l: sm ? 92 : 104, r: 18, t: 8, b: 40 };
+    const s = mkSvg(box, W, H, 'Channel attribution for water types I and 9C');
+    const x = lin(0, 0.4, m.l, W - m.r);
+    const ax = E('g', { class: 'ax' }, s), gr = E('g', { class: 'grid' }, s);
+    [0, 0.1, 0.2, 0.3, 0.4].forEach((v) => {
+      if (v > 0) E('line', { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b }, gr);
+      E('text', { x: x(v), y: H - m.b + 17, 'text-anchor': 'middle', 'font-size': fs }, ax, v.toFixed(1));
+    });
+    E('line', { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b }, ax);
+    E('text', { x: (m.l + W - m.r) / 2, y: H - 5, 'text-anchor': 'middle', 'font-size': fs }, ax, 'gap removed by restoring the channel');
+    const rows = [
+      ['Type I', 'R', 0.171, 0.146, 0.198, '#C1584A'], ['', 'B', 0.031, 0.019, 0.044, '#4E74B2'],
+      ['Type 9C', 'B', 0.312, 0.276, 0.349, '#4E74B2'], ['', 'R', 0.198, 0.170, 0.228, '#C1584A']
+    ];
+    const rh = (H - m.t - m.b) / 4.6;
+    rows.forEach((r, i) => {
+      const yy = m.t + rh * (i + 0.5) + (i >= 2 ? rh * 0.6 : 0);
+      if (r[0]) E('text', { x: 6, y: yy + rh / 2 + 4, 'font-size': fs, 'font-weight': 700 }, s, r[0]);
+      E('text', { x: m.l - 10, y: yy + 4.5, 'text-anchor': 'end', 'font-size': fs - 0.5 }, s, r[1] === 'R' ? 'red' : 'blue');
+      E('line', { x1: x(r[3]), x2: x(r[4]), y1: yy, y2: yy, stroke: COL.ink, 'stroke-width': 1.5 }, s);
+      E('circle', { cx: x(r[2]), cy: yy, r: 6.5, fill: r[5], stroke: '#fff', 'stroke-width': 2 }, s);
+      E('text', { x: x(r[4]) + 7, y: yy + 4.5, 'font-size': fs, 'font-weight': 700 }, s, r[2].toFixed(3));
+    });
+  });
+
+  /* ---------- utility scatter */
+  let scMode = 'marg';
+  let scUpdate = null;
+  chart('scatter', (box, W) => {
+    const sm = small(W), fs = sm ? 13 : 15, H = sm ? 300 : 350;
+    const m = { l: sm ? 46 : 56, r: 14, t: 12, b: 46 };
+    const s = mkSvg(box, W, H, 'Single-block adaptation utility against the measured gap, 12 blocks');
+    const y = lin(0, 2.8, H - m.b, m.t);
+    const X = { marg: lin(0, 0.042, m.l + 6, W - m.r - 10), cum: lin(0.04, 0.26, m.l + 6, W - m.r - 10) };
+    const gr = E('g', { class: 'grid' }, s), ay = E('g', { class: 'ax' }, s);
+    [0, 0.5, 1, 1.5, 2, 2.5].forEach((v) => {
+      if (v > 0) E('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, gr);
+      E('text', { x: m.l - 7, y: y(v) + 4.5, 'text-anchor': 'end', 'font-size': fs }, ay, v.toFixed(1));
+    });
+    E('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }, ay);
+    E('text', { transform: `translate(${sm ? 11 : 14},${(m.t + H - m.b) / 2}) rotate(-90)`, 'text-anchor': 'middle', 'font-size': fs }, ay, 'utility U (mIoU gain)');
+    const xt = { marg: [[0, '0'], [0.01, '0.01'], [0.02, '0.02'], [0.03, '0.03'], [0.04, '0.04']], cum: [[0.05, '0.05'], [0.1, '0.10'], [0.15, '0.15'], [0.2, '0.20'], [0.25, '0.25']] };
+    for (const k in X) {
+      const g = E('g', { class: `ax fade m-${k}` }, s);
+      xt[k].forEach(([v, t]) => E('text', { x: X[k](v), y: H - m.b + 18, 'text-anchor': 'middle', 'font-size': fs }, g, t));
+      E('text', { x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': fs }, g, k === 'marg' ? 'per-block increase ΔG, averaged over conditions' : 'cumulative G at block ℓ');
+    }
+    const xv = { marg: D.dbar, cum: D.cum.dino.slice(1) };
+    const left = { marg: new Set([12, 11, 9, 5]), cum: new Set([10]) };
+    const pts = D.util.map((u, i) => {
+      const g = E('g', { class: 'pt', tabindex: 0, 'aria-label': `Block ${i + 1}: utility ${u.toFixed(2)} mIoU` }, s);
+      E('circle', { r: 7, fill: COL.aqua, stroke: COL.ink, 'stroke-width': 1 }, g);
+      ['marg', 'cum'].forEach((k) => {
+        const lf = left[k].has(i + 1);
+        E('text', { class: `fade m-${k}`, x: lf ? -11 : 11, y: -7, 'text-anchor': lf ? 'end' : 'start', 'font-size': fs, 'font-weight': 700 }, g, i + 1);
+      });
+      tipOn(g, () => `<b>Block ${i + 1}</b><br>utility ${u.toFixed(2)} mIoU<br>${scMode === 'marg' ? 'ΔG' : 'G'} = ${fmt(xv[scMode][i], scMode === 'marg' ? 4 : 3)}`);
+      return g;
+    });
+    scUpdate = () => pts.forEach((g, i) => { g.style.transform = `translate(${X[scMode](xv[scMode][i]).toFixed(1)}px, ${y(D.util[i]).toFixed(1)}px)`; });
+    scUpdate();
+  });
+  const scBox = document.getElementById('scatter');
+  document.querySelectorAll('[data-sc-mode]').forEach((b) => b.addEventListener('click', () => {
+    scMode = b.dataset.scMode;
+    scBox.dataset.mode = scMode;
+    document.querySelectorAll('[data-sc-mode]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    document.querySelector('[data-sc-rho]').textContent = scMode === 'marg' ? 'ρ = 0.82' : 'ρ = −0.71';
+    document.querySelector('[data-sc-ci]').textContent = scMode === 'marg' ? 'Spearman, 95% CI [0.47, 0.95]' : 'Spearman';
+    document.querySelector('[data-sc-text]').textContent = scMode === 'marg'
+      ? 'Blocks that add more divergence gain more from adaptation. Utility peaks at block 3 and the increase at block 4.'
+      : 'The cumulative gap only grows with depth, so it ranks blocks 9 to 12 highest. Those blocks gain least from adaptation.';
+    if (scUpdate) scUpdate();
+  }));
+
+  /* ---------- rank-bar charts (allocation and the γ explorer) */
+  const rankChart = (box, W, opts) => {
+    const sm = small(W), fs = sm ? 12.5 : 14.5, H = opts.h || (sm ? 230 : 270);
+    const m = { l: sm ? 30 : 36, r: 8, t: 22, b: 40 };
+    const s = mkSvg(box, W, H, opts.label);
+    const y = lin(0, 24, H - m.b, m.t);
+    const bw = (W - m.l - m.r) / 12;
+    const gr = E('g', { class: 'grid' }, s), ax = E('g', { class: 'ax' }, s);
+    [0, 8, 16, 24].forEach((v) => {
+      if (v > 0) E('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, gr);
+      E('text', { x: m.l - 6, y: y(v) + 4.5, 'text-anchor': 'end', 'font-size': fs }, ax, v);
+    });
+    for (let l = 1; l <= 12; l++) E('text', { x: m.l + (l - 0.5) * bw, y: H - m.b + 17, 'text-anchor': 'middle', 'font-size': fs }, ax, l);
+    E('text', { x: (m.l + W - m.r) / 2, y: H - 5, 'text-anchor': 'middle', 'font-size': fs }, ax, 'encoder block ℓ');
+    const full = H - m.b - y(24);
+    const bars = [], labs = [];
+    for (let l = 0; l < 12; l++) {
+      const r = E('rect', { class: 'rb', x: m.l + l * bw + bw * 0.16, y: y(24), width: bw * 0.68, height: full, rx: 2 }, s);
+      bars.push(r);
+      labs.push(E('text', { class: 'rbl', x: m.l + (l + 0.5) * bw, y: 0, 'text-anchor': 'middle', 'font-size': fs, 'font-weight': 700 }, s));
+    }
+    E('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }, ax);
+    let prof = null;
+    if (opts.profile) {
+      const sum = D.dbar.reduce((a, b) => a + b, 0);
+      const pts = D.dbar.map((v, i) => `${(m.l + (i + 0.5) * bw).toFixed(1)},${y(v / sum * 96).toFixed(1)}`).join(' ');
+      prof = E('polyline', { points: pts, fill: 'none', stroke: COL.navy, 'stroke-width': 2, 'stroke-dasharray': '5 4', 'stroke-linejoin': 'round' }, s);
+    }
+    return (ranks, color) => {
+      ranks.forEach((r, i) => {
+        bars[i].style.transform = `scaleY(${r / 24})`;
+        bars[i].style.fill = color;
+        labs[i].textContent = r;
+        labs[i].style.transform = `translateY(${(y(r) - 6).toFixed(1)}px)`;
+      });
+    };
+  };
+
+  let allocKey = 'aqua', allocSet = null;
+  const ALLOCTXT = {
+    aqua: 'Rank goes to blocks 2–6, where the gap grows. Blocks 11 and 12 get no adapter.',
+    unif: 'Rank 8 in every block, as if the shift affected all depths equally.',
+    ada: 'Importance from training statistics. Also front-loaded, but flatter: +0.7 mIoU over uniform.',
+    rev: 'The measured profile flipped end to end. It does worse than uniform, so the direction of the profile matters.'
+  };
+  chart('alloc', (box, W) => { allocSet = rankChart(box, W, { label: 'LoRA rank per block for the selected strategy', profile: true }); allocSet(D.alloc[allocKey], COL[allocKey]); });
+  const setAlloc = (k) => {
+    allocKey = k;
+    document.querySelectorAll('[data-alloc]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.alloc === k)));
+    if (allocSet) allocSet(D.alloc[k], COL[k]);
+    D.metr[k].forEach((v, i) => {
+      document.querySelector(`[data-m="${i}"]`).textContent = v.toFixed(1);
+      const d = v - D.metr.unif[i];
+      document.querySelector(`[data-d="${i}"]`).textContent = k === 'unif' ? '' : (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1);
+    });
+    document.querySelector('[data-alloc-text]').textContent = ALLOCTXT[k];
+  };
+  document.querySelectorAll('[data-alloc]').forEach((b) => b.addEventListener('click', () => setAlloc(b.dataset.alloc)));
+
+  /* γ explorer: Algorithm 1 of the paper (bisection, clipping, largest remainders) */
+  const allocate = (g, R = 96, rmin = 0, rmax = 24) => {
+    const w = D.dbar.map((v) => Math.pow(v, g));
+    const tot = (tau) => w.reduce((a, v) => a + Math.min(rmax, Math.max(rmin, tau * v)), 0);
+    let lo = 0, hi = 1;
+    while (tot(hi) < R) hi *= 2;
+    for (let i = 0; i < 100; i++) { const mid = (lo + hi) / 2; if (tot(mid) < R) lo = mid; else hi = mid; }
+    const rt = w.map((v) => Math.min(rmax, Math.max(rmin, hi * v)));
+    const r = rt.map(Math.floor);
+    let left = R - r.reduce((a, b) => a + b, 0);
+    rt.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0 && r[i] < rmax) { r[i]++; left--; } });
+    return r;
+  };
+  const gBox = document.getElementById('gamma');
+  const gIn = gBox.querySelector('input');
+  const GZONE = [
+    'γ = 0 ignores the profile and reproduces uniform allocation exactly.',
+    'A mild tilt toward the early blocks.',
+    'Selected on a held-out slice of the training split.',
+    'Sharper: more rank piles onto blocks 3–5.',
+    'Close to winner-take-all: blocks 3–5 hit the cap of 24.'
+  ];
+  let gSet = null;
+  chart('galloc', (box, W) => { gSet = rankChart(box, W, { label: 'Rank allocation for the selected sharpening exponent', h: small(W) ? 210 : 240 }); setGamma(); });
+  const setGamma = () => {
+    const [g, miou] = D.gam[+gIn.value];
+    gBox.querySelector('[data-g-out]').textContent = `γ = ${g}`;
+    gBox.querySelector('[data-g-miou]').textContent = `${miou.toFixed(1)} mIoU`;
+    gBox.querySelector('[data-g-zone]').textContent = GZONE[+gIn.value];
+    gIn.setAttribute('aria-valuetext', `gamma ${g}, ${miou.toFixed(1)} mIoU`);
+    if (gSet) gSet(allocate(g), COL.aqua);
+  };
+  gIn.addEventListener('input', setGamma);
+
+  /* ---------- SUIM mIoU dot plot */
+  chart('dots', (box, W) => {
+    const sm = small(W), fs = sm ? 12.5 : 14.5;
+    const rows = [
+      ['Frozen encoder', 61.4, 0.3, 'base'], ['Uniform LoRA', 68.2, 0.5, 'base'], ['Random', 68.0, 0.9, 'base'],
+      ['Reversed profile', 66.9, 0.6, 'base'], ['AdaLoRA', 68.9, 0.5, 'base'], ['RepSAM bands', 69.3, 0.5, 'base'],
+      ['AquaProbe, static', 70.1, 0.4, 'ours'], ['AquaProbe, routed', 70.6, 0.5, 'ours'], ['Full fine-tuning', 71.8, 0.7, 'full']
+    ];
+    const rh = sm ? 30 : 34, m = { l: sm ? 132 : 176, r: 46, t: 6, b: 40 };
+    const H = m.t + rows.length * rh + m.b;
+    const s = mkSvg(box, W, H, 'SUIM mIoU for each method with standard deviations');
+    const x = lin(60, 73, m.l, W - m.r);
+    const gr = E('g', { class: 'grid' }, s), ax = E('g', { class: 'ax' }, s);
+    for (let v = 60; v <= 72; v += 2) {
+      E('line', { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b }, gr);
+      E('text', { x: x(v), y: H - m.b + 17, 'text-anchor': 'middle', 'font-size': fs }, ax, v);
+    }
+    E('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }, ax);
+    E('text', { x: (m.l + W - m.r) / 2, y: H - 5, 'text-anchor': 'middle', 'font-size': fs }, ax, 'mIoU (%)');
+    E('line', { x1: x(68.2), x2: x(68.2), y1: m.t, y2: H - m.b, stroke: COL.unif, 'stroke-dasharray': '4 4' }, s);
+    rows.forEach((r, i) => {
+      const yy = m.t + (i + 0.5) * rh;
+      if (r[3] === 'ours') E('rect', { x: 0, y: yy - rh / 2, width: W, height: rh, fill: '#FBF3E8' }, s, null);
+      E('text', { x: m.l - 12, y: yy + 5, 'text-anchor': 'end', 'font-size': fs, 'font-weight': r[3] === 'ours' ? 700 : 400 }, s, r[0]);
+      E('line', { x1: x(r[1] - r[2]), x2: x(r[1] + r[2]), y1: yy, y2: yy, stroke: COL.ink, 'stroke-width': 1.5 }, s);
+      [r[1] - r[2], r[1] + r[2]].forEach((v) => E('line', { x1: x(v), x2: x(v), y1: yy - 5, y2: yy + 5, stroke: COL.ink, 'stroke-width': 1.5 }, s));
+      const fill = r[3] === 'ours' ? COL.aqua : r[3] === 'full' ? '#fff' : COL.unif;
+      E('circle', { cx: x(r[1]), cy: yy, r: 6.5, fill, stroke: r[3] === 'full' ? COL.ink : '#fff', 'stroke-width': r[3] === 'full' ? 2 : 1.5 }, s);
+      E('text', { x: x(r[1] + r[2]) + 8, y: yy + 5, 'font-size': fs, 'font-weight': 700 }, s, r[1].toFixed(1));
+    });
+    // move highlighted backgrounds behind everything
+    s.querySelectorAll('rect').forEach((r) => s.insertBefore(r, s.firstChild));
+  });
+
+  /* ---------- uniform budget sweep */
+  chart('sweep', (box, W) => {
+    const sm = small(W), fs = sm ? 13 : 15, H = 250;
+    const m = { l: 44, r: 18, t: 14, b: 52 };
+    const s = mkSvg(box, W, H, 'Uniform allocation mIoU as the budget grows, against AquaProbe at the base budget');
+    const x = lin(96, 384, m.l + 26, W - m.r - 26), y = lin(67.8, 70.6, H - m.b, m.t);
+    const gr = E('g', { class: 'grid' }, s), ax = E('g', { class: 'ax' }, s);
+    [68, 69, 70].forEach((v) => { E('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, gr); E('text', { x: m.l - 6, y: y(v) + 4.5, 'text-anchor': 'end', 'font-size': fs }, ax, v); });
+    E('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }, ax);
+    const sw = [[96, 68.2, '0.59 M'], [192, 69.4, '1.18 M'], [288, 69.9, '1.77 M'], [384, 70.2, '2.36 M']];
+    sw.forEach(([r, , p]) => {
+      E('text', { x: x(r), y: H - m.b + 17, 'text-anchor': 'middle', 'font-size': fs }, ax, `R = ${r}`);
+      E('text', { x: x(r), y: H - m.b + 34, 'text-anchor': 'middle', 'font-size': fs - 1 }, ax, p);
+    });
+    E('line', { x1: m.l, x2: W - m.r, y1: y(70.1), y2: y(70.1), stroke: COL.aqua, 'stroke-width': 2, 'stroke-dasharray': '6 4' }, s);
+    E('path', { d: 'M' + sw.map(([r, v]) => `${x(r).toFixed(1)},${y(v).toFixed(1)}`).join('L'), fill: 'none', stroke: COL.unif, 'stroke-width': 2.5 }, s);
+    sw.forEach(([r, v]) => {
+      E('circle', { cx: x(r), cy: y(v), r: 5.5, fill: COL.unif, stroke: '#fff', 'stroke-width': 1.5 }, s);
+      E('text', { x: x(r), y: r === 384 ? y(v) - 12 : y(v) + 21, 'text-anchor': 'middle', 'font-size': fs }, s, v.toFixed(1));
+    });
+    E('circle', { cx: x(96), cy: y(70.1), r: 7, fill: COL.aqua, stroke: COL.ink, 'stroke-width': 1 }, s);
+    E('text', { x: x(96) + 12, y: y(70.1) - 9, 'font-size': fs, 'font-weight': 700 }, s, 'AquaProbe, R = 96: 70.1');
+    E('text', { x: x(240), y: y(68.75), 'text-anchor': 'middle', 'font-size': fs, 'font-weight': 700, fill: COL.muted }, s, 'uniform');
+  });
+
+  /* ---------- init */
+  drawAll(true);
+  let rz = 0;
+  window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { drawAll(false); setAlloc(allocKey); heatSelect(heatSel); }, 150); });
+  setDemo(false);
+  heatSelect(D.types.indexOf(demo.t) * 4 + RIDX[demo.r]);
+  setAlloc('aqua');
+
+  /* ======================================================== scroll reveal and section highlight */
+  const reveals = document.querySelectorAll('.reveal');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.04 });
+    reveals.forEach((el) => io.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add('in'));
+  }
+  const navLinks = [...document.querySelectorAll('.navlinks a')];
+  if ('IntersectionObserver' in window) {
+    const spy = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + e.target.id)));
+    }), { rootMargin: '-40% 0px -55% 0px' });
+    navLinks.forEach((a) => { const t = document.querySelector(a.getAttribute('href')); if (t) spy.observe(t); });
+  }
+
+  /* ======================================================== citation previews */
+  const ctip = document.createElement('div');
+  ctip.className = 'cite-tip'; ctip.setAttribute('role', 'tooltip'); ctip.id = 'cite-tip';
+  document.body.appendChild(ctip);
+  const hideC = () => ctip.classList.remove('on');
+  document.querySelectorAll('a.cite').forEach((a) => {
+    const ref = document.querySelector(a.getAttribute('href') + ' .ref-text');
+    if (!ref) return;
+    const show = () => {
+      ctip.innerHTML = ref.innerHTML;
+      ctip.classList.add('on');
+      const r = a.getBoundingClientRect(), w = ctip.offsetWidth, ht = ctip.offsetHeight;
+      ctip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)) + 'px';
+      ctip.style.top = (r.top - ht - 8 > 60 ? r.top - ht - 8 : r.bottom + 8) + 'px';
+    };
+    a.setAttribute('aria-describedby', 'cite-tip');
+    a.addEventListener('mouseenter', show); a.addEventListener('focus', show);
+    a.addEventListener('mouseleave', hideC); a.addEventListener('blur', hideC);
+  });
+  window.addEventListener('scroll', hideC, { passive: true });
+
+  /* ======================================================== figure lightbox */
+  const dlg = document.getElementById('lightbox');
+  if (dlg && typeof dlg.showModal === 'function') {
+    const big = dlg.querySelector('img');
+    document.querySelectorAll('a.zoom').forEach((a) => a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const im = a.querySelector('img');
+      big.src = a.href; big.alt = im ? im.alt : '';
+      dlg.showModal();
+    }));
+    dlg.addEventListener('click', () => dlg.close());
+  }
+
+  /* ======================================================== BibTeX copy */
   document.querySelectorAll('.copy').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      const text = document.getElementById(btn.dataset.copy).textContent;
+      const el = document.getElementById(btn.dataset.copy);
       try {
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(el.textContent);
         btn.textContent = 'Copied';
       } catch (e) {
-        const r = document.createRange();
-        r.selectNodeContents(document.getElementById(btn.dataset.copy));
+        const r = document.createRange(); r.selectNodeContents(el);
         const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
         btn.textContent = 'Press Ctrl+C';
       }
       setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
     });
   });
+})();
 </script>
 </body>
 </html>
