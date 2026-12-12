@@ -4,3 +4,4 @@
 |---|---|
 | Coupled or Independent? | https://nishi-kanta-paul.github.io/papers/coupled-or-independent/ |
 | AquaProbe | https://nishi-kanta-paul.github.io/papers/aquaprobe/ |
+| NeuroState | https://nishi-kanta-paul.github.io/papers/neurostate/ |

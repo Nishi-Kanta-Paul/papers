@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeuroState: Robust Attribution of Neural Context Transitions under Delayed and Unreliable EEG–fMRI Observations · AAAI 2027 Workshop</title>
+<meta name="description" content="An apparent EEG–fMRI transition need not be neural. NeuroState names a unique cause only when robust evidence supports it: unique verdicts on near-equivalent events fall from 38.6% to 17.2%, and held-out BOLD forecasts improve over stacking. AAAI 2027 Workshop on Neuro for AI and AI for Neuro.">
+<meta name="theme-color" content="#142D46">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NeuroState: Robust Attribution of Neural Context Transitions under Delayed and Unreliable EEG–fMRI Observations">
+<meta property="og:description" content="NeuroState names a unique cause for an EEG–fMRI transition only when robust evidence supports it: unique verdicts on near-equivalent events fall from 38.6% to 17.2%, and held-out BOLD forecasts improve over stacking.">
+<meta property="og:image" content="https://nishi-kanta-paul.github.io/papers/neurostate/static/images/architecture.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+  :root {
+    --navy: #142D46; --ink: #1E293B; --muted: #526077; --line: #D3DCE6; --mist: #F4F7FA;
+    --accent: #9E2A2B; --rule: #C9CED6; --good: #DDF2E3; --bad: #F8E0E0; --link: #2563EB;
+    /* methods, in the colours of the paper's figures */
+    --ns: #0F8F7F; --int: #6250D6; --nom: #EB6834; --stk: #B03A5B;
+    /* verdict outcomes */
+    --uc: #0F8F7F; --uw: #EB6834; --sc: #9FD6CC; --sm: #F7C3AB; --rj: #C9C7C1;
+    --maxw: 1040px; --prose: 780px;
+    --sans: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --serif: "Source Serif 4", "STIX Two Text", "Times New Roman", serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: #fff; color: var(--ink); font-family: var(--sans); font-size: 18px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: var(--link); }
+  img { display: block; max-width: 100%; height: auto; }
+  :focus-visible { outline: 3px solid #D97706; outline-offset: 3px; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+  sup { font-size: .62em; line-height: 0; }
+  sub { font-size: .7em; line-height: 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .skip { position: absolute; left: -999px; top: 8px; background: #fff; color: var(--navy); padding: 8px 12px; z-index: 60; }
+  .skip:focus { left: 8px; }
+  .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nw { white-space: nowrap; }
+
+  /* ---------------------------------------------------------------- header */
+  .hero { background: #fff; color: var(--ink); text-align: center; padding: 12px 0 20px; border-bottom: 3px solid var(--accent); }
+  .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 8px; }
+  .logos img { height: 30px; width: auto; }
+  .conf { display: flex; align-items: center; gap: 9px; color: var(--navy); text-align: left; text-decoration: none; }
+  .conf img { height: 38px; width: auto; }
+  .conf b { display: block; font-size: 16px; line-height: 1.1; font-weight: 800; letter-spacing: .01em; }
+  .conf span { display: block; font-size: 12.5px; line-height: 1.3; color: var(--muted); }
+  h1 { margin: 0; font-size: clamp(34px, 4.6vw, 50px); line-height: 1.05; font-weight: 800; letter-spacing: -.01em; color: var(--accent); }
+  .subtitle { max-width: 860px; margin: 4px auto 10px; font-size: clamp(16.5px, 1.9vw, 21px); line-height: 1.3; font-weight: 400; color: #374151; text-wrap: balance; }
+  .authors { margin: 0; font-size: 17.5px; color: var(--accent); }
+  .authors span { white-space: nowrap; margin: 0 8px; }
+  .affil { margin: 1px 0 0; font-size: 14.5px; color: var(--muted); }
+  .venue { max-width: 820px; margin: 7px auto 0; font-size: 14.5px; font-weight: 600; color: var(--navy); text-wrap: balance; }
+  .where { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 13px; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 6px 15px; border-radius: 999px; background: var(--navy); color: #fff; border: 2px solid var(--navy); font-size: 15px; font-weight: 700; text-decoration: none; transition: background .15s, color .15s; }
+  .btn .icon { width: 16px; height: 16px; }
+  @media (max-width: 600px) {
+    .hero { padding: 10px 0 16px; }
+    .hero-top { justify-content: space-between; margin-bottom: 6px; }
+    .logos img { height: 24px; } .conf img { height: 30px; } .conf b { font-size: 14px; } .conf span { font-size: 11.5px; }
+    .authors { font-size: 15.5px; } .authors span { margin: 0 5px; }
+    .links { gap: 6px; }
+    .btn { padding: 5px 11px; font-size: 14.5px; gap: 5px; }
+  }
+  .btn:hover { background: #fff; color: var(--navy); }
+
+  /* ---------------------------------------------------------------- sticky section nav */
+  .topnav { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.94); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--line); }
+  .topnav .wrap { display: flex; align-items: center; gap: 18px; height: 54px; }
+  .brand { flex: none; color: var(--navy); font-weight: 800; font-size: 17px; text-decoration: none; }
+  .navlinks { display: flex; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+  .navlinks::-webkit-scrollbar { display: none; }
+  .navlinks a { padding: 5px 10px; border-radius: 6px; color: var(--muted); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: color .15s, background .15s; }
+  .navlinks a:hover { color: var(--navy); }
+  .navlinks a[aria-current="true"] { color: var(--navy); background: #E8EEF5; }
+  .navpaper { flex: none; padding: 5px 14px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; }
+  @media (max-width: 900px) { .brand { display: none; } }
+  @media (max-width: 520px) { .navpaper { display: none; } .topnav .wrap { padding-right: 0; } }
+
+  /* ---------------------------------------------------------------- page sections */
+  main { padding: 0 0 8px; }
+  section { margin: 0 0 56px; scroll-margin-top: 70px; }
+  h2 { margin: 0 0 18px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); font-family: var(--serif); font-size: 31px; line-height: 1.2; color: var(--navy); font-weight: 600; }
+  h3 { margin: 26px 0 8px; font-size: 19px; line-height: 1.3; color: var(--navy); }
+  p { margin: 0 0 12px; }
+  .prose { max-width: var(--prose); }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li + li { margin-top: 4px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 16px; }
+  .lead { font-weight: 700; color: var(--navy); }
+  figure { margin: 0 0 8px; }
+  figcaption, .caption { margin-top: 10px; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+  figcaption b { color: var(--ink); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+  .split.wide-left { grid-template-columns: 1.45fr 1fr; }
+  .split > * { min-width: 0; }
+  @media (max-width: 820px) { .split, .split.wide-left { grid-template-columns: 1fr; gap: 26px; } }
+  a.zoom { display: block; cursor: zoom-in; }
+  a.zoom img { transition: opacity .15s; }
+  a.zoom:hover img { opacity: .9; }
+  .takeaway { font-family: var(--serif); font-size: 20px; line-height: 1.45; }
+  .center { text-align: center; }
+
+  /* scroll reveal: only when JS runs and motion is allowed */
+  .reveal { transition: opacity .6s ease, transform .6s ease; }
+  .js .reveal:not(.in) { opacity: 0; transform: translateY(18px); }
+
+  /* ---------------------------------------------------------------- overview band: the figure, layer by layer */
+  .band { background: var(--mist); border-bottom: 1px solid var(--line); padding: 40px 0 36px; margin-bottom: 48px; }
+  .steps { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; width: max-content; max-width: 100%; margin-bottom: 18px; }
+  .steps button { display: inline-flex; align-items: center; gap: 8px; padding: 7px 15px 7px 8px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+  .steps button:hover { background: #EEF2F7; }
+  .steps button[aria-selected="true"] { background: var(--navy); color: #fff; }
+  .num { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--navy); color: #fff; font-size: 13.5px; font-weight: 700; }
+  .steps button[aria-selected="true"] .num { background: #fff; color: var(--navy); }
+  @media (max-width: 640px) {
+    .steps { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: 14px; }
+    .steps button { border-radius: 10px; font-size: 15px; }
+  }
+  .stack { display: grid; background: #fff; border: 1px solid var(--line); }
+  .stack img { grid-area: 1 / 1; width: 100%; opacity: 0; transition: opacity .45s ease; }
+  .stack img.on { opacity: 1; }
+  .step-text { display: grid; margin-top: 16px; max-width: 900px; }
+  .step-text > div { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .35s ease, visibility .35s; }
+  .step-text > div.on { visibility: visible; opacity: 1; }
+  .step-text p { margin: 0; font-size: 17.5px; }
+  .step-text b { color: var(--navy); }
+  .provenance { margin: 14px 0 0; font-size: 14.5px; color: var(--muted); max-width: 900px; }
+
+  /* ---------------------------------------------------------------- motivation argument (cause -> consequence) */
+  .argument { display: grid; grid-template-columns: max-content 56px max-content; align-items: center; row-gap: 14px; margin: 4px 0 18px; font-family: var(--serif); font-size: 21px; line-height: 1.35; }
+  .arg { display: contents; }
+  .arg p { margin: 0; }
+  .arg b { display: block; font-weight: 600; }
+  .arg.catch b { color: var(--accent); }
+  .arg.catch > * { transition: opacity .6s ease .5s; }
+  .js .reveal:not(.in) .arg.catch > * { opacity: 0; }
+  .then { font-family: var(--sans); font-size: 24px; color: var(--muted); text-align: center; }
+  @media (max-width: 600px) { .argument { font-size: 18px; grid-template-columns: 1fr 28px 1fr; } }
+  .goal { max-width: 760px; margin: 22px 0 22px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: 4px; font-family: var(--serif); font-size: 20px; line-height: 1.45; }
+
+  /* ---------------------------------------------------------------- interactive panels and charts */
+  .panel { margin-top: 24px; padding: 22px 24px; background: var(--mist); border: 1px solid var(--line); }
+  .panel h3 { margin-top: 0; }
+  @media (max-width: 600px) { .panel { padding: 18px 14px; } }
+  .panel-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px; align-items: center; }
+  .panel-grid > * { min-width: 0; }
+  @media (max-width: 820px) { .panel-grid { grid-template-columns: 1fr; gap: 18px; } }
+  .chart { position: relative; background: #fff; border: 1px solid var(--line); touch-action: pan-y; }
+  .chart.bare { border: 0; }
+  .chart svg { display: block; width: 100%; height: auto; font-family: var(--sans); overflow: visible; }
+  .chart text { font-size: 13.5px; fill: var(--muted); }
+  .chart text.axt { font-size: 14.5px; fill: var(--ink); }
+  .chart text.lab { font-size: 14.5px; font-weight: 700; fill: var(--ink); }
+  .chart text.win { font-family: var(--serif); font-size: 16px; font-style: italic; fill: #475569; }
+  .chart text.win tspan.plain { font-family: var(--sans); font-style: normal; font-size: 13.5px; fill: var(--muted); }
+  .tip { position: absolute; z-index: 5; min-width: 150px; max-width: 290px; padding: 7px 10px; background: var(--ink); color: #fff; font-size: 14px; line-height: 1.45; pointer-events: none; }
+  .tip[hidden] { display: none; }
+  .tip b { font-weight: 700; }
+  .tip .row { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .tip .k { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .toggle-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
+  .toggle-row .hint { font-size: 15.5px; color: var(--muted); }
+  .seg-toggle { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+  .seg-toggle button { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 15.5px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+  .seg-toggle button:hover { background: #EEF2F7; }
+  .seg-toggle button[aria-pressed="true"] { background: #E8EEF5; color: var(--navy); }
+  .seg-toggle button[aria-pressed="false"] svg { opacity: .35; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 10px; font-size: 15.5px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .ls { flex: none; overflow: visible; }
+  .sw { display: inline-block; width: 13px; height: 13px; flex: none; }
+  .readout { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 4px; }
+  .readout b { font-size: 32px; line-height: 1.1; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .readout span { font-size: 16px; color: var(--muted); }
+  .rlist { margin: 6px 0 4px; padding: 0; list-style: none; font-size: 16.5px; }
+  .rlist li { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .rlist li + li { margin-top: 0; }
+  .rlist b { font-variant-numeric: tabular-nums; }
+  .rlist li.best b { color: var(--navy); }
+  input[type="range"] { width: 100%; margin: 8px 0 2px; accent-color: var(--navy); }
+  .scale-ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .zone { min-height: 4.5em; margin: 12px 0 0; font-size: 16px; }
+  .wbar { display: flex; gap: 2px; height: 34px; margin: 8px 0 6px; }
+  .wbar div { display: flex; align-items: center; justify-content: center; color: #fff; font-family: var(--serif); font-size: 16px; }
+  .wbar .hn { background: var(--navy); }
+  .wbar .hd { background: #5B7290; }
+  details.data { margin-top: 10px; font-size: 15px; }
+  details.data summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+  details.data .tbl { margin-top: 8px; }
+  details.data table { font-size: 14.5px; }
+
+  /* ---------------------------------------------------------------- outcome bars */
+  .bar-row { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .bar-label { font-weight: 700; line-height: 1.25; }
+  .bar-label span { display: block; font-size: 14.5px; font-weight: 400; color: var(--muted); }
+  .bar { display: flex; gap: 2px; height: 42px; }
+  .seg { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 0; font-size: 18px; font-weight: 800; cursor: default; flex-basis: 0; }
+  .seg[data-tip]:hover::after, .seg[data-tip]:focus-visible::after {
+    content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+    padding: 6px 10px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; z-index: 3;
+  }
+  .seg.end[data-tip]:hover::after, .seg.end[data-tip]:focus-visible::after { left: auto; right: 0; transform: none; }
+  .uc { background: var(--uc); color: #fff; } .uw { background: var(--uw); } .sc { background: var(--sc); color: var(--ink); }
+  .sm { background: var(--sm); } .rj { background: var(--rj); color: var(--ink); }
+  .grow { transition: clip-path 1.1s cubic-bezier(.2,.7,.2,1) .15s; clip-path: inset(-60px); }
+  .js .reveal:not(.in) .grow { clip-path: inset(0 100% 0 0); }
+  @media (max-width: 520px) { .bar-row { grid-template-columns: 1fr; gap: 4px; } .seg { font-size: 16px; } }
+
+  /* ---------------------------------------------------------------- tables */
+  .tbl { overflow-x: auto; margin: 6px 0 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 16.5px; }
+  caption { caption-side: top; text-align: left; padding-bottom: 6px; font-size: 16px; }
+  thead tr { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  tbody tr:last-child { border-bottom: 2px solid var(--ink); }
+  th, td { padding: 5px 10px; text-align: left; white-space: nowrap; }
+  th { font-weight: 700; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  td.c, th.c { text-align: center; font-variant-numeric: tabular-nums; }
+  .ci { white-space: nowrap; color: var(--muted); }
+  td.good { background: var(--good); } td.bad { background: var(--bad); }
+  tr.sep td { border-top: 1px solid var(--rule); }
+  th .muted { font-weight: 400; }
+  .key { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; vertical-align: 1px; }
+  .tnote { max-width: 860px; margin-top: -4px; font-size: 15px; color: var(--muted); }
+  @media (max-width: 600px) {
+    table { font-size: 15px; }
+    th, td { padding: 5px 6px; }
+  }
+
+  /* ---------------------------------------------------------------- method */
+  .math, .eq { font-family: var(--serif); }
+  .eq { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .3em; margin: 10px 0 14px; font-size: 21px; line-height: 1.5; }
+  .eq sub { font-size: .62em; }
+  .hyps { margin: 6px 0 12px; padding: 0; list-style: none; }
+  .hyps li { display: grid; grid-template-columns: 66px 42px 1fr; align-items: center; gap: 6px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .hyps li + li { margin-top: 0; }
+  .hyps img { justify-self: center; width: auto; height: auto; max-height: 44px; }
+  .hyps .hs { font-family: var(--serif); font-size: 22px; }
+  .rule { margin: 8px 0 10px; padding: 0; list-style: none; counter-reset: r; }
+  .rule li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); counter-increment: r; }
+  .rule li + li { margin-top: 0; }
+  .rule li::before { content: counter(r); display: grid; place-items: center; width: 26px; height: 26px; margin-top: 2px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 14px; font-weight: 700; }
+  .rule p { margin: 0; }
+  .rule .eq { margin: 8px 0 0; }
+  dl.setup { display: grid; grid-template-columns: max-content 1fr; gap: 5px 18px; margin: 10px 0 0; font-size: 16.5px; }
+  dl.setup dt { font-weight: 700; color: var(--navy); }
+  dl.setup dd { margin: 0; }
+  .box { padding: 16px 18px; background: #F3F4F6; border: 1px solid #D9DCE1; border-radius: 4px; }
+  .box h3 { margin-top: 0; }
+
+  /* ---------------------------------------------------------------- materials, bibtex, refs, footer */
+  .materials { display: grid; grid-template-columns: 1.42fr 1fr; gap: 26px; align-items: start; }
+  .material { display: block; text-decoration: none; color: inherit; }
+  .material img { border: 1px solid var(--line); transition: transform .2s ease, box-shadow .2s ease; }
+  .material:hover img { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(20,45,70,.14); }
+  .material .cap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 8px; font-size: 16px; }
+  .material .cap strong { color: var(--navy); }
+  .material .cap span { color: var(--link); font-weight: 700; white-space: nowrap; }
+  @media (max-width: 780px) { .materials { grid-template-columns: 1fr; } }
+  .bib { position: relative; }
+  pre { margin: 0; padding: 16px 18px; overflow-x: auto; background: var(--mist); border: 1px solid var(--line); color: var(--ink); font-size: 14px; line-height: 1.55; }
+  .copy { position: absolute; top: 8px; right: 8px; padding: 5px 12px; border: 1px solid var(--muted); background: #fff; color: var(--navy); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .copy:hover { background: var(--navy); color: #fff; }
+  @media (max-width: 600px) { .bib pre { padding-top: 46px; } }
+  #clone-code::before { content: "$ "; color: var(--muted); }
+  ol.refs { padding-left: 0; list-style: none; font-size: 16.5px; }
+  ol.refs li { display: grid; grid-template-columns: 36px 1fr; scroll-margin-top: 80px; transition: background .4s; }
+  ol.refs li:target { background: #FFF6E5; }
+  ol.refs li > span:first-child { color: var(--muted); }
+  a.cite { color: var(--link); text-decoration: none; }
+  a.cite:hover { text-decoration: underline; }
+  .cite-tip { position: fixed; z-index: 50; max-width: 360px; padding: 10px 12px; background: var(--ink); color: #fff; font-size: 14.5px; line-height: 1.45; opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .cite-tip.on { opacity: 1; }
+  footer { margin-top: 24px; border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding-top: 20px; padding-bottom: 20px; }
+  footer p { margin: 0; font-size: 15px; color: var(--muted); }
+
+  /* lightbox */
+  dialog.lightbox { max-width: 96vw; max-height: 94vh; padding: 0; border: 0; background: #fff; }
+  dialog.lightbox::backdrop { background: rgba(15, 23, 42, .8); }
+  dialog.lightbox img { max-width: 94vw; max-height: 88vh; width: auto; margin: 0 auto; cursor: zoom-out; }
+  dialog.lightbox p { margin: 0; padding: 8px 14px 10px; font-size: 15px; color: var(--muted); }
+  .lb-close { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(20,45,70,.85); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-poster" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
+  <symbol id="i-slides" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-cite" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+</svg>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-top">
+      <div class="logos">
+        <img src="static/logos/nimishes.png" width="324" height="120" alt="NIMISHES Lab">
+      </div>
+      <div class="conf">
+        <img src="static/logos/aaai27_navy.png" width="263" height="240" alt="">
+        <div><b>AAAI-27</b><span>Montréal, Canada</span></div>
+      </div>
+    </div>
+    <h1>NeuroState</h1>
+    <p class="subtitle">Robust Attribution of Neural Context Transitions under Delayed and Unreliable EEG–fMRI Observations</p>
+    <p class="authors">
+      <span>Md Shihabul Islam Shovo</span>
+      <span>Nishi Kanta Paul</span>
+    </p>
+    <p class="affil">NIMISHES Lab, Dhaka, Bangladesh</p>
+    <p class="venue">AAAI 2027 Workshop · Neuro for AI &amp; AI for Neuro: Towards Multi-Modal Natural Intelligence</p>
+    <p class="where">Montréal, Canada · February 22, 2027</p>
+    <nav class="links" aria-label="Paper materials">
+      <a class="btn" href="static/pdf/neurostate_paper.pdf"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>Paper</a>
+      <a class="btn" href="https://github.com/Shihabul-Shuvo/NeuroState"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Code</a>
+      <a class="btn" href="static/pdf/neurostate_poster.pdf"><svg class="icon" aria-hidden="true"><use href="#i-poster"/></svg>Poster</a>
+      <a class="btn" href="static/pdf/neurostate_slides.pdf"><svg class="icon" aria-hidden="true"><use href="#i-slides"/></svg>Slides</a>
+      <a class="btn" href="#bibtex"><svg class="icon" aria-hidden="true"><use href="#i-cite"/></svg>BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">NeuroState</a>
+    <div class="navlinks">
+      <a href="#overview">Overview</a>
+      <a href="#motivation">Motivation</a>
+      <a href="#method">Method</a>
+      <a href="#simulation">Simulation</a>
+      <a href="#realdata">Real data</a>
+      <a href="#ablations">Ablations</a>
+      <a href="#bibtex">Cite</a>
+    </div>
+    <a class="navpaper" href="static/pdf/neurostate_paper.pdf">Paper</a>
+  </div>
+</nav>
+
+<main id="content">
+
+  <!-- ============================================================ overview: the figure, layer by layer -->
+  <section class="band" id="overview" aria-labelledby="overview-h">
+    <div class="wrap">
+      <h2 id="overview-h">From Two Signals to One Verdict</h2>
+      <div class="steps" role="tablist" aria-label="Parts of the NeuroState overview">
+        <button type="button" role="tab" id="tab-1" aria-controls="step-panel" aria-selected="true"><span class="num">1</span>Generative model</button>
+        <button type="button" role="tab" id="tab-2" aria-controls="step-panel" aria-selected="false" tabindex="-1"><span class="num">2</span>Local hypotheses</button>
+        <button type="button" role="tab" id="tab-3" aria-controls="step-panel" aria-selected="false" tabindex="-1"><span class="num">3</span>Robust rule</button>
+        <button type="button" role="tab" id="tab-4" aria-controls="step-panel" aria-selected="false" tabindex="-1"><span class="num">4</span>Outputs</button>
+      </div>
+      <div id="step-panel" role="tabpanel" aria-labelledby="tab-1">
+        <a class="zoom" href="static/images/architecture.jpg" aria-label="Enlarge the overview figure">
+          <div class="stack">
+            <img class="on" src="static/images/arch_1.jpg" width="2083" height="652"
+              alt="NeuroState overview, part 1: EEG at 5 kHz and fMRI at TR 2 s pass through causal feature extraction into a switching generative model. A latent state z with discrete context c drives EEG features instantly and BOLD through a delayed hemodynamic response. The history F0, the attribution window A and the held-out window V follow the candidate time t0.">
+            <img src="static/images/arch_2.jpg" width="2083" height="652" loading="lazy"
+              alt="NeuroState overview, part 2: five local hypotheses H0, HN, HD, HA and HM, each scored over the nuisance settings eta 1 to eta m.">
+            <img src="static/images/arch_3.jpg" width="2083" height="652" loading="lazy"
+              alt="NeuroState overview, part 3: the robust rule, with a fit screen, pruning and a worst case.">
+            <img src="static/images/arch_4.jpg" width="2083" height="652" loading="lazy"
+              alt="NeuroState overview, complete: the robust rule returns a verdict H*, a plausible set P or a rejection, and weights w that forecast EEG and BOLD in the held-out window V.">
+          </div>
+        </a>
+        <div class="step-text" aria-live="polite">
+          <div class="on"><p><b>Generative model.</b> EEG (5&nbsp;kHz) and fMRI (TR 2&nbsp;s) pass through causal feature
+            extraction into one switching latent model. A discrete context <i>c</i> switches the dynamics of the neural
+            state <i>z</i>; EEG reads the state instantly, BOLD through a delayed hemodynamic response, at the actual scan
+            times. After a candidate time <i>t</i><sub>0</sub> come the attribution window <i>A</i> and a later window
+            <i>V</i> that is held out.</p></div>
+          <div><p><b>Local hypotheses.</b> At each candidate event, five hypotheses are scored on window <i>A</i> under
+            every nuisance setting <i>η</i> of the set <i>U</i>: no change, neural switch, hemodynamic change, transient
+            artifact and mixed change.</p></div>
+          <div><p><b>Robust rule.</b> A fit screen, pruning by worst-case margins over <i>U</i>, and weights from the
+            worst-case scores.</p></div>
+          <div><p><b>Outputs at <i>t</i><sub>1</sub>.</b> A unique verdict <i>H</i>*, a plausible set <i>P</i> or a
+            rejection ∅, and weights <i>w</i> that forecast EEG and BOLD in the held-out window <i>V</i>.</p></div>
+        </div>
+      </div>
+      <p class="provenance">The overview figure of the paper, shown one part at a time. Use the arrow keys on the step
+        buttons; click the figure to enlarge it.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+
+    <!-- ============================================================ abstract -->
+    <section class="reveal" aria-labelledby="abstract">
+      <h2 id="abstract">Abstract</h2>
+      <p class="prose">An apparent transition in simultaneous EEG–fMRI need not reflect a change in neural dynamics:
+        altered hemodynamic timing, transient artifacts and acquisition errors can produce similar signatures. We present
+        NeuroState, which couples a switching latent dynamical model with physiologically constrained EEG and BOLD
+        observation models and compares five local hypotheses at each candidate event: no change, neural regime switch,
+        hemodynamic timing change, transient artifact and mixed change. Hypotheses are scored on a post-event attribution
+        window over a prespecified set of plausible observation models; a robust rule returns a unique explanation, a
+        plausible set or a rejection, and its weights forecast a later, disjoint window. In known-cause simulations,
+        NeuroState reduced unique verdicts on observationally near-equivalent events from 38.6% to 17.2% relative to
+        integrated Bayesian model selection and lowered selective risk at 80% coverage from 0.139 to 0.104, at a cost
+        of 4.3 points in neural-switch recall. Its forecasting advantage over integrated Bayes and stacking grew with
+        observation-model misspecification inside the nuisance set, declined outside it, and had a bounded cost under
+        correct specification. On 24 held-out participants of a public EEG–fMRI dataset, it reduced future BOLD
+        negative log predictive density relative to stacking by 8.2&nbsp;×&nbsp;10<sup>−3</sup> nats per region-volume
+        (95% CI 2.6 to 13.9&nbsp;×&nbsp;10<sup>−3</sup>), with no reliable EEG gain. Acquisition-clock offsets
+        remained partly confused with hemodynamic latency changes. The code is publicly available at
+        <a href="https://github.com/Shihabul-Shuvo/NeuroState">https://github.com/Shihabul-Shuvo/NeuroState</a>.</p>
+    </section>
+
+    <!-- ============================================================ motivation -->
+    <section class="reveal" id="motivation" aria-labelledby="motivation-h">
+      <h2 id="motivation-h">Motivation</h2>
+      <div class="argument">
+        <div class="arg"><p>Switching latent models <b>track brain states</b><span class="sr-only">, so</span></p><span class="then" aria-hidden="true">→</span><p>A signal change reads <b>as a neural switch</b></p></div>
+        <div class="arg catch"><p>But hemodynamic timing and <b>artifacts look similar</b><span class="sr-only">, so</span></p><span class="then" aria-hidden="true">→</span><p>Evidence under the wrong model <b>can be confidently wrong</b></p></div>
+      </div>
+      <p class="prose">The look-alikes are well known: hemodynamic latency varies across subjects and regions
+        <a class="cite" href="#ref-1">[1]</a>, in-scanner EEG carries gradient and pulse artifacts
+        <a class="cite" href="#ref-2">[2]</a>, and head motion causes abrupt BOLD changes
+        <a class="cite" href="#ref-3">[3]</a>.</p>
+
+      <div class="panel" id="event-panel">
+        <div class="toggle-row">
+          <div class="seg-toggle" role="group" aria-label="Forecasts shown">
+            <button type="button" data-show="c2" aria-pressed="true"><svg class="ls" width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#B03A5B" stroke-width="3" stroke-dasharray="7 4"/></svg>Stacking (C2)</button>
+            <button type="button" data-show="c3" aria-pressed="true"><svg class="ls" width="26" height="10" aria-hidden="true"><rect x="0" y="0" width="26" height="10" fill="#0F8F7F" fill-opacity=".2"/><line x1="0" y1="5" x2="26" y2="5" stroke="#0F8F7F" stroke-width="3"/></svg>NeuroState (C3)</button>
+          </div>
+          <span class="hint">90% forecasts of window <i>V</i>. Hover or tap for values.</span>
+        </div>
+        <div class="panel-grid">
+          <div>
+            <div class="legend" style="margin-bottom:8px">
+              <span><svg class="ls" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="#1E293B"/></svg>observed BOLD</span>
+              <span><svg class="ls" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.2" fill="#fff" stroke="#1E293B" stroke-width="2"/></svg>held out</span>
+            </div>
+            <div class="chart" id="event-chart">
+              <svg role="img" aria-label="One held-out event: BOLD in percent change from 29 seconds before to 35 seconds after the candidate time. The attribution window A spans 0 to 16 seconds and the held-out window V 16 to 36 seconds. The 90% forecasts of stacking and NeuroState both cover the held-out points; the NeuroState interval is narrower."></svg>
+              <div class="tip" hidden></div>
+            </div>
+          </div>
+          <div>
+            <h3>One event, two plausible causes</h3>
+            <p class="small" style="margin:0">Plausible set and weights at this event</p>
+            <div class="wbar" role="img" aria-label="Plausible set: neural switch with weight 0.64, hemodynamic change with weight 0.36">
+              <div class="hn" style="flex:64"><span><i>H</i><sub>N</sub>&nbsp;0.64</span></div>
+              <div class="hd" style="flex:36"><span><i>H</i><sub>D</sub>&nbsp;0.36</span></div>
+            </div>
+            <p class="small">A neural switch and a hemodynamic change both stay plausible. NeuroState reports the set,
+              not one cause, and forecasts window <i>V</i> with these weights.</p>
+          </div>
+        </div>
+        <details class="data"><summary>Data</summary><div class="tbl" data-table="event"></div></details>
+      </div>
+
+      <p class="goal"><b>Goal:</b> name a unique cause only when robust evidence from both modalities supports it, and
+        forecast with the same weights.</p>
+      <div class="prose">
+        <h3>Contributions</h3>
+        <ol>
+          <li>A competing-hypothesis formulation with explicit no-change, mixed and unresolved outcomes, all in one
+            generative model.</li>
+          <li>A robust predictive rule: worst-case evidence margins over a shared nuisance set decide both the reported
+            explanation and the forecast weights.</li>
+          <li>An evaluation with known-cause simulations, a misspecification sweep, and participant-held-out
+            forecasting with controlled nuisance injections on public EEG–fMRI data.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============================================================ method -->
+    <section class="reveal" id="method" aria-labelledby="method-h">
+      <h2 id="method-h">Method</h2>
+      <div class="split">
+        <div>
+          <h3 style="margin-top:0">Generative model</h3>
+          <p class="small"><span class="lead">Switching dynamics.</span> A discrete context <i>c</i> switches the linear
+            dynamics of the neural state <i>z</i>; <i>u</i> are task covariates:</p>
+          <div class="eq" role="math" aria-label="z at t plus 1 equals A c times z t plus B c times u t plus epsilon t">
+            <span><i>z</i><sub><i>t</i>+1</sub> = <i>A</i><sub><i>c</i></sub> <i>z</i><sub><i>t</i></sub> + <i>B</i><sub><i>c</i></sub> <i>u</i><sub><i>t</i></sub> + <i>ε</i><sub><i>t</i></sub></span>
+          </div>
+          <p class="small"><span class="lead">EEG</span> (1&nbsp;s grid) reads the state instantly;
+            <span class="lead">BOLD</span> (2&nbsp;s) reads it at the actual scan times through the hemodynamic
+            response <i>h</i>:</p>
+          <div class="eq" role="math" aria-label="mu t equals b plus the sum over lags l of h of l and phi times W B z at t minus l, plus nuisance terms">
+            <span><i>μ</i><sub><i>t</i></sub> = <i>b</i> + Σ<sub><i>ℓ</i></sub> <i>h</i>(<i>ℓ</i>; <i>φ</i>) [<i>W</i><sub>B</sub> <i>z</i>]<sub><i>t</i>−<i>ℓ</i></sub> + nuisance</span>
+          </div>
+          <p class="small"><i>h</i> is a double gamma with latency and dispersion. It is shrunk toward a population
+            reference and held constant within a run, because a freely varying response could explain away nearly any
+            neural change.</p>
+        </div>
+        <div>
+          <h3 style="margin-top:0">Five local hypotheses</h3>
+          <ul class="hyps">
+            <li><img src="static/images/glyph_H0.png" width="59" height="17" alt=""><span class="hs"><i>H</i><sub>0</sub></span><span><b>No change:</b> regime, response and noise stay</span></li>
+            <li><img src="static/images/glyph_HN.png" width="59" height="16" alt=""><span class="hs"><i>H</i><sub>N</sub></span><span><b>Neural switch:</b> one regime switch near the event</span></li>
+            <li><img src="static/images/glyph_HD.png" width="55" height="27" alt=""><span class="hs"><i>H</i><sub>D</sub></span><span><b>Hemodynamic change:</b> a bounded shift in response latency and dispersion</span></li>
+            <li><img src="static/images/glyph_HA.png" width="59" height="44" alt=""><span class="hs"><i>H</i><sub>A</sub></span><span><b>Transient artifact:</b> a localized anomaly, at most 4&nbsp;s of EEG or two BOLD volumes</span></li>
+            <li><img src="static/images/glyph_HM.png" width="59" height="34" alt=""><span class="hs"><i>H</i><sub>M</sub></span><span><b>Mixed:</b> at least two of these, with a small prior</span></li>
+          </ul>
+          <p class="small">All five share one fitted generative model and differ by one local change. An unresolved
+            outcome reports several hypotheses; it is not a sixth class. Glyphs as in the overview figure.</p>
+        </div>
+      </div>
+
+      <h3>Robust predictive rule</h3>
+      <div class="split wide-left">
+        <ol class="rule">
+          <li><div><p><span class="lead">Score.</span> The log predictive density of window <i>A</i> under hypothesis
+            <i>H</i> and nuisance setting <i>η</i>, marginalized over the local changes <i>H</i> allows, by Kalman
+            filtering at the actual EEG and BOLD times:</p>
+            <div class="eq" role="math" aria-label="S H of eta equals log p of Y A given F 0, H and eta">
+              <span><i>S</i><sub><i>H</i></sub>(<i>η</i>) = log <i>p</i>(<i>Y</i><sub><i>A</i></sub> | <i>F</i><sub>0</sub>, <i>H</i>, <i>η</i>)</span></div></div></li>
+          <li><div><p><span class="lead">Fit screen.</span> <i>H</i> is admissible if its standardized score
+            <i>ζ</i> reaches −<i>γ</i> for some <i>η</i>. If no hypothesis is admissible, the event is rejected and its
+            forecast is widened by <i>κ</i>.</p></div></li>
+          <li><div><p><span class="lead">Pruning.</span> The robust margin is the worst case over the nuisance set
+            <i>U</i>; <i>H</i> stays plausible if no admissible rival beats it by more than <i>τ</i>:</p>
+            <div class="eq" role="math" aria-label="M of H and H prime equals the minimum over eta in U of S H of eta minus S H prime of eta">
+              <span><i>M</i>(<i>H</i>, <i>H</i>′) = min<sub><i>η</i>∈<i>U</i></sub> [<i>S</i><sub><i>H</i></sub>(<i>η</i>) − <i>S</i><sub><i>H</i>′</sub>(<i>η</i>)]</span></div>
+            <div class="eq" role="math" aria-label="P is the set of H such that M of H prime and H is at most tau for every admissible H prime">
+              <span><i>P</i> = { <i>H</i> : <i>M</i>(<i>H</i>′, <i>H</i>) ≤ <i>τ</i> for all admissible <i>H</i>′ }</span></div></div></li>
+          <li><div><p><span class="lead">Worst case.</span> Members of <i>P</i> are weighted by their worst-case score,
+            and the same weights forecast window <i>V</i>:</p>
+            <div class="eq" role="math" aria-label="w H is proportional to pi H times the exponential of the minimum over eta of S H of eta divided by T c, for H in P">
+              <span><i>w</i><sub><i>H</i></sub> ∝ <i>π</i><sub><i>H</i></sub> exp(min<sub><i>η</i></sub> <i>S</i><sub><i>H</i></sub>(<i>η</i>) / <i>T</i><sub><i>c</i></sub>),&ensp;<i>H</i> ∈ <i>P</i></span></div></div></li>
+        </ol>
+        <div class="box">
+          <h3>Comparators and settings</h3>
+          <p class="small">All share the model, history, window, nuisance set and calibration budget.</p>
+          <dl class="setup" style="font-size:16px">
+            <dt><i class="key" style="background:var(--ink)"></i>C0</dt><dd>no attribution</dd>
+            <dt><i class="key" style="background:var(--nom)"></i>C1n</dt><dd>nominal BMA, one setting</dd>
+            <dt><i class="key" style="background:var(--int)"></i>C1</dt><dd>integrated Bayes over (<i>H</i>, <i>η</i>)</dd>
+            <dt><i class="key" style="background:var(--stk)"></i>C2</dt><dd>stacking, fixed weights <a class="cite" href="#ref-6">[6]</a></dd>
+            <dt><i class="key" style="background:var(--ns)"></i>C3</dt><dd>NeuroState</dd>
+          </dl>
+          <p class="small" style="margin-top:12px"><i>U</i>: 27 settings, latency offset {−1, 0, +1}&nbsp;s × EEG and
+            BOLD noise scale {0.8, 1, 1.25}.</p>
+          <p class="small"><i>τ</i> = 2 nats, <i>γ</i> = 2.5, <i>κ</i> = 1.6, <i>T</i><sub><i>c</i></sub> = 1, all
+            frozen on validation data.</p>
+          <p class="small" style="margin:0">If the model is correct, integrated Bayes is optimal; a non-inferiority
+            margin <i>m</i><sub>0</sub> = 5 nats per event was fixed in advance.</p>
+        </div>
+      </div>
+      <p><span class="lead">Outcome:</span> a unique verdict (|<i>P</i>| = 1), a plausible set, or a rejection ∅.</p>
+    </section>
+
+    <!-- ============================================================ setup -->
+    <section class="reveal" aria-labelledby="setup">
+      <h2 id="setup">Experimental Setup</h2>
+      <div class="split">
+        <div>
+          <h3 style="margin-top:0">Held-out EEG–fMRI</h3>
+          <div class="tbl">
+            <table>
+              <thead><tr><th>Data</th><th class="n">Participants</th><th class="n">Size</th></tr></thead>
+              <tbody><tr><td>OpenNeuro ds007216 <a class="cite" href="#ref-4">[4]</a></td><td class="n">24</td><td class="n">174 runs, 28.5 h</td></tr></tbody>
+            </table>
+          </div>
+          <dl class="setup">
+            <dt>EEG</dt><dd>31 channels, 5 kHz; 24 band-power components</dd>
+            <dt>BOLD</dt><dd>TR 2 s; 100 Schaefer parcels <a class="cite" href="#ref-5">[5]</a></dd>
+            <dt>Causal</dt><dd>every input precedes the forecast origin</dd>
+            <dt>Folds</dt><dd>6 groups of 4 participants; 3 seeds per fold</dd>
+            <dt>Windows</dt><dd>history 60 s, attribution 16 s, forecast 20 s</dd>
+            <dt>Events</dt><dd>612 test events with complete windows</dd>
+            <dt>Statistics</dt><dd>participant bootstrap 95% CIs (10,000), Holm</dd>
+          </dl>
+        </div>
+        <div>
+          <h3 style="margin-top:0">Known-cause simulations</h3>
+          <dl class="setup">
+            <dt>Subjects</dt><dd>60 simulated: training, validation, test</dd>
+            <dt>Train</dt><dd>double-gamma HRF, broadband artifacts</dd>
+            <dt>Test</dt><dd>nonlinear hemodynamics, narrowband artifacts</dd>
+            <dt>Events</dt><dd>7,500 test events, five classes at equal rates; 1,500 near-equivalent (<i>e</i>* ≥ 0.35)</dd>
+            <dt>Sweep</dt><dd>misspecification <i>δ</i> from 0 to 1.5, 2,000 events per level; <i>U</i> covers <i>δ</i> ≤ 1</dd>
+          </dl>
+          <p class="small" style="margin-top:12px"><i>e</i>*: the Bayes-optimal error between the true cause and its
+            closest rival.</p>
+        </div>
+      </div>
+      <p class="takeaway center" style="margin-top:18px">Real causes are unknown, so real data are scored by
+        <b>forecasts of a later window</b> and by <b>injected nuisances</b>.</p>
+    </section>
+
+    <!-- ============================================================ simulation -->
+    <section class="reveal" id="simulation" aria-labelledby="simulation-h">
+      <h2 id="simulation-h">Results: Attribution in Simulation</h2>
+      <div class="tbl" style="max-width:860px">
+        <table>
+          <caption><b>Attribution on held-out generators,</b> 7,500 test events.</caption>
+          <thead><tr><th>Method</th><th class="c">FN (↓)</th><th class="c">Rec<sub>N</sub> (↑)</th><th class="c">OC (↓)</th><th class="c">SR (↓)</th><th class="c">ECE (↓)</th><th class="c">F1 (↑)</th></tr></thead>
+          <tbody>
+            <tr><td>SLDS posterior</td><td class="c">31.4</td><td class="c good">88.2</td><td class="c">67.5</td><td class="c">–</td><td class="c">–</td><td class="c">–</td></tr>
+            <tr><td>System/observer <a class="cite" href="#ref-7">[7]</a></td><td class="c">14.9</td><td class="c">79.6</td><td class="c">49.8</td><td class="c">–</td><td class="c">–</td><td class="c">–</td></tr>
+            <tr class="sep"><td><i class="key" style="background:var(--nom)"></i>Nominal BMS</td><td class="c">11.8</td><td class="c">80.9</td><td class="c">54.3</td><td class="c">0.168</td><td class="c">0.097</td><td class="c">0.712</td></tr>
+            <tr><td><i class="key" style="background:var(--int)"></i>Integrated BMS</td><td class="c">9.6</td><td class="c">81.7</td><td class="c">38.6</td><td class="c">0.139</td><td class="c">0.068</td><td class="c good">0.741</td></tr>
+            <tr><td><i class="key" style="background:var(--ns)"></i><b>NeuroState</b></td><td class="c good">6.1</td><td class="c">77.4</td><td class="c good">17.2</td><td class="c good">0.104</td><td class="c good">0.061</td><td class="c">0.736</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tnote">Green: best in column. FN: non-neural events called neural (%). Rec<sub>N</sub>: neural-switch
+        recall (%). OC: unique verdicts on near-equivalent events (%). SR: selective risk at 80% coverage. ECE: expected
+        calibration error. F1: forced-choice macro-F1.</p>
+      <p class="takeaway center" style="margin-top:20px">Unique verdicts on near-equivalent events: 38.6%&nbsp;→&nbsp;<b>17.2%</b>,
+        at a cost of 4.3 points in neural-switch recall.</p>
+      <p class="center small muted">False neural attributions per recording hour: SLDS posterior 4.7, NeuroState 0.9.</p>
+
+      <h3 style="margin-top:30px">Verdicts by identifiability</h3>
+      <figure style="max-width:860px">
+        <div class="legend">
+          <span><i class="sw uc"></i>unique, correct</span>
+          <span><i class="sw uw"></i>unique, wrong</span>
+          <span><i class="sw sc"></i>set, covers the cause</span>
+          <span><i class="sw sm"></i>set, misses</span>
+          <span><i class="sw rj"></i>rejected</span>
+        </div>
+        <div role="img" aria-label="NeuroState verdicts. Identifiable events: 76.6% unique and correct, 4.7% unique and wrong, 15.4% sets that cover the cause, 1.9% sets that miss, 1.4% rejected. Near-equivalent events: 12.1% unique and correct, 5.1% unique and wrong, 76.4% sets that cover the cause, 4.2% sets that miss, 2.2% rejected.">
+          <div class="bar-row">
+            <div class="bar-label">Identifiable</div>
+            <div class="bar grow">
+              <div class="seg uc" style="flex-grow:76.6" tabindex="0" data-tip="Identifiable · unique, correct: 76.6%">76.6</div>
+              <div class="seg uw" style="flex-grow:4.7" tabindex="0" data-tip="Identifiable · unique, wrong: 4.7%"></div>
+              <div class="seg sc" style="flex-grow:15.4" tabindex="0" data-tip="Identifiable · set covers the cause: 15.4%">15.4</div>
+              <div class="seg sm end" style="flex-grow:1.9" tabindex="0" data-tip="Identifiable · set misses: 1.9%"></div>
+              <div class="seg rj end" style="flex-grow:1.4" tabindex="0" data-tip="Identifiable · rejected: 1.4%"></div>
+            </div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Near-equivalent<span><i>e</i>* ≥ 0.35</span></div>
+            <div class="bar grow">
+              <div class="seg uc" style="flex-grow:12.1" tabindex="0" data-tip="Near-equivalent · unique, correct: 12.1%">12.1</div>
+              <div class="seg uw" style="flex-grow:5.1" tabindex="0" data-tip="Near-equivalent · unique, wrong: 5.1%"></div>
+              <div class="seg sc" style="flex-grow:76.4" tabindex="0" data-tip="Near-equivalent · set covers the cause: 76.4%">76.4</div>
+              <div class="seg sm end" style="flex-grow:4.2" tabindex="0" data-tip="Near-equivalent · set misses: 4.2%"></div>
+              <div class="seg rj end" style="flex-grow:2.2" tabindex="0" data-tip="Near-equivalent · rejected: 2.2%"></div>
+            </div>
+          </div>
+        </div>
+        <figcaption><b>Share of NeuroState verdicts (%)</b> at the default operating point. Abstention concentrates
+          where the data cannot decide; 81.3% of the other events still get a unique verdict. The sets contain the true
+          cause for 94.8% of near-equivalent and 89.0% of other events.</figcaption>
+      </figure>
+
+      <!-- selective risk explorer -->
+      <div class="panel" id="risk-panel">
+        <div class="panel-grid">
+          <div>
+            <div class="legend">
+              <span><svg class="ls" width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#EB6834" stroke-width="3" stroke-dasharray="7 4"/></svg>Nominal BMS</span>
+              <span><svg class="ls" width="26" height="10" aria-hidden="true"><line x1="2" y1="5" x2="25" y2="5" stroke="#6250D6" stroke-width="3" stroke-dasharray="1 4" stroke-linecap="round"/></svg>Integrated BMS</span>
+              <span><svg class="ls" width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#0F8F7F" stroke-width="3"/></svg>NeuroState</span>
+            </div>
+            <div class="chart" id="risk-chart">
+              <svg role="img" aria-label="Selective risk against coverage from 0.1 to 1.0. NeuroState has the lowest risk up to 0.9 coverage: 0.104 against 0.139 for integrated BMS and 0.168 for nominal BMS at 0.8. At full coverage the risks are 0.262, 0.256 and 0.284."></svg>
+              <div class="tip" hidden></div>
+            </div>
+          </div>
+          <div>
+            <h3>Selective risk vs. coverage</h3>
+            <p class="small" style="margin:0">Decisions ranked by confidence; coverage is the share answered.</p>
+            <div class="readout"><b data-out="cov">80%</b><span>coverage</span></div>
+            <input type="range" min="1" max="10" step="1" value="8" data-in="cov" aria-label="Coverage, 10% to 100%">
+            <div class="scale-ends"><span>10%</span><span>100%</span></div>
+            <ul class="rlist" data-out="risk"></ul>
+            <p class="zone" data-out="risk-zone" aria-live="polite"></p>
+          </div>
+        </div>
+        <details class="data"><summary>Data</summary><div class="tbl" data-table="risk"></div></details>
+      </div>
+
+      <!-- misspecification explorer -->
+      <div class="panel" id="mis-panel">
+        <div class="panel-grid">
+          <div>
+            <div class="chart" id="mis-chart">
+              <svg role="img" aria-label="Log-score difference between NeuroState and the stronger of integrated Bayes and stacking, in nats per event, against the misspecification level from 0 to 1.5, with a 95% band. It is minus 3.1 at level 0, above the minus 5 margin, crosses zero near 0.2, peaks at 10.7 at level 1.0, the boundary of the nuisance set, and falls to minus 1.5 at 1.5."></svg>
+              <div class="tip" hidden></div>
+            </div>
+          </div>
+          <div>
+            <h3>Gain vs. misspecification</h3>
+            <p class="small" style="margin:0">C3 − max(C1, C2), nats per event, 95% CI.</p>
+            <div class="readout"><b data-out="gain">−3.1</b><span data-out="delta">at <i>δ</i> = 0</span></div>
+            <input type="range" min="0" max="6" step="1" value="0" data-in="delta" aria-label="Misspecification level delta, 0 to 1.5">
+            <div class="scale-ends"><span><i>δ</i> = 0, correct model</span><span>1.5</span></div>
+            <p class="zone" data-out="mis-zone" aria-live="polite"></p>
+          </div>
+        </div>
+        <details class="data"><summary>Data</summary><div class="tbl" data-table="mis"></div></details>
+      </div>
+
+      <div class="split" style="margin-top:30px; align-items:center">
+        <figure>
+          <a class="zoom" href="static/images/identifiability.png"><img src="static/images/identifiability.png" width="1000" height="801" loading="lazy"
+            alt="Estimated Bayes-optimal error between a neural switch and a hemodynamic change, as a function of EEG feature SNR (minus 12 to 6 dB) and HRF latency SD (0.2 to 2 s). The dashed line, where NeuroState leaves half of the events unresolved, lies near an error of 0.2; the real-data operating range, a box, straddles it."></a>
+        </figure>
+        <div>
+          <h3 style="margin-top:0">What can be told apart</h3>
+          <p><i>e</i>*(<i>H</i><sub>N</sub>, <i>H</i><sub>D</sub>): the Bayes-optimal error between a neural switch and a
+            hemodynamic change, over EEG feature SNR and HRF latency variability.</p>
+          <p>Dashed: NeuroState leaves half of the events unresolved, close to <i>e</i>* ≈ 0.2. The box, the operating
+            range estimated for the real data, straddles it.</p>
+        </div>
+      </div>
+      <p class="takeaway center" style="margin-top:22px">A small cost under a correct model, gains under
+        misspecification, abstention where causes are not identifiable.</p>
+    </section>
+
+    <!-- ============================================================ real data -->
+    <section class="reveal" id="realdata" aria-labelledby="realdata-h">
+      <h2 id="realdata-h">Results: Forecasting Held-Out EEG–fMRI</h2>
+      <div class="tbl" style="max-width:820px">
+        <table>
+          <caption><b>Future BOLD and EEG,</b> NLL on window <i>V</i>, 24 held-out participants.</caption>
+          <thead><tr><th>Predictor</th><th class="c">BOLD (↓)</th><th class="c">Δ vs. C2 <span class="muted">(×10<sup>−3</sup>)</span></th><th class="c">EEG (↓)</th></tr></thead>
+          <tbody>
+            <tr><td><b>C0</b> No attribution</td><td class="c">1.241</td><td class="c bad">+23.9 <span class="ci">[15.8, 32.6]</span></td><td class="c">1.087</td></tr>
+            <tr><td><i class="key" style="background:var(--nom)"></i><b>C1n</b> Nominal BMA</td><td class="c">1.226</td><td class="c bad">+8.8 <span class="ci">[3.9, 14.1]</span></td><td class="c">1.079</td></tr>
+            <tr><td><i class="key" style="background:var(--int)"></i><b>C1</b> Integrated Bayes</td><td class="c">1.219</td><td class="c">+1.9 <span class="ci">[−1.2, 5.0]</span></td><td class="c">1.076</td></tr>
+            <tr><td><i class="key" style="background:var(--stk)"></i><b>C2</b> Stacking</td><td class="c">1.217</td><td class="c">reference</td><td class="c">1.077</td></tr>
+            <tr><td><i class="key" style="background:var(--ns)"></i><b>C3</b> NeuroState</td><td class="c">1.209</td><td class="c good">−8.2 <span class="ci">[−13.9, −2.6]</span></td><td class="c">1.075</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tnote">NLL per BOLD region-volume or EEG feature-window. Δ: participant-level difference to stacking, 95%
+        CI. Green / red: lower / higher than stacking, CI excludes zero.</p>
+      <p class="takeaway center" style="margin-top:20px">Future BOLD NLL drops by <b>8.2&nbsp;×&nbsp;10<sup>−3</sup></b>
+        nats per region-volume vs. stacking, about 8 nats per event.</p>
+      <p class="center small muted">vs. integrated Bayes: −10.1&nbsp;×&nbsp;10<sup>−3</sup>, 18 of 24 improve. No reliable EEG gain.</p>
+
+      <div class="split" style="margin-top:28px">
+        <figure>
+          <h3 style="margin-top:0">Per participant, C3 − C2</h3>
+          <div class="legend">
+            <span><svg class="ls" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#0F8F7F"/></svg>improved</span>
+            <span><svg class="ls" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.3" fill="#fff" stroke="#526077" stroke-width="2"/></svg>not improved</span>
+            <span><svg class="ls" width="22" height="12" aria-hidden="true"><rect x="0" y="0" width="22" height="12" fill="#0F8F7F" fill-opacity=".16"/><line x1="0" y1="6" x2="22" y2="6" stroke="#0F8F7F" stroke-width="2.5"/></svg>mean, 95% CI</span>
+          </div>
+          <div class="chart" id="part-chart">
+            <svg role="img" aria-label="Per-participant difference in future BOLD NLL, NeuroState minus stacking, sorted from minus 31.6 to plus 19.5 times ten to the minus 3. 17 of 24 participants improve. The mean is minus 8.2, 95% CI minus 13.9 to minus 2.6."></svg>
+            <div class="tip" hidden></div>
+          </div>
+          <figcaption><b>17 of 24 participants improve;</b> a few contribute large gains and seven do not improve.
+            Values in ×10<sup>−3</sup> nats per region-volume.</figcaption>
+          <details class="data"><summary>Data</summary><div class="tbl" data-table="part"></div></details>
+        </figure>
+        <figure>
+          <h3 style="margin-top:0">Calibration of central BOLD intervals</h3>
+          <div class="legend">
+            <span><svg class="ls" width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#0F8F7F" stroke-width="3"/></svg>C3</span>
+            <span><svg class="ls" width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#B03A5B" stroke-width="3" stroke-dasharray="8 3 2 3"/></svg>C2</span>
+            <span><svg class="ls" width="26" height="10" aria-hidden="true"><line x1="2" y1="5" x2="25" y2="5" stroke="#6250D6" stroke-width="3" stroke-dasharray="1 4" stroke-linecap="round"/></svg>C1</span>
+            <span><svg class="ls" width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#EB6834" stroke-width="3" stroke-dasharray="7 4"/></svg>C1n</span>
+          </div>
+          <div class="chart" id="cal-chart">
+            <svg role="img" aria-label="Coverage error of central BOLD intervals at nominal levels 0.5 to 0.95. NeuroState stays between minus 0.013 and minus 0.007; stacking, integrated Bayes and nominal BMA cover less than nominal, nominal BMA the most, down to minus 0.059."></svg>
+            <div class="tip" hidden></div>
+          </div>
+          <figcaption><b>Coverage error</b> (actual − nominal). Ordinary combinations cover less than nominal, nominal BMA
+            most; NeuroState stays within 0.013 at every level.</figcaption>
+          <details class="data"><summary>Data</summary><div class="tbl" data-table="cal"></div></details>
+        </figure>
+      </div>
+
+      <h3 style="margin-top:30px">Verdicts on 612 held-out events</h3>
+      <figure style="max-width:860px">
+        <div class="legend">
+          <span><i class="sw uc"></i>unique verdict</span>
+          <span><i class="sw sc"></i>unresolved set</span>
+          <span><i class="sw rj"></i>rejected for poor fit</span>
+        </div>
+        <div class="bar grow" role="img" aria-label="Of 612 held-out events, 57.0% received a unique verdict, 36.9% an unresolved set and 6.0% were rejected for poor fit.">
+          <div class="seg uc" style="flex-grow:57.0" tabindex="0" data-tip="Unique verdict: 349 of 612 (57.0%)">57.0%</div>
+          <div class="seg sc" style="flex-grow:36.9" tabindex="0" data-tip="Unresolved set: 226 of 612 (36.9%)">36.9%</div>
+          <div class="seg rj end" style="flex-grow:6.0" tabindex="0" data-tip="Rejected for poor fit: 37 of 612 (6.0%)"></div>
+        </div>
+        <figcaption>Unique verdicts are mostly no change, <i>H</i><sub>0</sub> (193 of 349); the most frequent set is
+          {<i>H</i><sub>N</sub>, <i>H</i><sub>D</sub>} (92 of 226), the ambiguity of the event above.</figcaption>
+      </figure>
+      <ul class="prose" style="margin-top:14px">
+        <li><b>Largest gain on unresolved events:</b> −12.0&nbsp;×&nbsp;10<sup>−3</sup> vs. stacking, against −6.0 and
+          −5.0&nbsp;×&nbsp;10<sup>−3</sup> in the other two branches.</li>
+        <li><b>Not the fallback:</b> rejected events scored with integrated Bayes instead still give
+          −7.7&nbsp;×&nbsp;10<sup>−3</sup>.</li>
+        <li><b>Not the pipeline:</b> offline preprocessing lowers absolute NLL by about 0.033; the contrast stays similar
+          (−7.4&nbsp;×&nbsp;10<sup>−3</sup>).</li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ injections and ablations -->
+    <section class="reveal" id="ablations" aria-labelledby="ablations-h">
+      <h2 id="ablations-h">Nuisance Injections and Ablations</h2>
+      <div style="max-width:860px">
+        <div>
+          <div class="tbl">
+            <table>
+              <caption><b>Controlled nuisance injections</b> into held-out runs.</caption>
+              <thead><tr><th>Injection</th><th class="c">SLDS</th><th class="c">Int. BMS</th><th class="c">NeuroState</th><th class="c">Class share</th></tr></thead>
+              <tbody>
+                <tr><td>EEG burst</td><td class="c">18.7</td><td class="c">6.2</td><td class="c good">2.9</td><td class="c">71.4 <i>H</i><sub>A</sub></td></tr>
+                <tr><td>BOLD motion spike</td><td class="c">9.4</td><td class="c">3.8</td><td class="c good">1.6</td><td class="c">64.0 <i>H</i><sub>A</sub></td></tr>
+                <tr><td>HRF latency shift</td><td class="c">12.6</td><td class="c">7.9</td><td class="c good">4.1</td><td class="c">52.3 <i>H</i><sub>D</sub></td></tr>
+                <tr><td>Clock offset</td><td class="c">10.8</td><td class="c">8.4</td><td class="c good">6.9</td><td class="c">38.7 <i>H</i><sub>D</sub>†</td></tr>
+                <tr class="sep"><td>Latent switch</td><td class="c good">84.1</td><td class="c">76.5</td><td class="c">70.8</td><td class="c">–</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="tnote">Rise in neural-switch attributions (points); last row: neural-switch sensitivity (%). Class
+            share: NeuroState's share of the injected class (%). Green: best in row. †Should be flagged.</p>
+          <p style="margin-top:12px"><b style="color:var(--accent)">Clock offsets</b> are the clearest failure: they mimic a
+            global latency change, so they must be corrected from synchronization records.</p>
+        </div>
+        <div style="margin-top:30px">
+          <div class="tbl">
+            <table>
+              <caption><b>Ablations:</b> simulation, and real Δ vs. stacking (×10<sup>−3</sup>).</caption>
+              <thead><tr><th>Variant</th><th class="c">SR (↓)</th><th class="c">OC (↓)</th><th class="c">FN (↓)</th><th class="c">Real Δ</th></tr></thead>
+              <tbody>
+                <tr><td><b>Full NeuroState</b></td><td class="c">0.104</td><td class="c">17.2</td><td class="c">6.1</td><td class="c good">−8.2 <span class="ci">[−13.9, −2.6]</span></td></tr>
+                <tr class="sep"><td>Integrated weights in <i>P</i></td><td class="c">0.104</td><td class="c">17.2</td><td class="c">6.1</td><td class="c">−5.1 <span class="ci">[−10.4, 0.3]</span></td></tr>
+                <tr><td>Posterior <i>η</i> weights</td><td class="c">0.104</td><td class="c">17.2</td><td class="c">6.1</td><td class="c good">−8.6 <span class="ci">[−14.5, −2.7]</span></td></tr>
+                <tr class="sep"><td>Nominal-setting margins</td><td class="c">0.128</td><td class="c">33.9</td><td class="c">8.4</td><td class="c">−3.4 <span class="ci">[−8.8, 2.1]</span></td></tr>
+                <tr><td>No fit screen</td><td class="c">0.108</td><td class="c">18.1</td><td class="c">6.8</td><td class="c good">−6.9 <span class="ci">[−12.6, −1.1]</span></td></tr>
+                <tr><td>No <i>H</i><sub>0</sub></td><td class="c">0.181</td><td class="c">21.9</td><td class="c">23.7</td><td class="c">−2.6 <span class="ci">[−8.1, 2.9]</span></td></tr>
+                <tr><td>Fixed HRF (no <i>H</i><sub>D</sub>)</td><td class="c">0.157</td><td class="c">41.3</td><td class="c">19.4</td><td class="c">+4.3 <span class="ci">[−1.0, 9.8]</span></td></tr>
+                <tr><td>No <i>H</i><sub>A</sub></td><td class="c">0.146</td><td class="c">20.8</td><td class="c">15.6</td><td class="c">−4.7 <span class="ci">[−10.1, 0.8]</span></td></tr>
+                <tr><td>EEG-only evidence</td><td class="c">0.219</td><td class="c">45.6</td><td class="c">12.9</td><td class="c">−1.2 <span class="ci">[−6.6, 4.1]</span></td></tr>
+                <tr><td>BOLD-only evidence</td><td class="c">0.192</td><td class="c">38.7</td><td class="c">10.4</td><td class="c">−3.9 <span class="ci">[−9.3, 1.6]</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="tnote">Green: lower than stacking, CI excludes zero. Rows two and three change only the forecast, not
+            the verdicts.</p>
+        </div>
+      </div>
+      <p class="takeaway center" style="margin-top:18px">Robustness must enter the forecast weights: integrated weights
+        keep the verdicts, but the real gain's CI includes zero.</p>
+    </section>
+
+    <!-- ============================================================ conclusion -->
+    <section class="reveal" aria-labelledby="conclusions">
+      <h2 id="conclusions">Conclusion</h2>
+      <div class="prose">
+        <p class="takeaway" style="font-weight:600; color:var(--navy)">Name a unique cause only when robust, lag-aware
+          evidence supports it.</p>
+        <ul>
+          <li><b>Problem:</b> an apparent EEG–fMRI transition need not be neural; hemodynamic timing and artifacts look
+            alike.</li>
+          <li><b>Hypotheses:</b> no change, neural switch, hemodynamic change, artifact, mixed, all in one generative
+            model.</li>
+          <li><b>Rule:</b> worst-case margins over a nuisance set decide the verdict, and worst-case scores set the
+            forecast weights.</li>
+          <li><b>Simulation:</b> far fewer overconfident verdicts (38.6%&nbsp;→&nbsp;17.2%); forecasting gains grow with
+            misspecification inside <i>U</i>.</li>
+          <li><b>Real data:</b> better BOLD forecasts than stacking (−8.2&nbsp;×&nbsp;10<sup>−3</sup>) and better
+            calibration, 24 participants.</li>
+        </ul>
+        <p><span class="lead">Limitations.</span> Verdicts are about predictive support, not neural causes. Attribution
+          is retrospective, not online detection. The gain is modest and heterogeneous, from 24 participants. When the
+          model is accurate, integrated Bayes is preferable. Clock offsets remain partly confused with hemodynamic
+          latency.</p>
+        <div class="bib" style="margin-top:16px">
+          <button class="copy" type="button" data-copy="clone-code">Copy</button>
+          <pre><code id="clone-code">git clone https://github.com/Shihabul-Shuvo/NeuroState</code></pre>
+        </div>
+        <p class="small muted" style="margin-top:10px"><b>Data:</b> OpenNeuro ds007216, version 1.2.0
+          (doi:10.18112/openneuro.ds007216.v1.2.0), CC0.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ materials -->
+    <section class="reveal" aria-labelledby="materials">
+      <h2 id="materials">Poster and Slides</h2>
+      <div class="materials">
+        <a class="material" href="static/pdf/neurostate_poster.pdf">
+          <img src="static/images/poster_thumb.jpg" width="1000" height="708" alt="Thumbnail of the A0 poster" loading="lazy">
+          <div class="cap"><strong>Poster (A0)</strong><span>PDF, 2.0 MB ↓</span></div>
+        </a>
+        <a class="material" href="static/pdf/neurostate_slides.pdf">
+          <img src="static/images/slides_thumb.jpg" width="1000" height="563" alt="Thumbnail of the title slide" loading="lazy">
+          <div class="cap"><strong>Slides (14 slides)</strong><span>PDF, 2.8 MB ↓</span></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============================================================ bibtex -->
+    <section class="reveal" id="bibtex" aria-labelledby="bibtex-h">
+      <h2 id="bibtex-h">BibTeX</h2>
+      <div class="bib">
+        <button class="copy" type="button" data-copy="bibtex-code">Copy</button>
+        <pre><code id="bibtex-code">@inproceedings{shovo2027neurostate,
+  title     = {NeuroState: Robust Attribution of Neural Context Transitions
+               under Delayed and Unreliable {EEG}--{fMRI} Observations},
+  author    = {Shovo, Md Shihabul Islam and Paul, Nishi Kanta},
+  booktitle = {AAAI 2027 Workshop on Neuro for AI \&amp; AI for Neuro: Towards Multi-Modal Natural Intelligence},
+  year      = {2027}
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- ============================================================ references -->
+    <section class="reveal" aria-labelledby="references">
+      <h2 id="references">References</h2>
+      <ol class="refs">
+        <li id="ref-1"><span>[1]</span><span class="ref-text">D. A. Handwerker et al. Variation of BOLD hemodynamic responses across subjects and brain regions and their effects on statistical analyses. <i>NeuroImage</i>, 2004.</span></li>
+        <li id="ref-2"><span>[2]</span><span class="ref-text">P. J. Allen et al. A method for removing imaging artifact from continuous EEG recorded during functional MRI. <i>NeuroImage</i>, 2000.</span></li>
+        <li id="ref-3"><span>[3]</span><span class="ref-text">J. D. Power et al. Spurious but systematic correlations in functional connectivity MRI networks arise from subject motion. <i>NeuroImage</i>, 2012.</span></li>
+        <li id="ref-4"><span>[4]</span><span class="ref-text">L. Shareef-Trudeau et al. A multi-session simultaneous EEG-fMRI dataset with repeated experience sampling. <i>Scientific Data</i>, 2026.</span></li>
+        <li id="ref-5"><span>[5]</span><span class="ref-text">A. Schaefer et al. Local-global parcellation of the human cerebral cortex from intrinsic functional connectivity MRI. <i>Cerebral Cortex</i>, 2018.</span></li>
+        <li id="ref-6"><span>[6]</span><span class="ref-text">Y. Yao et al. Using stacking to average Bayesian predictive distributions. <i>Bayesian Analysis</i>, 2018.</span></li>
+        <li id="ref-7"><span>[7]</span><span class="ref-text">E. D. Fagerholm et al. Using noise to distinguish between system and observer effects in multimodal neuroimaging. <i>Frontiers in Computational Neuroscience</i>, 2025.</span></li>
+      </ol>
+      <p class="small muted">The paper lists all 29 references.</p>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>NeuroState · AAAI 2027 Workshop ·
+      <a href="https://github.com/Shihabul-Shuvo/NeuroState">Code on GitHub</a></p>
+    <p>Chart values are read from the paper's vector figures.</p>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged figure">
+  <button class="lb-close" type="button" aria-label="Close">×</button>
+  <img alt="">
+  <p>Press Esc or click to close.</p>
+</dialog>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.classList.add('js');
+
+  /* ================================================================ data, read from the paper's vector figures */
+  const DATA = {"event":{"observed":[[-29.0,0.523],[-27.0,1.627],[-25.0,0.104],[-23.0,0.821],[-21.0,-0.05],[-19.0,-1.061],[-17.0,-0.085],[-15.0,-1.364],[-13.0,-1.163],[-11.0,-0.509],[-9.0,0.776],[-7.0,-0.523],[-5.0,0.006],[-3.0,0.399],[-1.0,0.5],[1.0,1.202],[3.0,2.326],[5.0,1.232],[7.0,1.764],[9.0,2.105],[11.0,1.73],[13.0,0.621],[15.0,0.251]],"heldout":[[17.0,0.176],[19.0,0.362],[21.0,0.688],[23.0,0.698],[25.0,0.722],[27.0,1.695],[29.0,-0.038],[31.0,1.307],[33.0,0.413],[35.0,0.556]],"c3_band":[[17.0,-0.428,1.381],[19.0,-0.372,1.438],[21.0,-0.337,1.472],[23.0,-0.317,1.493],[25.0,-0.304,1.505],[27.0,-0.297,1.513],[29.0,-0.292,1.518],[31.0,-0.289,1.52],[33.0,-0.287,1.522],[35.0,-0.286,1.523]],"c3_mid":[[17.0,0.477],[19.0,0.533],[21.0,0.567],[23.0,0.588],[25.0,0.601],[27.0,0.608],[29.0,0.613],[31.0,0.616],[33.0,0.617],[35.0,0.618]],"c2_mid":[[17.0,0.406],[19.0,0.364],[21.0,0.339],[23.0,0.324],[25.0,0.314],[27.0,0.309],[29.0,0.305],[31.0,0.303],[33.0,0.302],[35.0,0.301]],"c2_lo":[[17.0,-0.778],[19.0,-0.82],[21.0,-0.845],[23.0,-0.861],[25.0,-0.87],[27.0,-0.876],[29.0,-0.879],[31.0,-0.881],[33.0,-0.882],[35.0,-0.883]],"c2_hi":[[17.0,1.59],[19.0,1.549],[21.0,1.523],[23.0,1.508],[25.0,1.499],[27.0,1.493],[29.0,1.49],[31.0,1.488],[33.0,1.486],[35.0,1.486]]},"risk":{"neurostate":[0.016,0.019,0.024,0.031,0.041,0.054,0.073,0.104,0.166,0.262],"integrated":[0.022,0.027,0.035,0.046,0.062,0.081,0.106,0.139,0.187,0.256],"nominal":[0.028,0.035,0.046,0.061,0.081,0.104,0.132,0.168,0.219,0.284]},"riskDefault":[0.685,0.07],"misspec":[[0.0,-3.1,-4.3,-1.9],[0.25,0.8,-0.5,2.1],[0.5,4.6,3.1,6.1],[0.75,8.3,6.5,10.1],[1.0,10.7,8.6,12.8],[1.25,3.9,1.4,6.4],[1.5,-1.5,-4.4,1.4]],"participants":{"values":[-31.6,-31.1,-30.0,-29.8,-22.9,-18.1,-17.3,-17.1,-12.3,-7.0,-6.9,-6.8,-5.2,-4.3,-2.4,-2.3,-0.9,0.1,0.4,1.5,4.5,9.7,13.5,19.5],"mean":-8.2,"ci":[-13.9,-2.6]},"calib":{"C3":[-0.011,-0.012,-0.013,-0.011,-0.007,-0.007],"C2":[-0.022,-0.025,-0.028,-0.026,-0.021,-0.018],"C1":[-0.029,-0.032,-0.035,-0.032,-0.026,-0.022],"C1n":[-0.048,-0.054,-0.059,-0.058,-0.048,-0.039]},"margin":-5.0};
+
+  /* ================================================================ small SVG toolkit */
+  const NS = 'http://www.w3.org/2000/svg';
+  const COL = { ns: '#0F8F7F', int: '#6250D6', nom: '#EB6834', stk: '#B03A5B', ink: '#1E293B', muted: '#526077', grid: '#E3E7EC', axis: '#64748B', navy: '#142D46' };
+  const mk = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };
+  const label = (parent, x, y, s, a = {}) => { const t = mk('text', { x, y, ...a }, parent); t.textContent = s; return t; };
+  const clear = (g) => { while (g.firstChild) g.removeChild(g.firstChild); };
+  const scale = (d0, d1, r0, r1) => {
+    const f = (v) => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+    f.inv = (p) => d0 + (p - r0) / (r1 - r0) * (d1 - d0);
+    return f;
+  };
+  const line = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('');
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+  const sfmt = (v, d) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+  const key = (col) => `<span class="k" style="background:${col}"></span>`;
+
+  // horizontal gridlines with y labels, a baseline with x ticks, axis titles
+  function axes(g, o) {
+    o.yt.forEach(([v, s]) => {
+      mk('line', { x1: o.l, x2: o.r, y1: o.Y(v), y2: o.Y(v), stroke: COL.grid }, g);
+      label(g, o.l - 8, o.Y(v) + 4.5, s, { 'text-anchor': 'end' });
+    });
+    mk('line', { x1: o.l, x2: o.r, y1: o.b, y2: o.b, stroke: COL.axis }, g);
+    o.xt.forEach(([v, s]) => {
+      mk('line', { x1: o.X(v), x2: o.X(v), y1: o.b, y2: o.b + 5, stroke: COL.axis }, g);
+      if (s) label(g, o.X(v), o.b + 20, s, { 'text-anchor': 'middle' });
+    });
+    if (o.xl) label(g, (o.l + o.r) / 2, o.b + 41, o.xl, { 'text-anchor': 'middle', class: 'axt' });
+    if (o.yl) label(g, 0, 0, o.yl, { 'text-anchor': 'middle', class: 'axt', transform: `translate(15 ${(o.t + o.b) / 2}) rotate(-90)` });
+  }
+
+  // a responsive chart: render(svg, width, chart) draws at the real pixel width and returns the height,
+  // so text keeps its size on a phone instead of shrinking with a fixed viewBox
+  function chart(host, render) {
+    const svg = host.querySelector('svg'), tip = host.querySelector('.tip');
+    const c = { host, svg, tip, w: 0 };
+    c.draw = () => {
+      const w = host.clientWidth;
+      if (!w) return;
+      c.w = w;
+      clear(svg);
+      tip.hidden = true;
+      const h = render(svg, w, c);
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.setAttribute('width', w); svg.setAttribute('height', h);
+    };
+    c.show = (html, x, y) => {
+      tip.innerHTML = html; tip.hidden = false;
+      const tw = tip.offsetWidth, th = tip.offsetHeight;
+      tip.style.left = clamp(x - tw / 2, 4, c.w - tw - 4) + 'px';
+      tip.style.top = (y - th - 14 < 0 ? y + 18 : y - th - 14) + 'px';
+    };
+    c.hide = () => { tip.hidden = true; };
+    if ('ResizeObserver' in window) new ResizeObserver(() => { if (host.clientWidth !== c.w) c.draw(); }).observe(host);
+    else window.addEventListener('resize', c.draw);
+    c.draw();
+    return c;
+  }
+  // an invisible layer over the plot area that reports the pointer position in chart pixels;
+  // a tap keeps the tooltip until the next tap, a mouse hides it on leaving
+  function hover(svg, c, box, onMove, onLeave) {
+    const r = mk('rect', { x: box.l, y: box.t, width: box.r - box.l, height: box.b - box.t, fill: 'transparent' }, svg);
+    const at = (ev) => { const b = svg.getBoundingClientRect(); return [(ev.clientX - b.left) * c.w / b.width, (ev.clientY - b.top) * c.w / b.width]; };
+    r.addEventListener('pointermove', (ev) => onMove(...at(ev)));
+    r.addEventListener('pointerdown', (ev) => onMove(...at(ev)));
+    r.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') { onLeave(); c.hide(); } });
+  }
+  const table = (head, rows) => `<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${
+    rows.map((r) => `<tr>${r.map((v) => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const fillTable = (name, html) => { const el = document.querySelector(`[data-table="${name}"]`); if (el) el.innerHTML = html; };
+  const lineKey = (col, dash) => `<svg class="ls" width="26" height="10" aria-hidden="true"><line x1="2" y1="5" x2="24" y2="5" stroke="${col}" stroke-width="3"${dash ? ` stroke-dasharray="${dash}"` : ''}${dash === '1 4' ? ' stroke-linecap="round"' : ''}/></svg>`;
+
+  /* ================================================================ overview: step through the figure */
+  {
+    const tabs = [...document.querySelectorAll('.steps [role="tab"]')];
+    const imgs = [...document.querySelectorAll('.stack img')];
+    const texts = [...document.querySelectorAll('.step-text > div')];
+    const panel = document.getElementById('step-panel');
+    const select = (k, focus) => {
+      tabs.forEach((t, i) => { t.setAttribute('aria-selected', String(i === k)); t.tabIndex = i === k ? 0 : -1; });
+      imgs.forEach((im, i) => im.classList.toggle('on', i === k));
+      texts.forEach((d, i) => d.classList.toggle('on', i === k));
+      panel.setAttribute('aria-labelledby', tabs[k].id);
+      if (focus) tabs[k].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i, false));
+      t.addEventListener('keydown', (ev) => {
+        const n = tabs.length;
+        const to = { ArrowRight: (i + 1) % n, ArrowDown: (i + 1) % n, ArrowLeft: (i + n - 1) % n, ArrowUp: (i + n - 1) % n, Home: 0, End: n - 1 }[ev.key];
+        if (to !== undefined) { ev.preventDefault(); select(to, true); }
+      });
+    });
+  }
+
+  /* ================================================================ the held-out event */
+  {
+    const E = DATA.event, show = { c2: true, c3: true };
+    const at = (arr, t) => arr.find((p) => p[0] === t);
+    const ce = chart(document.getElementById('event-chart'), (svg, w, c) => {
+      const h = Math.round(clamp(w * 0.6, 280, 410));
+      const m = { l: 48, r: w < 480 ? 32 : 40, t: 30, b: 52 };
+      const X = scale(-31, 37, m.l, w - m.r), Y = scale(-1.7, 2.7, h - m.b, m.t);
+      const g = mk('g', {}, svg);
+      // the attribution and held-out windows, shaded as in the paper's figure
+      mk('rect', { x: X(0), y: m.t, width: X(16) - X(0), height: h - m.b - m.t, fill: '#EBEAE5' }, g);
+      mk('rect', { x: X(16), y: m.t, width: X(36) - X(16), height: h - m.b - m.t, fill: '#F5F4F2' }, g);
+      const win = (x0, x1, sym, word) => {
+        const t = label(g, (X(x0) + X(x1)) / 2, m.t - 10, '', { 'text-anchor': 'middle', class: 'win' });
+        t.appendChild(document.createTextNode(sym));
+        if (X(x1) - X(x0) > 95) { const s = mk('tspan', { class: 'plain' }, t); s.textContent = ' ' + word; }
+      };
+      win(-31, 0, 'F₀', 'history'); win(0, 16, 'A', 'attribution'); win(16, 36, 'V', 'held out');
+      axes(g, { X, Y, l: m.l, r: w - m.r, t: m.t, b: h - m.b,
+        yt: [[-1, '−1'], [0, '0'], [1, '1'], [2, '2']], xt: [[-30, '−30'], [-15, '−15'], [0, '0'], [16, '16'], [36, '36']],
+        xl: 'time from t₀ (s)', yl: 'BOLD (% change)' });
+      // the two 90% forecasts
+      if (show.c3) {
+        const up = E.c3_band.map((p) => [X(p[0]), Y(p[2])]), dn = E.c3_band.slice().reverse().map((p) => [X(p[0]), Y(p[1])]);
+        mk('path', { d: line(up.concat(dn)) + 'Z', fill: COL.ns, 'fill-opacity': .2 }, g);
+        mk('path', { d: line(E.c3_mid.map((p) => [X(p[0]), Y(p[1])])), fill: 'none', stroke: COL.ns, 'stroke-width': 3, 'stroke-linecap': 'round' }, g);
+      }
+      if (show.c2) {
+        [E.c2_lo, E.c2_hi].forEach((s) => mk('path', { d: line(s.map((p) => [X(p[0]), Y(p[1])])), fill: 'none', stroke: COL.stk, 'stroke-width': 2, 'stroke-dasharray': '1.5 4.5', 'stroke-linecap': 'round' }, g));
+        mk('path', { d: line(E.c2_mid.map((p) => [X(p[0]), Y(p[1])])), fill: 'none', stroke: COL.stk, 'stroke-width': 3, 'stroke-dasharray': '8 5' }, g);
+      }
+      // direct labels at the line ends, pushed apart if they would touch
+      const ends = [];
+      if (show.c3) ends.push(['C3', Y(E.c3_mid[E.c3_mid.length - 1][1])]);
+      if (show.c2) ends.push(['C2', Y(E.c2_mid[E.c2_mid.length - 1][1])]);
+      if (ends.length === 2 && ends[1][1] - ends[0][1] < 16) { const mid = (ends[0][1] + ends[1][1]) / 2; ends[0][1] = mid - 8; ends[1][1] = mid + 8; }
+      ends.forEach(([s, y]) => label(g, X(35) + 6, y + 5, s, { class: 'lab' }));
+      // observed BOLD (filled) and the held-out volumes (open)
+      mk('path', { d: line(E.observed.map((p) => [X(p[0]), Y(p[1])])), fill: 'none', stroke: COL.ink, 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, g);
+      E.observed.forEach((p) => mk('circle', { cx: X(p[0]), cy: Y(p[1]), r: 4, fill: COL.ink }, g));
+      E.heldout.forEach((p) => mk('circle', { cx: X(p[0]), cy: Y(p[1]), r: 4.6, fill: '#fff', stroke: COL.ink, 'stroke-width': 2 }, g));
+      // hover: snap to the nearest volume
+      const dyn = mk('g', { 'pointer-events': 'none' }, svg);
+      hover(svg, c, { l: m.l, r: w - m.r, t: m.t, b: h - m.b }, (px) => {
+        const t = clamp(2 * Math.round((X.inv(px) - 1) / 2) + 1, -29, 35);
+        const obs = at(E.observed, t), held = at(E.heldout, t), p = obs || held;
+        clear(dyn);
+        mk('line', { x1: X(t), x2: X(t), y1: m.t, y2: h - m.b, stroke: COL.navy, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, dyn);
+        mk('circle', { cx: X(t), cy: Y(p[1]), r: 7.5, fill: 'none', stroke: COL.navy, 'stroke-width': 2 }, dyn);
+        let html = `<b>t = ${fmt(t, 0)} s</b><br>${obs ? 'observed' : 'held-out'} BOLD ${fmt(p[1], 2)}`;
+        if (held) {
+          const b3 = at(E.c3_band, t), m3 = at(E.c3_mid, t), m2 = at(E.c2_mid, t), lo = at(E.c2_lo, t), hi = at(E.c2_hi, t);
+          if (show.c3) html += `<div class="row">${key(COL.ns)}NeuroState ${fmt(m3[1], 2)} [${fmt(b3[1], 2)}, ${fmt(b3[2], 2)}]</div>`;
+          if (show.c2) html += `<div class="row">${key(COL.stk)}stacking ${fmt(m2[1], 2)} [${fmt(lo[1], 2)}, ${fmt(hi[1], 2)}]</div>`;
+        }
+        c.show(html, X(t), Y(p[1]));
+      }, () => clear(dyn));
+      return h;
+    });
+    document.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.show;
+      show[k] = !show[k];
+      if (!show.c2 && !show.c3) show[k === 'c2' ? 'c3' : 'c2'] = true;   // keep one forecast on
+      document.querySelectorAll('[data-show]').forEach((x) => x.setAttribute('aria-pressed', String(show[x.dataset.show])));
+      ce.draw();
+    }));
+    const r2 = (v) => fmt(v, 2);
+    fillTable('event', table(['t (s)', 'BOLD (% change)', 'NeuroState, 90%', 'stacking, 90%'],
+      E.observed.map((p) => [fmt(p[0], 0), r2(p[1]) + ' observed', '', ''])
+        .concat(E.heldout.map((p) => {
+          const t = p[0], b3 = at(E.c3_band, t), m3 = at(E.c3_mid, t), m2 = at(E.c2_mid, t), lo = at(E.c2_lo, t), hi = at(E.c2_hi, t);
+          return [fmt(t, 0), r2(p[1]) + ' held out', `${r2(m3[1])} [${r2(b3[1])}, ${r2(b3[2])}]`, `${r2(m2[1])} [${r2(lo[1])}, ${r2(hi[1])}]`];
+        }))));
+  }
+
+  /* ================================================================ selective risk vs. coverage */
+  {
+    const R = DATA.risk, cov = R.neurostate.map((_, i) => (i + 1) / 10);
+    const methods = [['nominal', 'Nominal BMS', COL.nom, '7 4'], ['integrated', 'Integrated BMS', COL.int, '1 4'], ['neurostate', 'NeuroState', COL.ns, '']];
+    const panel = document.getElementById('risk-panel');
+    const range = panel.querySelector('[data-in="cov"]'), outCov = panel.querySelector('[data-out="cov"]');
+    const list = panel.querySelector('[data-out="risk"]'), zone = panel.querySelector('[data-out="risk-zone"]');
+    let k = 7, S = null;
+    const drawDyn = () => {
+      if (!S) return;
+      const { X, Y, dyn, m, h } = S;
+      clear(dyn);
+      mk('line', { x1: X(cov[k]), x2: X(cov[k]), y1: m.t, y2: h - m.b, stroke: COL.navy, 'stroke-width': 1.3, 'stroke-dasharray': '4 3' }, dyn);
+      methods.forEach(([id, , col]) => mk('circle', { cx: X(cov[k]), cy: Y(R[id][k]), r: 6.5, fill: col, stroke: '#fff', 'stroke-width': 2 }, dyn));
+    };
+    const set = (i) => {
+      k = i;
+      range.value = String(i + 1);
+      outCov.textContent = Math.round(cov[i] * 100) + '%';
+      range.setAttribute('aria-valuetext', Math.round(cov[i] * 100) + '% coverage');
+      const best = methods.reduce((a, b) => (R[b[0]][i] < R[a[0]][i] ? b : a));
+      list.innerHTML = methods.slice().reverse().map(([id, name, col, dash]) =>
+        `<li${id === best[0] ? ' class="best"' : ''}>${lineKey(col, dash)}<span>${name}${id === best[0] ? ' <span class="muted">· lowest</span>' : ''}</span><b>${R[id][i].toFixed(3)}</b></li>`).join('');
+      zone.textContent = i === 7 ? 'The operating point of the attribution table above: 0.104 against 0.139 for integrated BMS.'
+        : i === 9 ? 'Full coverage: every event must be answered, so abstention cannot help. The curves nearly meet; integrated BMS is marginally lower.'
+        : 'NeuroState has the lowest risk at this coverage.';
+      drawDyn();
+    };
+    const cr = chart(document.getElementById('risk-chart'), (svg, w, c) => {
+      const h = Math.round(clamp(w * 0.66, 260, 380));
+      const m = { l: 56, r: 18, t: 14, b: 52 };
+      const X = scale(0.05, 1.03, m.l, w - m.r), Y = scale(0, 0.3, h - m.b, m.t);
+      const g = mk('g', {}, svg);
+      axes(g, { X, Y, l: m.l, r: w - m.r, t: m.t, b: h - m.b,
+        yt: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3].map((v) => [v, v.toFixed(2)]), xt: [0.2, 0.4, 0.6, 0.8, 1].map((v) => [v, v.toFixed(1)]),
+        xl: 'coverage', yl: 'selective risk' });
+      methods.forEach(([id, , col, dash]) => {
+        mk('path', { d: line(cov.map((x, i) => [X(x), Y(R[id][i])])), fill: 'none', stroke: col, 'stroke-width': 2.6, 'stroke-dasharray': dash || 'none', 'stroke-linecap': dash === '1 4' ? 'round' : 'butt', 'stroke-linejoin': 'round' }, g);
+        cov.forEach((x, i) => mk('circle', { cx: X(x), cy: Y(R[id][i]), r: 3.2, fill: col }, g));
+      });
+      // NeuroState's default operating point
+      const [dx, dy] = DATA.riskDefault;
+      mk('circle', { cx: X(dx), cy: Y(dy), r: 7, fill: 'none', stroke: COL.ink, 'stroke-width': 1.8 }, g);
+      mk('line', { x1: X(dx) - 4, y1: Y(dy) + 6, x2: X(dx) - 12, y2: Y(dy) + 18, stroke: COL.muted, 'stroke-width': 1.2 }, g);
+      label(g, X(dx) - 14, Y(dy) + 31, 'default', { 'text-anchor': 'end' });   // below the curves and left of the 80% cursor
+      S = { X, Y, m, h, dyn: mk('g', { 'pointer-events': 'none' }, svg) };
+      drawDyn();
+      hover(svg, c, { l: m.l, r: w - m.r, t: m.t, b: h - m.b }, (px) => {
+        const i = clamp(Math.round(X.inv(px) * 10) - 1, 0, 9);
+        if (i !== k) set(i);
+        c.show(`<b>${Math.round(cov[i] * 100)}% coverage</b>` + methods.slice().reverse().map(([id, name, col]) =>
+          `<div class="row">${key(col)}${name} ${R[id][i].toFixed(3)}</div>`).join(''), X(cov[i]), Y(R.nominal[i]));
+      }, () => {});
+      return h;
+    });
+    range.addEventListener('input', () => set(+range.value - 1));
+    set(k);
+    fillTable('risk', table(['Coverage', 'NeuroState', 'Integrated BMS', 'Nominal BMS'],
+      cov.map((x, i) => [x.toFixed(1), R.neurostate[i].toFixed(3), R.integrated[i].toFixed(3), R.nominal[i].toFixed(3)])));
+  }
+
+  /* ================================================================ gain vs. misspecification */
+  {
+    const M = DATA.misspec;   // [delta, value, lo, hi]
+    const panel = document.getElementById('mis-panel');
+    const range = panel.querySelector('[data-in="delta"]'), out = panel.querySelector('[data-out="gain"]');
+    const outD = panel.querySelector('[data-out="delta"]'), zone = panel.querySelector('[data-out="mis-zone"]');
+    const say = [
+      'Correct model. The loss stays within the non-inferiority margin m₀ = 5 fixed in advance; the stronger comparator here is integrated Bayes.',
+      'Inside U. The difference has crossed zero, near δ = 0.2, but its CI still includes zero. Stronger comparator: integrated Bayes.',
+      'Inside U. A clear gain; the stronger comparator is still integrated Bayes.',
+      'Inside U. The stronger comparator is now stacking.',
+      'At the boundary of U: the largest gain. Stronger comparator: stacking.',
+      'Outside U. Worst-case margins no longer bracket the generator, and the gain declines.',
+      'Outside U. The difference falls below zero; its CI includes zero.',
+    ];
+    let k = 0, S = null;
+    const drawDyn = () => {
+      if (!S) return;
+      const { X, Y, dyn, m, h } = S, [d, v] = M[k];
+      clear(dyn);
+      mk('line', { x1: X(d), x2: X(d), y1: m.t, y2: h - m.b, stroke: COL.navy, 'stroke-width': 1.3, 'stroke-dasharray': '4 3' }, dyn);
+      mk('circle', { cx: X(d), cy: Y(v), r: 8, fill: COL.ns, stroke: '#fff', 'stroke-width': 2.5 }, dyn);
+    };
+    const set = (i) => {
+      k = i;
+      const [d, v, lo, hi] = M[i];
+      range.value = String(i);
+      out.textContent = sfmt(v, 1);
+      outD.innerHTML = `at <i>δ</i> = ${d.toFixed(2)}, CI [${fmt(lo, 1)}, ${fmt(hi, 1)}]`;
+      range.setAttribute('aria-valuetext', `delta ${d.toFixed(2)}: ${sfmt(v, 1)} nats per event`);
+      zone.textContent = say[i];
+      drawDyn();
+    };
+    chart(document.getElementById('mis-chart'), (svg, w, c) => {
+      const h = Math.round(clamp(w * 0.66, 260, 380));
+      const m = { l: 50, r: 18, t: 26, b: 52 };
+      const X = scale(-0.07, 1.57, m.l, w - m.r), Y = scale(-7.5, 15.5, h - m.b, m.t);
+      const g = mk('g', {}, svg);
+      // inside the nuisance set U (delta <= 1)
+      mk('rect', { x: m.l, y: m.t, width: X(1) - m.l, height: h - m.b - m.t, fill: '#EFEEEA' }, g);
+      const tag = (x, before, sym) => {
+        const t = label(g, x, m.t - 9, '', { 'text-anchor': 'middle', class: 'win' });
+        const s = mk('tspan', { class: 'plain' }, t); s.textContent = before;
+        if (sym) t.appendChild(document.createTextNode(sym));
+      };
+      tag((m.l + X(1)) / 2, 'inside ', 'U'); tag((X(1) + w - m.r) / 2, 'outside', '');
+      axes(g, { X, Y, l: m.l, r: w - m.r, t: m.t, b: h - m.b,
+        yt: [[-5, '−5'], [0, '0'], [5, '5'], [10, '10'], [15, '15']],
+        xt: [[0, '0.0'], [0.25, ''], [0.5, '0.5'], [0.75, ''], [1, '1.0'], [1.25, ''], [1.5, '1.5']],
+        xl: 'misspecification level δ', yl: 'nats per event' });
+      mk('line', { x1: m.l, x2: w - m.r, y1: Y(0), y2: Y(0), stroke: COL.axis }, g);
+      mk('line', { x1: m.l, x2: w - m.r, y1: Y(DATA.margin), y2: Y(DATA.margin), stroke: COL.muted, 'stroke-width': 1.4, 'stroke-dasharray': '5 4' }, g);
+      label(g, X(0.75), Y(DATA.margin) - 7, '−m₀', { 'text-anchor': 'middle', class: 'win' });   // where the band is far above the line
+      const up = M.map((p) => [X(p[0]), Y(p[3])]), dn = M.slice().reverse().map((p) => [X(p[0]), Y(p[2])]);
+      mk('path', { d: line(up.concat(dn)) + 'Z', fill: COL.ns, 'fill-opacity': .2 }, g);
+      mk('path', { d: line(M.map((p) => [X(p[0]), Y(p[1])])), fill: 'none', stroke: COL.ns, 'stroke-width': 2.8, 'stroke-linejoin': 'round' }, g);
+      M.forEach((p) => mk('circle', { cx: X(p[0]), cy: Y(p[1]), r: 4.5, fill: COL.ns, stroke: '#fff', 'stroke-width': 1.5 }, g));
+      S = { X, Y, m, h, dyn: mk('g', { 'pointer-events': 'none' }, svg) };
+      drawDyn();
+      hover(svg, c, { l: m.l, r: w - m.r, t: m.t, b: h - m.b }, (px) => {
+        const i = clamp(Math.round(X.inv(px) / 0.25), 0, M.length - 1);
+        if (i !== k) set(i);
+        const [d, v, lo, hi] = M[i];
+        c.show(`<b>δ = ${d.toFixed(2)}</b><br>${sfmt(v, 1)} nats per event<br>95% CI [${fmt(lo, 1)}, ${fmt(hi, 1)}]`, X(d), Y(hi));
+      }, () => {});
+      return h;
+    });
+    range.addEventListener('input', () => set(+range.value));
+    set(k);
+    fillTable('mis', table(['δ', 'C3 − max(C1, C2)', '95% CI'], M.map(([d, v, lo, hi]) => [d.toFixed(2), sfmt(v, 1), `[${fmt(lo, 1)}, ${fmt(hi, 1)}]`])));
+  }
+
+  /* ================================================================ per participant */
+  {
+    const P = DATA.participants, v = P.values;
+    chart(document.getElementById('part-chart'), (svg, w, c) => {
+      const h = Math.round(clamp(w * 0.78, 270, 360));
+      const m = { l: 50, r: 14, t: 16, b: 52 };
+      const X = scale(0.2, 24.8, m.l, w - m.r), Y = scale(-36, 24, h - m.b, m.t);
+      const g = mk('g', {}, svg);
+      axes(g, { X, Y, l: m.l, r: w - m.r, t: m.t, b: h - m.b,
+        yt: [-30, -20, -10, 0, 10, 20].map((y) => [y, fmt(y, 0)]), xt: [[1, '1'], [8, '8'], [16, '16'], [24, '24']],
+        xl: 'participant (sorted)', yl: 'C3 − C2 NLL (×10⁻³)' });
+      mk('rect', { x: m.l, y: Y(P.ci[1]), width: w - m.r - m.l, height: Y(P.ci[0]) - Y(P.ci[1]), fill: COL.ns, 'fill-opacity': .16 }, g);
+      mk('line', { x1: m.l, x2: w - m.r, y1: Y(P.mean), y2: Y(P.mean), stroke: COL.ns, 'stroke-width': 2.5 }, g);
+      label(g, w - m.r - 6, Y(P.ci[0]) - 6, `mean ${fmt(P.mean, 1)}`, { 'text-anchor': 'end' });
+      mk('line', { x1: m.l, x2: w - m.r, y1: Y(0), y2: Y(0), stroke: COL.axis }, g);
+      const n = v.filter((x) => x < 0).length;
+      label(g, m.l + 8, m.t + 18, `${n} of ${v.length} improved`, { class: 'lab' });
+      v.forEach((y, i) => mk('circle', y < 0
+        ? { cx: X(i + 1), cy: Y(y), r: 5.5, fill: COL.ns, stroke: '#fff', 'stroke-width': 1.5 }
+        : { cx: X(i + 1), cy: Y(y), r: 4.8, fill: '#fff', stroke: COL.muted, 'stroke-width': 2 }, g));
+      const dyn = mk('g', { 'pointer-events': 'none' }, svg);
+      hover(svg, c, { l: m.l, r: w - m.r, t: m.t, b: h - m.b }, (px) => {
+        const i = clamp(Math.round(X.inv(px)) - 1, 0, v.length - 1);
+        clear(dyn);
+        mk('circle', { cx: X(i + 1), cy: Y(v[i]), r: 9, fill: 'none', stroke: COL.navy, 'stroke-width': 2 }, dyn);
+        c.show(`<b>Rank ${i + 1} of ${v.length}</b><br>${sfmt(v[i], 1)} × 10⁻³ · ${v[i] < 0 ? 'improved' : 'not improved'}`, X(i + 1), Y(v[i]));
+      }, () => clear(dyn));
+      return h;
+    });
+    fillTable('part', table(['Rank', 'C3 − C2 (×10⁻³)'], v.map((y, i) => [String(i + 1), sfmt(y, 1)])
+      .concat([['mean', `${fmt(P.mean, 1)} [${fmt(P.ci[0], 1)}, ${fmt(P.ci[1], 1)}]`]])));
+  }
+
+  /* ================================================================ calibration */
+  {
+    const K = DATA.calib, lv = [0.5, 0.6, 0.7, 0.8, 0.9, 0.95];
+    const S4 = [['C3', 'NeuroState', COL.ns, ''], ['C2', 'stacking', COL.stk, '8 3 2 3'], ['C1', 'integrated Bayes', COL.int, '1 4'], ['C1n', 'nominal BMA', COL.nom, '7 4']];
+    chart(document.getElementById('cal-chart'), (svg, w, c) => {
+      const h = Math.round(clamp(w * 0.78, 270, 360));
+      const m = { l: 60, r: 46, t: 16, b: 52 };
+      const X = scale(0.47, 0.975, m.l, w - m.r), Y = scale(-0.066, 0.004, h - m.b, m.t);
+      const g = mk('g', {}, svg);
+      axes(g, { X, Y, l: m.l, r: w - m.r, t: m.t, b: h - m.b,
+        yt: [0, -0.02, -0.04, -0.06].map((y) => [y, fmt(y, 2)]), xt: [0.5, 0.6, 0.7, 0.8, 0.9].map((x) => [x, x.toFixed(1)]).concat([[0.95, '']]),
+        xl: 'nominal interval level', yl: 'coverage error' });
+      mk('line', { x1: m.l, x2: w - m.r, y1: Y(0), y2: Y(0), stroke: COL.axis, 'stroke-width': 1.4 }, g);
+      label(g, m.l + 6, Y(0) - 6, 'nominal');
+      S4.slice().reverse().forEach(([id, , col, dash]) => {
+        mk('path', { d: line(lv.map((x, i) => [X(x), Y(K[id][i])])), fill: 'none', stroke: col, 'stroke-width': 2.6, 'stroke-dasharray': dash || 'none', 'stroke-linecap': dash === '1 4' ? 'round' : 'butt', 'stroke-linejoin': 'round' }, g);
+        lv.forEach((x, i) => mk('circle', { cx: X(x), cy: Y(K[id][i]), r: 3.8, fill: col }, g));
+      });
+      // direct labels at the right ends, spaced at least 15 px apart
+      const ends = S4.map(([id]) => [id, Y(K[id][lv.length - 1])]).sort((a, b) => a[1] - b[1]);
+      for (let i = 1; i < ends.length; i++) if (ends[i][1] - ends[i - 1][1] < 15) ends[i][1] = ends[i - 1][1] + 15;
+      ends.forEach(([s, y]) => label(g, X(0.95) + 9, y + 5, s, { class: 'lab' }));
+      const dyn = mk('g', { 'pointer-events': 'none' }, svg);
+      hover(svg, c, { l: m.l, r: w - m.r, t: m.t, b: h - m.b }, (px) => {
+        const x = X.inv(px), i = lv.reduce((a, _, j) => (Math.abs(lv[j] - x) < Math.abs(lv[a] - x) ? j : a), 0);
+        clear(dyn);
+        mk('line', { x1: X(lv[i]), x2: X(lv[i]), y1: m.t, y2: h - m.b, stroke: COL.navy, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, dyn);
+        S4.forEach(([id, , col]) => mk('circle', { cx: X(lv[i]), cy: Y(K[id][i]), r: 6, fill: col, stroke: '#fff', 'stroke-width': 2 }, dyn));
+        c.show(`<b>Nominal ${lv[i]}</b>` + S4.map(([id, name, col]) => `<div class="row">${key(col)}${id} ${name} ${fmt(K[id][i], 3)}</div>`).join(''),
+          X(lv[i]), Y(K.C3[i]));
+      }, () => clear(dyn));
+      return h;
+    });
+    fillTable('cal', table(['Nominal level'].concat(S4.map(([id]) => id)), lv.map((x, i) => [String(x)].concat(S4.map(([id]) => fmt(K[id][i], 3))))));
+  }
+
+  /* ================================================================ scroll reveal and section highlight */
+  const reveals = document.querySelectorAll('.reveal');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.04 });
+    reveals.forEach((el) => io.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add('in'));
+  }
+  const navLinks = [...document.querySelectorAll('.navlinks a')];
+  if ('IntersectionObserver' in window) {
+    const spy = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + e.target.id)));
+    }), { rootMargin: '-40% 0px -55% 0px' });
+    navLinks.forEach((a) => { const t = document.querySelector(a.getAttribute('href')); if (t) spy.observe(t); });
+  }
+
+  /* ================================================================ citation previews */
+  const tip = document.createElement('div');
+  tip.className = 'cite-tip'; tip.setAttribute('role', 'tooltip'); tip.id = 'cite-tip';
+  document.body.appendChild(tip);
+  const hideTip = () => tip.classList.remove('on');
+  document.querySelectorAll('a.cite').forEach((a) => {
+    const ref = document.querySelector(a.getAttribute('href') + ' .ref-text');
+    if (!ref) return;
+    const show = () => {
+      tip.innerHTML = ref.innerHTML;
+      tip.classList.add('on');
+      const r = a.getBoundingClientRect(), w = tip.offsetWidth, ht = tip.offsetHeight;
+      tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)) + 'px';
+      tip.style.top = (r.top - ht - 8 > 60 ? r.top - ht - 8 : r.bottom + 8) + 'px';
+    };
+    a.setAttribute('aria-describedby', 'cite-tip');
+    a.addEventListener('mouseenter', show); a.addEventListener('focus', show);
+    a.addEventListener('mouseleave', hideTip); a.addEventListener('blur', hideTip);
+  });
+  window.addEventListener('scroll', hideTip, { passive: true });
+
+  /* ================================================================ figure lightbox */
+  const dlg = document.getElementById('lightbox');
+  if (dlg && typeof dlg.showModal === 'function') {
+    const big = dlg.querySelector('img');
+    document.querySelectorAll('a.zoom').forEach((a) => a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const im = a.querySelector('img.on') || a.querySelector('img');
+      big.src = a.href; big.alt = im ? im.alt : '';
+      dlg.showModal();
+    }));
+    dlg.addEventListener('click', () => dlg.close());
+  }
+
+  /* ================================================================ copy buttons */
+  document.querySelectorAll('.copy').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const el = document.getElementById(btn.dataset.copy);
+      try {
+        await navigator.clipboard.writeText(el.textContent);
+        btn.textContent = 'Copied';
+      } catch (e) {
+        const r = document.createRange(); r.selectNodeContents(el);
+        const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        btn.textContent = 'Press Ctrl+C';
+      }
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+    });
+  });
+})();
+</script>
+</body>
+</html>
