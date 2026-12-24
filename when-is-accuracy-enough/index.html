@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When Is Accuracy Enough? Verifiers as Replacements versus Verifiers as Tests under Correlated AI Experts · AAAI 2027 Workshop</title>
+<meta name="description" content="Whether a verifier's accuracy is enough depends on how its output is used. Modeling coincident errors adds 6.8 per 1,000 MMLU-Pro questions, and the Shared-Detectability Model onboards a new RSNA verifier from 100 labeled cases. AAAI 2027 Workshop, W3PHIAI-27.">
+<meta name="theme-color" content="#142D46">
+<meta property="og:type" content="website">
+<meta property="og:title" content="When Is Accuracy Enough? Verifiers as Replacements versus Verifiers as Tests under Correlated AI Experts">
+<meta property="og:description" content="Whether a verifier's accuracy is enough depends on how its output is used. Modeling coincident errors adds 6.8 per 1,000 MMLU-Pro questions, and the Shared-Detectability Model onboards a new RSNA verifier from 100 labeled cases.">
+<meta property="og:image" content="https://nishi-kanta-paul.github.io/papers/when-is-accuracy-enough/static/images/architecture.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+  :root {
+    --navy: #142D46; --ink: #1E293B; --muted: #526077; --line: #D3DCE6; --mist: #F4F7FA;
+    --accent: #9E2A2B; --rule: #C9CED6; --good: #DDF2E3; --bad: #F8E0E0; --link: #2563EB;
+    /* methods and errors, one colour each on the poster, the slides and this page */
+    --sdm: #6250D6; --cmp: #EB6834; --ind: #1BAF7A; --ctl: #6B7688;
+    --maxw: 1040px; --prose: 780px;
+    --sans: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --serif: "Source Serif 4", "STIX Two Text", "Times New Roman", serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: #fff; color: var(--ink); font-family: var(--sans); font-size: 18px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: var(--link); }
+  img { display: block; max-width: 100%; height: auto; }
+  :focus-visible { outline: 3px solid #D97706; outline-offset: 3px; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+  sup { font-size: .62em; line-height: 0; }
+  sub { font-size: .7em; line-height: 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .skip { position: absolute; left: -999px; top: 8px; background: #fff; color: var(--navy); padding: 8px 12px; z-index: 60; }
+  .skip:focus { left: 8px; }
+  .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nw { white-space: nowrap; }
+
+  /* ---------------------------------------------------------------- header */
+  .hero { background: #fff; color: var(--ink); text-align: center; padding: 12px 0 20px; border-bottom: 3px solid var(--accent); }
+  .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 8px; }
+  .logos { display: flex; align-items: center; gap: 16px; }
+  .logos img { height: 30px; width: auto; }
+  .logos img.tmu { height: 40px; }
+  .conf { display: flex; align-items: center; gap: 9px; color: var(--navy); text-align: left; text-decoration: none; }
+  .conf img { height: 38px; width: auto; }
+  .conf b { display: block; font-size: 16px; line-height: 1.1; font-weight: 800; letter-spacing: .01em; }
+  .conf span { display: block; font-size: 12.5px; line-height: 1.3; color: var(--muted); }
+  h1 { margin: 0; font-size: clamp(34px, 4.6vw, 50px); line-height: 1.05; font-weight: 800; letter-spacing: -.01em; color: var(--accent); }
+  .subtitle { max-width: 860px; margin: 4px auto 10px; font-size: clamp(16.5px, 1.9vw, 21px); line-height: 1.3; font-weight: 400; color: #374151; text-wrap: balance; }
+  .authors { margin: 0; font-size: 17.5px; color: var(--accent); }
+  .authors span { white-space: nowrap; margin: 0 8px; }
+  .affil { margin: 1px 0 0; font-size: 14.5px; color: var(--muted); }
+  .venue { max-width: 820px; margin: 7px auto 0; font-size: 14.5px; font-weight: 600; color: var(--navy); text-wrap: balance; }
+  .where { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 13px; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 6px 15px; border-radius: 999px; background: var(--navy); color: #fff; border: 2px solid var(--navy); font-size: 15px; font-weight: 700; text-decoration: none; transition: background .15s, color .15s; }
+  .btn .icon { width: 16px; height: 16px; }
+  @media (max-width: 600px) {
+    .hero { padding: 10px 0 16px; }
+    .hero-top { justify-content: space-between; margin-bottom: 6px; }
+    .logos { gap: 10px; } .logos img { height: 24px; } .logos img.tmu { height: 32px; } .conf img { height: 30px; } .conf b { font-size: 14px; } .conf span { font-size: 11.5px; }
+    .authors { font-size: 15.5px; } .authors span { margin: 0 5px; }
+    .links { gap: 6px; }
+    .btn { padding: 5px 11px; font-size: 14.5px; gap: 5px; }
+  }
+  .btn:hover { background: #fff; color: var(--navy); }
+
+  /* ---------------------------------------------------------------- sticky section nav */
+  .topnav { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.94); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--line); }
+  .topnav .wrap { display: flex; align-items: center; gap: 18px; height: 54px; }
+  .brand { flex: none; color: var(--navy); font-weight: 800; font-size: 17px; text-decoration: none; }
+  .navlinks { display: flex; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+  .navlinks::-webkit-scrollbar { display: none; }
+  .navlinks a { padding: 5px 10px; border-radius: 6px; color: var(--muted); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: color .15s, background .15s; }
+  .navlinks a:hover { color: var(--navy); }
+  .navlinks a[aria-current="true"] { color: var(--navy); background: #E8EEF5; }
+  .navpaper { flex: none; padding: 5px 14px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; }
+  @media (max-width: 900px) { .brand { display: none; } }
+  @media (max-width: 520px) { .navpaper { display: none; } .topnav .wrap { padding-right: 0; } }
+
+  /* ---------------------------------------------------------------- page sections */
+  main { padding: 0 0 8px; }
+  section { margin: 0 0 56px; scroll-margin-top: 70px; }
+  h2 { margin: 0 0 18px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); font-family: var(--serif); font-size: 31px; line-height: 1.2; color: var(--navy); font-weight: 600; }
+  h3 { margin: 26px 0 8px; font-size: 19px; line-height: 1.3; color: var(--navy); }
+  p { margin: 0 0 12px; }
+  .prose { max-width: var(--prose); }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li + li { margin-top: 4px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 16px; }
+  .lead { font-weight: 700; color: var(--navy); }
+  figure { margin: 0 0 8px; }
+  figcaption, .caption { margin-top: 10px; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+  figcaption b { color: var(--ink); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+  .split.wide-left { grid-template-columns: 1.45fr 1fr; }
+  .split > * { min-width: 0; }
+  @media (max-width: 820px) { .split, .split.wide-left { grid-template-columns: 1fr; gap: 26px; } }
+  a.zoom { display: block; cursor: zoom-in; }
+  a.zoom img { transition: opacity .15s; }
+  a.zoom:hover img { opacity: .9; }
+  .takeaway { font-family: var(--serif); font-size: 20px; line-height: 1.45; }
+  .center { text-align: center; }
+
+  /* scroll reveal: only when JS runs and motion is allowed */
+  .reveal { transition: opacity .6s ease, transform .6s ease; }
+  .js .reveal:not(.in) { opacity: 0; transform: translateY(18px); }
+
+  /* ---------------------------------------------------------------- overview band: the figure, layer by layer */
+  .band { background: var(--mist); border-bottom: 1px solid var(--line); padding: 40px 0 36px; margin-bottom: 48px; }
+  .steps { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; width: max-content; max-width: 100%; margin-bottom: 18px; }
+  .steps button { display: inline-flex; align-items: center; gap: 8px; padding: 7px 15px 7px 8px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+  .steps button:hover { background: #EEF2F7; }
+  .steps button[aria-selected="true"] { background: var(--navy); color: #fff; }
+  .num { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--navy); color: #fff; font-size: 13.5px; font-weight: 700; }
+  .steps button[aria-selected="true"] .num { background: #fff; color: var(--navy); }
+  @media (max-width: 640px) {
+    .steps { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: 14px; }
+    .steps button { border-radius: 10px; font-size: 15px; }
+  }
+  .stack { display: grid; background: #fff; border: 1px solid var(--line); }
+  .stack img { grid-area: 1 / 1; width: 100%; opacity: 0; transition: opacity .45s ease; }
+  .stack img.on { opacity: 1; }
+  .step-text { display: grid; margin-top: 16px; max-width: 900px; }
+  .step-text > div { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .35s ease, visibility .35s; }
+  .step-text > div.on { visibility: visible; opacity: 1; }
+  .step-text p { margin: 0; font-size: 17.5px; }
+  .step-text b { color: var(--navy); }
+  .provenance { margin: 14px 0 0; font-size: 14.5px; color: var(--muted); max-width: 900px; }
+
+  /* ---------------------------------------------------------------- motivation argument (cause -> consequence) */
+  .argument { display: grid; grid-template-columns: max-content 56px max-content; align-items: center; row-gap: 14px; margin: 4px 0 18px; font-family: var(--serif); font-size: 21px; line-height: 1.35; }
+  .arg { display: contents; }
+  .arg p { margin: 0; }
+  .arg b { display: block; font-weight: 600; }
+  .arg.catch b { color: var(--accent); }
+  .arg.catch > * { transition: opacity .6s ease .5s; }
+  .js .reveal:not(.in) .arg.catch > * { opacity: 0; }
+  .then { font-family: var(--sans); font-size: 24px; color: var(--muted); text-align: center; }
+  @media (max-width: 600px) { .argument { font-size: 18px; grid-template-columns: 1fr 28px 1fr; } }
+  .goal { max-width: 760px; margin: 22px 0 22px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: 4px; font-family: var(--serif); font-size: 20px; line-height: 1.45; }
+
+  /* ---------------------------------------------------------------- interactive panels and charts */
+  .panel { margin-top: 24px; padding: 22px 24px; background: var(--mist); border: 1px solid var(--line); }
+  .panel h3 { margin-top: 0; }
+  @media (max-width: 600px) { .panel { padding: 18px 14px; } }
+  .panel-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px; align-items: center; }
+  .panel-grid > * { min-width: 0; }
+  @media (max-width: 820px) { .panel-grid { grid-template-columns: 1fr; gap: 18px; } }
+  .chart { position: relative; background: #fff; border: 1px solid var(--line); touch-action: pan-y; }
+  .chart.bare { border: 0; }
+  .chart svg { display: block; width: 100%; height: auto; font-family: var(--sans); overflow: visible; }
+  .chart text { font-size: 13.5px; fill: var(--muted); }
+  .chart text.axt { font-size: 14.5px; fill: var(--ink); }
+  .chart text.lab { font-size: 14.5px; font-weight: 700; fill: var(--ink); }
+  .tip { position: absolute; z-index: 5; min-width: 150px; max-width: 290px; padding: 7px 10px; background: var(--ink); color: #fff; font-size: 14px; line-height: 1.45; pointer-events: none; }
+  .tip[hidden] { display: none; }
+  .tip b { font-weight: 700; }
+  .tip .row { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .tip .k { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .toggle-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
+  .toggle-row .hint { font-size: 15.5px; color: var(--muted); }
+  .seg-toggle { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+  .seg-toggle button { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 15.5px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+  .seg-toggle button:hover { background: #EEF2F7; }
+  .seg-toggle button[aria-pressed="true"] { background: #E8EEF5; color: var(--navy); }
+  .seg-toggle button[aria-pressed="false"] svg { opacity: .35; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 10px; font-size: 15.5px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .ls { flex: none; overflow: visible; }
+  .sw { display: inline-block; width: 13px; height: 13px; flex: none; }
+  .readout { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 4px; }
+  .readout b { font-size: 32px; line-height: 1.1; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .readout span { font-size: 16px; color: var(--muted); }
+  .rlist { margin: 6px 0 4px; padding: 0; list-style: none; font-size: 16.5px; }
+  .rlist li { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .rlist li + li { margin-top: 0; }
+  .rlist b { font-variant-numeric: tabular-nums; }
+  .rlist li.best b { color: var(--navy); }
+  input[type="range"] { width: 100%; margin: 8px 0 2px; accent-color: var(--navy); }
+  .scale-ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .zone { min-height: 4.5em; margin: 12px 0 0; font-size: 16px; }
+  details.data { margin-top: 10px; font-size: 15px; }
+  details.data summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+  details.data .tbl { margin-top: 8px; }
+  details.data table { font-size: 14.5px; }
+
+  /* ---------------------------------------------------------------- tables */
+  .tbl { overflow-x: auto; margin: 6px 0 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 16.5px; }
+  caption { caption-side: top; text-align: left; padding-bottom: 6px; font-size: 16px; }
+  thead tr { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  tbody tr:last-child { border-bottom: 2px solid var(--ink); }
+  th, td { padding: 5px 10px; text-align: left; white-space: nowrap; }
+  th { font-weight: 700; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  td.c, th.c { text-align: center; font-variant-numeric: tabular-nums; }
+  .ci { white-space: nowrap; color: var(--muted); }
+  td.good { background: var(--good); } td.bad { background: var(--bad); }
+  tr.sep td { border-top: 1px solid var(--rule); }
+  th .muted { font-weight: 400; }
+  .key { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; vertical-align: 1px; }
+  .tnote { max-width: 860px; margin-top: -4px; font-size: 15px; color: var(--muted); }
+  @media (max-width: 600px) {
+    table { font-size: 15px; }
+    th, td { padding: 5px 6px; }
+  }
+
+  /* ---------------------------------------------------------------- method */
+  .math, .eq { font-family: var(--serif); }
+  .eq { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .3em; margin: 10px 0 14px; font-size: 21px; line-height: 1.5; }
+  .eq sub { font-size: .62em; }
+
+  .acc { color: var(--accent); }
+  .problem { max-width: 760px; margin: 22px 0; padding: 0 18px 16px; background: #FBEDED; border: 1px solid #E5C3C3; border-radius: 4px; }
+  .problem h3 { display: inline-block; margin: 0 0 12px -18px; padding: 5px 18px; background: var(--accent); color: #fff; font-size: 17px; }
+  .problem p { margin-bottom: 8px; }
+  .ans { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-weight: 700; font-size: 15.5px; }
+  .ans.bad { background: #F1C9C9; } .ans.ok { background: #CDEBD6; }
+  .split.heads { grid-template-columns: 250px 1fr; gap: 44px; align-items: center; }
+  .split.heads img { max-width: 250px; width: 100%; margin: 0 auto; }
+  .rlist.kv li { grid-template-columns: 1fr auto; }
+  .rlist .v { font-variant-numeric: tabular-nums; }
+  .certs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 28px; max-width: 760px; }
+  .hbars { margin: 6px 0 12px; }
+  .hbars { --lab: 200px; }
+  .hbars > div { display: flex; align-items: center; gap: 10px; margin: 7px 0; font-size: 15.5px; line-height: 1.25; }
+  .hbars span:first-child { flex: 0 0 var(--lab); text-align: right; }
+  .hbars i[style] { flex: none; height: 18px; width: calc((100% - var(--lab) - 60px) * var(--v) / var(--max)); background: #8A97A8; }
+  .hbars i.sdm { background: var(--sdm); }
+  .hbars b { font-variant-numeric: tabular-nums; }
+  table.main tr.g th { padding-bottom: 0; } table.main thead tr.g { border-bottom: 0; } table.main thead tr + tr { border-top: 0; }
+  @media (max-width: 820px) { .split.heads { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { th, td { white-space: normal; } td.n, .ci { white-space: nowrap; } .problem { padding: 0 12px 14px; } .problem h3 { margin-left: -12px; padding: 5px 12px; } .problem th, .problem td { padding: 5px 3px; font-size: 14.5px; } table.main th, table.main td { padding: 5px 4px; font-size: 14px; } }
+  p, li, .goal { text-wrap: pretty; }
+  .chart text { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+  @media (max-width: 520px) { .hbars { --lab: 132px; } .hbars > div { font-size: 14.5px; } table.main tr.g th { white-space: normal; } }
+
+  /* ---------------------------------------------------------------- materials, bibtex, refs, footer */
+  .materials { display: grid; grid-template-columns: 1fr 1.75fr; max-width: 900px; gap: 26px; align-items: start; }
+  .material { display: block; text-decoration: none; color: inherit; }
+  .material img { border: 1px solid var(--line); transition: transform .2s ease, box-shadow .2s ease; }
+  .material:hover img { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(20,45,70,.14); }
+  .material .cap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 8px; font-size: 16px; }
+  .material .cap strong { color: var(--navy); }
+  .material .cap span { color: var(--link); font-weight: 700; white-space: nowrap; }
+  @media (max-width: 780px) { .materials { grid-template-columns: 1fr; } }
+  .bib { position: relative; }
+  pre { margin: 0; padding: 16px 18px; overflow-x: auto; background: var(--mist); border: 1px solid var(--line); color: var(--ink); font-size: 14px; line-height: 1.55; }
+  .copy { position: absolute; top: 8px; right: 8px; padding: 5px 12px; border: 1px solid var(--muted); background: #fff; color: var(--navy); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .copy:hover { background: var(--navy); color: #fff; }
+  @media (max-width: 600px) { .bib pre { padding-top: 46px; } }
+  #clone-code::before { content: "$ "; color: var(--muted); }
+  ol.refs { padding-left: 0; list-style: none; font-size: 16.5px; }
+  ol.refs li { display: grid; grid-template-columns: 36px 1fr; scroll-margin-top: 80px; transition: background .4s; }
+  ol.refs li:target { background: #FFF6E5; }
+  ol.refs li > span:first-child { color: var(--muted); }
+  a.cite { color: var(--link); text-decoration: none; }
+  a.cite:hover { text-decoration: underline; }
+  .cite-tip { position: fixed; z-index: 50; max-width: 360px; padding: 10px 12px; background: var(--ink); color: #fff; font-size: 14.5px; line-height: 1.45; opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .cite-tip.on { opacity: 1; }
+  footer { margin-top: 24px; border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding-top: 20px; padding-bottom: 20px; }
+  footer p { margin: 0; font-size: 15px; color: var(--muted); }
+
+  /* lightbox */
+  dialog.lightbox { max-width: 96vw; max-height: 94vh; padding: 0; border: 0; background: #fff; }
+  dialog.lightbox::backdrop { background: rgba(15, 23, 42, .8); }
+  dialog.lightbox img { max-width: 94vw; max-height: 88vh; width: auto; margin: 0 auto; cursor: zoom-out; }
+  dialog.lightbox p { margin: 0; padding: 8px 14px 10px; font-size: 15px; color: var(--muted); }
+  .lb-close { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(20,45,70,.85); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-poster" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
+  <symbol id="i-slides" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-cite" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+</svg>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-top">
+      <div class="logos">
+        <img src="static/logos/nimishes.png" width="324" height="120" alt="NIMISHES Lab">
+        <img class="tmu" src="static/logos/tmu.png" width="295" height="160" alt="Toronto Metropolitan University">
+      </div>
+      <div class="conf">
+        <img src="static/logos/aaai27_navy.png" width="263" height="240" alt="">
+        <div><b>AAAI-27</b><span>Montréal, Canada</span></div>
+      </div>
+    </div>
+    <h1>When Is Accuracy Enough?</h1>
+    <p class="subtitle">Verifiers as Replacements versus Verifiers as Tests under Correlated AI Experts</p>
+    <p class="authors">
+      <span>Md Shihabul Islam Shovo<sup>1</sup></span>
+      <span>Nishi Kanta Paul<sup>1</sup></span>
+      <span>Guanghui Wang<sup>2</sup></span>
+    </p>
+    <p class="affil"><span class="nw"><sup>1</sup>NIMISHES Lab, Bangladesh</span> &nbsp; <span class="nw"><sup>2</sup>Toronto Metropolitan University, Canada</span></p>
+    <p class="venue">AAAI 2027 Workshop · W3PHIAI-27: International Workshop on Health Intelligence</p>
+    <nav class="links" aria-label="Paper materials">
+      <a class="btn" href="static/pdf/when_is_accuracy_enough_paper.pdf"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>Paper</a>
+      <a class="btn" href="https://github.com/Shihabul-Shuvo/SDM"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Code</a>
+      <a class="btn" href="static/pdf/when_is_accuracy_enough_poster.pdf"><svg class="icon" aria-hidden="true"><use href="#i-poster"/></svg>Poster</a>
+      <a class="btn" href="static/pdf/when_is_accuracy_enough_slides.pdf"><svg class="icon" aria-hidden="true"><use href="#i-slides"/></svg>Slides</a>
+      <a class="btn" href="#bibtex"><svg class="icon" aria-hidden="true"><use href="#i-cite"/></svg>BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">When Is Accuracy Enough?</a>
+    <div class="navlinks">
+      <a href="#overview">Overview</a>
+      <a href="#motivation">Motivation</a>
+      <a href="#setup">Setup</a>
+      <a href="#method">Method</a>
+      <a href="#information">Information</a>
+      <a href="#onboarding">Onboarding</a>
+      <a href="#transfer">Transfer</a>
+      <a href="#bibtex">Cite</a>
+    </div>
+    <a class="navpaper" href="static/pdf/when_is_accuracy_enough_paper.pdf">Paper</a>
+  </div>
+</nav>
+
+<main id="content">
+
+  <!-- ============================================================ overview: the figure, part by part -->
+  <section class="band" id="overview" aria-labelledby="overview-h">
+    <div class="wrap">
+      <h2 id="overview-h">Overview</h2>
+      <div class="steps" role="tablist" aria-label="Parts of the overview figure">
+        <button type="button" role="tab" id="tab-1" aria-controls="step-panel" aria-selected="true"><span class="num">1</span>Initial system</button>
+        <button type="button" role="tab" id="tab-2" aria-controls="step-panel" aria-selected="false" tabindex="-1"><span class="num">2</span>Estimates</button>
+        <button type="button" role="tab" id="tab-3" aria-controls="step-panel" aria-selected="false" tabindex="-1"><span class="num">3</span>Policy</button>
+        <button type="button" role="tab" id="tab-4" aria-controls="step-panel" aria-selected="false" tabindex="-1"><span class="num">4</span>Outcome</button>
+      </div>
+      <div id="step-panel" role="tabpanel" aria-labelledby="tab-1">
+        <a class="zoom" href="static/images/architecture.jpg" aria-label="Enlarge the overview figure">
+          <div class="stack">
+            <img class="on" src="static/images/arch_1.jpg" width="2080" height="760"
+              alt="Overview, part 1: an input x goes to experts f1 to fK, whose outputs are aggregated into an initial answer y0 and a vector of state features.">
+            <img src="static/images/arch_2.jpg" width="2080" height="760" loading="lazy"
+              alt="Overview, part 2: the Shared-Detectability Model gives each verifier's sensitivity and false-alarm rate from four parameters per verifier; a new verifier, in red, updates only its own parameters from a prior. A separate risk head is trained on ensemble-only records.">
+            <img src="static/images/arch_3.jpg" width="2080" height="760" loading="lazy"
+              alt="Overview, part 3: the decision policy computes a value for every verifier and compares the largest one with a threshold. Learn-then-Test selects the operating point.">
+            <img src="static/images/arch_4.jpg" width="2080" height="760" loading="lazy"
+              alt="Overview, complete: the selected verifier is consulted. If it agrees, D = 0, the initial answer is kept. If it disagrees, D = 1, its answer is adopted or the system abstains or escalates. Bottom left: verifier V1 repeats the wrong answer B, so D = 0; verifier V2 answers D, so D = 1.">
+          </div>
+        </a>
+        <div class="step-text" aria-live="polite">
+          <div class="on"><p><b>Initial system.</b> Experts give an initial answer <i>ŷ</i><sub>0</sub> and a state
+            <i>s</i>, which describes, for example, how confident they are and how much they agree.</p></div>
+          <div><p><b>Estimates.</b> The Shared-Detectability Model (SDM) gives each verifier’s sensitivity and false-alarm
+            rate; a separate head gives the risk of an initial error. A new verifier (red) updates only four parameters.</p></div>
+          <div><p><b>Policy.</b> Consult the verifier with the largest value, if it exceeds the threshold <i>τ</i>.
+            Learn-then-Test selects the operating point.</p></div>
+          <div><p><b>Outcome.</b> On disagreement (<i>D</i>&nbsp;=&nbsp;1), adopt the verifier’s answer (replacement), or
+            abstain or escalate (test). Bottom left: <i>V</i><sub>1</sub> repeats the wrong answer, so
+            <i>D</i>&nbsp;=&nbsp;0 and the error passes.</p></div>
+        </div>
+      </div>
+      <p class="provenance">The overview figure of the paper, shown one part at a time. Use the arrow keys on the step
+        buttons; click the figure to enlarge it.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+
+    <!-- ============================================================ abstract (verbatim) -->
+    <section class="reveal" aria-labelledby="abstract">
+      <h2 id="abstract">Abstract</h2>
+      <p class="prose">AI systems increasingly pair an initial predictor with verifiers consulted at a cost. Verifiers are
+        usually chosen by accuracy, yet errors are correlated, so a verifier failing on the same cases adds little. We show
+        that whether accuracy is enough depends on how the verifier’s output is used. If the system adopts the verifier’s
+        answer on disagreement, state-conditional expected losses suffice, and the problem is cost-sensitive learning to
+        defer. If disagreement triggers abstention or escalation, the verifier acts as a test whose value depends on its
+        sensitivity to the initial system’s errors and its false-alarm rate; in multiclass tasks, sensitivity is governed by
+        a coincident-error rate that correctness summaries do not identify. To estimate these characteristics when errors
+        are rare, we propose the Shared-Detectability Model (SDM). It learns initial-system risk from ensemble-only data,
+        represents each verifier by four parameters on shared detectability functions, onboards new verifiers by Bayesian
+        updating, and falls back to independent estimation when the training verifiers reject shared structure. On MMLU-Pro
+        with eleven language models, valuation that accounts for coincident errors improves net benefit by 6.8 per 1,000
+        questions over the strongest competence-based learner, and the gap persists as data grow. On RSNA radiographs, where
+        disagreement escalates a read to a radiologist, SDM onboards a held-out verifier from 100 labeled cases with a gain
+        of 3.0 per 1,000 over a development-selected comparator. Gains hold for verifiers resembling the training pool and
+        on external VinDr-CXR radiographs after limited adaptation, but not reliably for unseen architectures or model
+        families. The code is available at
+        <a href="https://github.com/Shihabul-Shuvo/SDM">https://github.com/Shihabul-Shuvo/SDM</a>.</p>
+    </section>
+
+    <!-- ============================================================ motivation -->
+    <section class="reveal" id="motivation" aria-labelledby="motivation-h">
+      <h2 id="motivation-h">Motivation</h2>
+      <p class="takeaway prose">When is a verifier’s <i>accuracy</i> a sufficient basis for deciding whether and which
+        verifier to consult?</p>
+      <div class="argument">
+        <div class="arg"><p>Verifiers are selected <b>by standalone accuracy</b><span class="sr-only">, so</span></p><span class="then" aria-hidden="true">→</span><p>This assumes <b>unrelated errors</b></p></div>
+        <div class="arg catch"><p>But AI models often repeat <b>the same wrong answer</b><span class="sr-only">, so</span></p><span class="then" aria-hidden="true">→</span><p>An accurate verifier <b>can be of little use</b></p></div>
+      </div>
+      <div class="problem">
+        <h3>Coincident error: the verifier repeats the wrong answer</h3>
+        <p><span class="nw">Initial answer <span class="ans bad">B</span></span> &nbsp; <span class="nw">Correct answer <span class="ans ok">C</span></span></p>
+        <div class="tbl">
+          <table>
+            <thead><tr><th>Verifier says</th><th class="c">Disagrees?</th><th class="c">If adopted</th><th class="c">If used as a test</th></tr></thead>
+            <tbody>
+              <tr><td><i>V</i><sub>1</sub> &nbsp;<span class="ans bad">B</span></td><td class="c">no</td><td class="c">still wrong</td><td class="c"><b class="acc">error passes</b></td></tr>
+              <tr><td><i>V</i><sub>2</sub> &nbsp;<span class="ans bad">D</span></td><td class="c">yes</td><td class="c">still wrong</td><td class="c"><b>error is caught</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin:0">Both verifiers are wrong, so correctness cannot tell them apart. When two LLMs both err, they
+          agree on the same wrong answer about <b>60%</b> of the time on one leaderboard dataset
+          <a class="cite" href="#ref-1">[1]</a>.</p>
+      </div>
+      <p class="goal"><b>Goal:</b> value a verifier by how its output is used, and estimate that value from few labeled
+        errors.</p>
+      <div class="prose">
+        <h3>Contributions</h3>
+        <ol>
+          <li><b>Information sufficiency:</b> state-conditional expected loss suffices for replacement, binary tests need
+            correctness given the initial system’s state and predicted class, and multiclass tests need the
+            coincident-error rate.</li>
+          <li><b>Estimator quality:</b> the SDM separates verifier-independent risk, shared detectability structure, and
+            four verifier-specific parameters, with a selected fallback.</li>
+          <li><b>Evaluation:</b> separate tests of the two on chest radiography and multiple-choice questions, with
+            external validation and certified operating points.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============================================================ setup -->
+    <section class="reveal" id="setup" aria-labelledby="setup-h">
+      <h2 id="setup-h">Data and Setup</h2>
+      <div class="tbl">
+        <table>
+          <thead><tr><th></th><th>RSNA radiographs <a class="cite" href="#ref-2">[2]</a></th><th>MMLU-Pro <a class="cite" href="#ref-3">[3]</a></th></tr></thead>
+          <tbody>
+            <tr><td><b>Task</b></td><td>lung opacity, binary</td><td>questions, up to 10 answer options</td></tr>
+            <tr><td><b>Initial system</b></td><td>3 image classifiers, 84.7% accuracy</td><td>3 LLMs, 44.6% accuracy</td></tr>
+            <tr><td><b>Verifiers</b></td><td>6 image classifiers, 82.7–84.4%</td><td>8 LLMs, 30.6–53.6%</td></tr>
+            <tr><td><b>Test set</b></td><td>5,337 images, 817 initial errors</td><td>3,609 questions, 1,999 initial errors</td></tr>
+            <tr><td><b>Disagreement</b></td><td>escalate to a radiologist, cost 0.3</td><td>abstain, cost 0.2</td></tr>
+            <tr><td><b>Question tested</b></td><td>estimator quality with few labels</td><td>which information a test needs</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="prose">
+        <li><b>Net benefit:</b> loss reduction per 1,000 cases, relative to a risk-based policy that never consults a
+          verifier.</li>
+        <li><b>Onboarding:</b> a verifier is held out, then added from 100 labeled cases, 10 draws each.</li>
+        <li><b>Budget:</b> 20% of cases may be consulted. A missed opacity costs 5, a false positive 1. These costs are
+          assumptions, not clinically validated values.</li>
+        <li><b>External test:</b> 14,000 VinDr-CXR radiographs <a class="cite" href="#ref-4">[4]</a>, with 1,000 labeled
+          images for adaptation.</li>
+        <li><b>Statistics:</b> 95% CIs from 2,000 paired bootstraps of test cases; Holm adjustment; TOST for equivalence.</li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ method -->
+    <section class="reveal" id="method" aria-labelledby="method-h">
+      <h2 id="method-h">Method</h2>
+      <h3 style="margin-top:0">What each interface needs</h3>
+      <div class="split">
+        <div>
+          <p><b>Net benefit</b> of consulting verifier <i>a</i> as a test, relative to keeping <i>ŷ</i><sub>0</sub>:</p>
+          <div class="eq"><span>NB<sub>a</sub></span><span>=</span><span><i>r B</i> Se<sub>a</sub></span><span>−</span><span>(1 − <i>r</i>) <i>H</i> FA<sub>a</sub></span><span>−</span><span><i>κC</i><sub>a</sub></span></div>
+          <p class="small muted"><i>r</i>: risk that <i>ŷ</i><sub>0</sub> is wrong. Se, FA: probability that the verifier
+            disagrees when <i>ŷ</i><sub>0</sub> is wrong, or correct. <i>B</i>, <i>H</i>: gain and loss of intervening.
+            <i>κC</i>: consultation cost.</p>
+        </div>
+        <div>
+          <p><b>Multiclass tests</b> hinge on the coincident-error rate <i>ψ</i>, which correctness bounds but does not
+            identify:</p>
+          <div class="eq"><span>Se<sub>a</sub></span><span>=</span><span>1 − <i>ψ</i><sub>a</sub>,</span></div>
+          <div class="eq"><span><i>ψ</i><sub>a</sub></span><span>=</span><span>P( <i>V</i><sub>a</sub> = <i>ŷ</i><sub>0</sub> | <i>ŷ</i><sub>0</sub> wrong )</span></div>
+        </div>
+      </div>
+      <div class="tbl" style="max-width:820px">
+        <table>
+          <thead><tr><th>Interface</th><th>Sufficient quantity</th><th class="c">Correctness is</th></tr></thead>
+          <tbody>
+            <tr><td>Replacement</td><td>expected loss in each state</td><td class="c">enough</td></tr>
+            <tr><td>Binary test</td><td>Se and FA</td><td class="c">enough*</td></tr>
+            <tr><td>Multiclass test</td><td><i>ψ</i> and FA</td><td class="c"><b class="acc">not enough</b></td></tr>
+            <tr><td>Judge verdict</td><td>the judge’s own Se and FA</td><td class="c"><b class="acc">not enough</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tnote">*Only when conditioned on the initial system’s state and predicted class.</p>
+
+      <div class="panel" id="lam-panel">
+        <h3>A worked example: same correctness, different test value</h3>
+        <div class="panel-grid">
+          <div class="chart" id="lam-chart">
+            <svg role="img" aria-label="Net benefit as a test falls linearly from 0.144 when a wrong verifier never repeats the initial answer to 0.064 when it always does."></svg>
+            <div class="tip" hidden></div>
+          </div>
+          <div>
+            <p class="small">A verifier is wrong on half of the initial errors. How often does its wrong answer repeat
+              <i>ŷ</i><sub>0</sub>?</p>
+            <label class="sr-only" for="lam">Share of wrong verifier answers that repeat the initial answer, in percent</label>
+            <input type="range" id="lam" min="0" max="10" step="1" value="10">
+            <div class="scale-ends"><span>never</span><span>always</span></div>
+            <div class="readout" style="margin-top:12px"><b data-out="nb">0.064</b><span>net benefit as a test</span></div>
+            <ul class="rlist kv">
+              <li><span>wrong answers that repeat <i>ŷ</i><sub>0</sub></span><b data-out="lam">100%</b></li>
+              <li><span>coincident-error rate <i>ψ</i></span><b data-out="psi">0.50</b></li>
+              <li><span>sensitivity Se = 1 − <i>ψ</i></span><b data-out="se">0.50</b></li>
+              <li><span>correct when <i>ŷ</i><sub>0</sub> is wrong</span><b>0.50</b></li>
+            </ul>
+          </div>
+        </div>
+        <p class="small muted" style="margin:12px 0 0">Initial risk 0.2, false-alarm rate 0.1, abstention cost 0.2; before
+          consultation cost. The verifier’s correctness, and so its value under replacement, is the same at every setting.
+          The paper reports the two ends, 0.064 and 0.144; the values between follow from the formula above.</p>
+      </div>
+
+      <h3 style="margin-top:34px">Shared-Detectability Model (SDM)</h3>
+      <div class="split heads">
+        <a class="zoom" href="static/images/heads.png" aria-label="Enlarge the SDM figure"><img src="static/images/heads.png" width="869" height="1279" loading="lazy"
+          alt="SDM heads. State features enter two shared networks, u and v. Each output is multiplied by a verifier-specific slope, beta or eta, shifted by an intercept, alpha or gamma, and passed through a sigmoid to give the sensitivity and the false-alarm rate of verifier a."></a>
+        <div>
+          <div class="eq"><span>logit Se<sub>a</sub>(<i>s</i>)</span><span>=</span><span><i>α</i><sub>a</sub> + <i>β</i><sub>a</sub> <i>u</i><sub>ω</sub>(<i>s</i>)</span></div>
+          <div class="eq"><span>logit FA<sub>a</sub>(<i>s</i>)</span><span>=</span><span><i>γ</i><sub>a</sub> + <i>η</i><sub>a</sub> <i>v</i><sub>ω</sub>(<i>s</i>)</span></div>
+          <ul>
+            <li><b>Shared:</b> <i>u</i> and <i>v</i>, how detectable an error is and how likely a false alarm is in state
+              <i>s</i>.</li>
+            <li><b>Per verifier:</b> four parameters with a hierarchical prior.</li>
+            <li><b>New verifier:</b> a Bayesian update of its four parameters from 100 labeled cases, about 15 of them
+              errors on RSNA.</li>
+            <li><b>Risk <i>r</i>:</b> learned from ensemble-only records, which need no verifier runs.</li>
+            <li><b>Fallback:</b> independent models, if validation on the training verifiers rejects sharing. Validation
+              chose SDM in 6 of 6 RSNA and 7 of 8 LLM folds.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Decision policy</h3>
+      <div class="eq"><span>max<sub>a</sub> value<sub>a</sub></span><span>&gt;</span><span>max(0, value<sub>direct</sub>) + <i>τ</i></span></div>
+      <p class="prose">The best verifier must beat both keeping <i>ŷ</i><sub>0</sub> and intervening directly. The threshold
+        <i>τ</i> meets the budget of 20% consulted cases, and is set on unlabeled states.</p>
+
+      <div class="panel" id="cert-panel">
+        <h3>Certified operating points</h3>
+        <p class="small">Learn-then-Test <a class="cite" href="#ref-5">[5]</a> bounds the rate of harmful flips, correct
+          answers replaced by wrong ones, with 90% confidence. RSNA, replacement interface, 2,668 calibration radiographs.</p>
+        <div class="toggle-row">
+          <span class="hint">Target rate</span>
+          <div class="seg-toggle" role="group" aria-label="Target rate of harmful flips">
+            <button type="button" data-cert="0" aria-pressed="false">none</button>
+            <button type="button" data-cert="1" aria-pressed="false">2%</button>
+            <button type="button" data-cert="2" aria-pressed="true">1%</button>
+            <button type="button" data-cert="3" aria-pressed="false">0.5%</button>
+          </div>
+        </div>
+        <div class="certs" aria-live="polite">
+          <div class="readout"><b data-out="flip">0.74%</b><span data-out="flip-l">harmful flips on the test set</span></div>
+          <div class="readout"><b data-out="corr">6.6%</b><span>of initial errors corrected</span></div>
+        </div>
+        <p class="small" style="margin:8px 0 0">Every certified setting stays below its target, at the cost of correcting
+          fewer errors.</p>
+        <details class="data"><summary>Data</summary><div class="tbl" data-table="cert"></div></details>
+      </div>
+    </section>
+
+    <!-- ============================================================ results: information -->
+    <section class="reveal" id="information" aria-labelledby="information-h">
+      <h2 id="information-h">Information Sufficiency</h2>
+      <p class="takeaway">Whether accuracy is enough depends on how the verifier’s output is used.</p>
+
+      <div class="panel">
+        <div class="panel-grid">
+          <div>
+            <div class="legend">
+              <span><svg class="ls" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5.5" fill="#9E2A2B"/></svg>same family as the initial system</span>
+              <span><svg class="ls" width="12" height="12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" fill="#526077"/></svg>other family</span>
+            </div>
+            <div class="chart" id="pool-chart">
+              <svg role="img" aria-label="Accuracy against coincident-error rate for eight LLM verifiers on MMLU-Pro. L3 and L4 have accuracies of 44.1% and 44.7% but coincident-error rates of 0.50 and 0.33."></svg>
+              <div class="tip" hidden></div>
+            </div>
+          </div>
+          <div>
+            <h3>Similar accuracy, different test value</h3>
+            <p class="small">Eight LLM verifiers on MMLU-Pro; lines join pairs with similar accuracy.</p>
+            <p class="small"><b>L3 and L4 differ by 0.6 accuracy points but by 0.17 in <i>ψ</i></b>, the rate of repeating
+              the initial system’s wrong answer. The member that shares a family with the initial system has the higher
+              <i>ψ</i> in three of four pairs.</p>
+            <p class="small muted" style="margin:0">Hover or tap a point for its values.</p>
+          </div>
+        </div>
+        <details class="data"><summary>Data</summary><div class="tbl" data-table="pool"></div></details>
+      </div>
+
+      <h3 style="margin-top:34px">Net benefit per 1,000 cases</h3>
+      <div class="tbl">
+        <table class="main">
+          <thead>
+            <tr class="g"><th></th><th class="c" colspan="2">MMLU-Pro, multiclass abstention</th><th class="c" colspan="2">RSNA, binary escalation</th></tr>
+            <tr><th>Method</th><th class="n">Net benefit</th><th class="n">% oracle</th><th class="n">Net benefit</th><th class="n">% oracle</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Always keep</td><td class="n">−382.9</td><td class="n">–</td><td class="n">−255.8</td><td class="n">–</td></tr>
+            <tr><td>Always abstain or escalate</td><td class="n">−29.0</td><td class="n">–</td><td class="n">−64.0</td><td class="n">–</td></tr>
+            <tr><td>Risk-based reference</td><td class="n">0.0</td><td class="n">–</td><td class="n">0.0</td><td class="n">–</td></tr>
+            <tr class="sep"><td>Confidence routing</td><td class="n">19.6</td><td class="n">41</td><td class="n">9.7</td><td class="n">29</td></tr>
+            <tr><td>Accuracy-based selection</td><td class="n">22.3</td><td class="n">47</td><td class="n">12.4</td><td class="n">37</td></tr>
+            <tr class="sep"><td>Calibrated naive Bayes</td><td class="n">25.2</td><td class="n">53</td><td class="n">14.1</td><td class="n">42</td></tr>
+            <tr><td>CAPA selection</td><td class="n">24.9</td><td class="n">53</td><td class="n">13.6</td><td class="n">41</td></tr>
+            <tr><td>Directional agreement</td><td class="n">27.8</td><td class="n">59</td><td class="n">15.0</td><td class="n">45</td></tr>
+            <tr class="sep"><td>Outcome stacker</td><td class="n">29.4</td><td class="n">62</td><td class="n">19.3</td><td class="n">58</td></tr>
+            <tr><td>Cost-sensitive L2D†</td><td class="n">26.7</td><td class="n">56</td><td class="n">15.8</td><td class="n">47</td></tr>
+            <tr><td>L2D-Pop†</td><td class="n">27.3</td><td class="n">58</td><td class="n">17.6</td><td class="n">53</td></tr>
+            <tr><td>EA-L2D†</td><td class="n">27.9</td><td class="n">59</td><td class="n">18.4</td><td class="n">55</td></tr>
+            <tr><td>IFD†</td><td class="n">28.4</td><td class="n">60</td><td class="n">19.7</td><td class="n">59</td></tr>
+            <tr><td>RACER†, competence-based <a class="cite" href="#ref-6">[6]</a></td><td class="n">30.1</td><td class="n">64</td><td class="n">20.8</td><td class="n">62</td></tr>
+            <tr><td>Weak–strong two-threshold†</td><td class="n">25.8</td><td class="n">55</td><td class="n">16.9</td><td class="n">50</td></tr>
+            <tr class="sep"><td>Pooled detection MLP</td><td class="n">35.1</td><td class="n">74</td><td class="n">21.1</td><td class="n">63</td></tr>
+            <tr><td>Hierarchical logistic</td><td class="n">34.6</td><td class="n">73</td><td class="n">22.0</td><td class="n">66</td></tr>
+            <tr class="sep"><td><span class="key" style="background:var(--cmp)"></span><b>Selected comparator</b></td><td class="n">30.1</td><td class="n">64</td><td class="n">21.6</td><td class="n">64</td></tr>
+            <tr class="sep"><td><span class="key" style="background:var(--ind)"></span>Independent fallback (ours)</td><td class="n">35.9</td><td class="n">76</td><td class="n">17.2</td><td class="n">51</td></tr>
+            <tr><td><span class="key" style="background:var(--sdm)"></span><b>SDM (ours)</b></td><td class="n good">36.9</td><td class="n good">78</td><td class="n good">24.6</td><td class="n good">73</td></tr>
+            <tr class="sep"><td><i>Oracle</i></td><td class="n">47.3</td><td class="n">100</td><td class="n">33.5</td><td class="n">100</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tnote">Loss reduction relative to the risk-based policy that never consults a verifier. Green: best in
+        column, oracle aside. Oracle: same policy with test-set rates. Comparator: chosen on development data. RSNA: new
+        verifier with 100 labeled cases. †Adapted to verifier selection.</p>
+      <p class="takeaway">Modeling coincident errors adds <b>6.8</b> [3.9, 9.6] per 1,000 questions over the best
+        correctness-based learner.</p>
+
+      <div class="panel" id="gap-panel">
+        <div class="panel-grid">
+          <div>
+            <div class="legend">
+              <span><svg class="ls" width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#6250D6" stroke-width="3"/></svg>multiclass test</span>
+              <span><svg class="ls" width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#6B7688" stroke-width="3" stroke-dasharray="7 4"/></svg>replacement</span>
+            </div>
+            <div class="chart" id="gap-chart">
+              <svg role="img" aria-label="Gain in net benefit against paired training records per verifier. For the multiclass test on MMLU-Pro the gain is 4.6 at 481 records and 6.8 at 4,813. Under replacement on RSNA it falls from 2.9 at 667 records to 0.4 at 6,671."></svg>
+              <div class="tip" hidden></div>
+            </div>
+          </div>
+          <div>
+            <h3>The multiclass gap persists as data grow</h3>
+            <p class="small"><b>Multiclass test:</b> SDM minus the best correctness-based learner, MMLU-Pro. The gap does
+              not shrink with more data.</p>
+            <p class="small"><b>Replacement:</b> SDM minus state-conditional competence, RSNA. It shrinks to 0.4
+              [−0.8, 1.6]: equivalent within 2.0.</p>
+            <p class="small" style="margin:0">The information matters, not SDM itself: the independent fallback and the
+              pooled detection models nearly match it on MMLU-Pro.</p>
+          </div>
+        </div>
+        <details class="data"><summary>Data</summary><div class="tbl" data-table="gap"></div></details>
+      </div>
+
+      <div class="split" style="margin-top:34px">
+        <div>
+          <h3 style="margin-top:0">Multiclass abstention, MMLU-Pro</h3>
+          <p class="small">One two-layer network with the same features, data and tuning; only the target changes. Net
+            benefit per 1,000 questions:</p>
+          <div class="hbars" style="--max:37">
+            <div><span>correctness, pooled <i>ψ</i> factor</span><i style="--v:29.6"></i><b>29.6</b></div>
+            <div><span>correctness, <i>ψ</i> factor per verifier</span><i style="--v:34.2"></i><b>34.2</b></div>
+            <div><span>full verifier output</span><i style="--v:35.4"></i><b>35.4</b></div>
+            <div><span>disagreement given an error</span><i style="--v:35.6"></i><b>35.6</b></div>
+          </div>
+          <p class="small">Keeping coincidence information is worth <b>6.0</b> [3.3, 8.8].</p>
+        </div>
+        <div>
+          <h3 style="margin-top:0">Binary escalation, RSNA</h3>
+          <p class="small">The most accurate verifier, V3 (84.4%), has the lowest sensitivity (0.20): it shares architecture
+            and training data with an expert. Net benefit per 1,000 radiographs, full data:</p>
+          <div class="hbars" style="--max:37">
+            <div><span>marginal competence</span><i style="--v:21.9"></i><b>21.9</b></div>
+            <div><span>state-conditional competence</span><i style="--v:28.1"></i><b>28.1</b></div>
+            <div><span>SDM</span><i class="sdm" style="--v:28.4"></i><b>28.4</b></div>
+          </div>
+          <p class="small">With 100 labels, selecting by accuracy recovers only <b>37%</b> of the oracle.</p>
+        </div>
+      </div>
+      <p class="takeaway">In binary tests, correctness given the state and predicted class is enough. In multiclass tests it
+        is not.</p>
+    </section>
+
+    <!-- ============================================================ results: onboarding -->
+    <section class="reveal" id="onboarding" aria-labelledby="onboarding-h">
+      <h2 id="onboarding-h">Onboarding a New Verifier on RSNA</h2>
+      <p class="takeaway">From 100 labeled cases, SDM gains <b>3.0</b> [0.5, 5.6] per 1,000 over the development-selected
+        comparator.</p>
+      <div class="panel" id="onb-panel">
+        <div class="panel-grid">
+          <div class="chart" id="onb-chart">
+            <svg role="img" aria-label="Net benefit per 1,000 radiographs against labeled cases of the new verifier, from 25 to all. SDM rises from 19.8 to 28.4, the comparator from 15.2 to 28.7 and the independent fallback from 9.8 to 28.1. The oracle is 33.5."></svg>
+            <div class="tip" hidden></div>
+          </div>
+          <div>
+            <label for="onb">Labeled cases for the new verifier</label>
+            <input type="range" id="onb" min="0" max="5" step="1" value="2">
+            <div class="scale-ends"><span>25</span><span>all</span></div>
+            <div class="readout" style="margin-top:10px"><b data-out="n">100</b><span data-out="nerr">cases, about 15 initial errors</span></div>
+            <ul class="rlist" data-out="onb"></ul>
+            <p class="zone" data-out="onb-zone" aria-live="polite"></p>
+          </div>
+        </div>
+        <details class="data"><summary>Data</summary><div class="tbl" data-table="onb"></div></details>
+      </div>
+      <div class="panel">
+        <h3>Gain over the comparator, per held-out verifier</h3>
+        <div class="chart bare" id="ver-chart">
+          <svg role="img" aria-label="Gain of SDM over the comparator at 100 labeled cases for six held-out verifiers. It is positive for V1 to V5 and negative for V6; the pooled gain is 3.0 with a 95% confidence interval from 0.5 to 5.6."></svg>
+          <div class="tip" hidden></div>
+        </div>
+        <p class="small" style="margin:8px 0 0">100 labeled cases, 95% CIs; bold: the CI excludes 0. Positive for five of
+          six held-out verifiers; the exception, V6, is the only transformer.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ results: transfer -->
+    <section class="reveal" id="transfer" aria-labelledby="transfer-h">
+      <h2 id="transfer-h">Transfer and Sources of the Gain</h2>
+      <h3 style="margin-top:0">Gain of SDM over the comparator, per 1,000 cases</h3>
+      <div class="chart bare" id="tra-chart">
+        <svg role="img" aria-label="Gain of SDM over the comparator in six transfer settings, with 95% confidence intervals. Only a new RSNA verifier, 3.0, and VinDr-CXR after adaptation, 2.7, have intervals above zero."></svg>
+        <div class="tip" hidden></div>
+      </div>
+      <p class="tnote" style="margin-top:8px">95% CIs; bold: the CI excludes 0. The frozen policy consulted 27.4% of VinDr-CXR
+        cases, above the 20% budget.</p>
+      <div class="split" style="margin-top:28px">
+        <div>
+          <h3 style="margin-top:0">Net benefit lost on RSNA without each part</h3>
+          <div class="hbars" style="--max:9">
+            <div><span>ensemble-only risk records</span><i class="sdm" style="--v:7.7"></i><b>7.7</b></div>
+            <div><span>shared functions</span><i class="sdm" style="--v:5.7"></i><b>5.7</b></div>
+            <div><span>hierarchical prior</span><i class="sdm" style="--v:3.1"></i><b>3.1</b></div>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-top:0">RSNA gain by the cost of a missed opacity</h3>
+          <div class="tbl">
+            <table>
+              <thead><tr><th>Miss cost</th><th class="n">Gain</th><th class="n">95% CI</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td class="n">0.2</td><td class="n">[−1.5, 1.9]</td></tr>
+                <tr><td>2</td><td class="n">1.2</td><td class="n">[−0.7, 3.1]</td></tr>
+                <tr><td>5, the default</td><td class="n"><b>3.0</b></td><td class="n"><b>[0.5, 5.6]</b></td></tr>
+                <tr><td>10</td><td class="n"><b>4.3</b></td><td class="n"><b>[1.1, 7.6]</b></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p class="takeaway">The gain is not reliable for new architectures or model families, and external data need
+        recalibration first.</p>
+    </section>
+
+    <!-- ============================================================ conclusion -->
+    <section class="reveal" aria-labelledby="conclusions">
+      <h2 id="conclusions">Conclusion</h2>
+      <div class="prose">
+        <p class="takeaway" style="font-weight:600; color:var(--navy)">Value a verifier under the deployed interface, after
+          measuring how often it repeats the initial system’s errors.</p>
+        <ul>
+          <li><b>Problem:</b> an accurate verifier may repeat the initial system’s errors.</li>
+          <li><b>Theory:</b> correctness is enough for replacement, not for multiclass tests.</li>
+          <li><b>Model:</b> SDM shares detectability and fits four parameters per verifier.</li>
+          <li><b>Multiclass:</b> modeling coincident errors adds 6.8 per 1,000 questions.</li>
+          <li><b>Radiographs:</b> 100 labeled cases give 3.0 per 1,000 over the comparator.</li>
+        </ul>
+        <p><span class="lead">Limitations.</span> Small verifier pools; gains are not reliable for new architectures or model
+          families. Costs are assumptions, not clinically validated. Risk must be recalibrated on external data. Judge
+          verdicts are not tested. The experiments evaluate a verification step, not a deployed system.</p>
+        <div class="bib" style="margin-top:16px">
+          <button class="copy" type="button" data-copy="clone-code">Copy</button>
+          <pre><code id="clone-code">git clone https://github.com/Shihabul-Shuvo/SDM</code></pre>
+        </div>
+        <p class="small muted" style="margin-top:10px"><b>Data:</b>
+          <a href="https://www.kaggle.com/c/rsna-pneumonia-detection-challenge">RSNA</a> and
+          <a href="https://www.kaggle.com/c/vinbigdata-chest-xray-abnormalities-detection">VinDr-CXR</a> on Kaggle, under the
+          competition rules; <a href="https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro">MMLU-Pro</a> and the gated
+          <a href="https://huggingface.co/open-llm-leaderboard">Open LLM Leaderboard v2</a> details on Hugging Face.
+          Leaderboard records are not redistributed.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ materials -->
+    <section class="reveal" aria-labelledby="materials">
+      <h2 id="materials">Poster and Slides</h2>
+      <div class="materials">
+        <a class="material" href="static/pdf/when_is_accuracy_enough_poster.pdf">
+          <img src="static/images/poster_thumb.jpg" width="1000" height="1414" alt="Thumbnail of the A0 poster" loading="lazy">
+          <div class="cap"><strong>Poster (A0 portrait)</strong><span data-size="poster">PDF, 1.2 MB ↓</span></div>
+        </a>
+        <a class="material" href="static/pdf/when_is_accuracy_enough_slides.pdf">
+          <img src="static/images/slides_thumb.jpg" width="1000" height="562" alt="Thumbnail of the title slide" loading="lazy">
+          <div class="cap"><strong>Slides (15 slides)</strong><span data-size="slides">PDF, 1.0 MB ↓</span></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============================================================ bibtex -->
+    <section class="reveal" id="bibtex" aria-labelledby="bibtex-h">
+      <h2 id="bibtex-h">BibTeX</h2>
+      <div class="bib">
+        <button class="copy" type="button" data-copy="bibtex-code">Copy</button>
+        <pre><code id="bibtex-code">@inproceedings{shovo2027accuracy,
+  title     = {When Is Accuracy Enough? Verifiers as Replacements versus
+               Verifiers as Tests under Correlated {AI} Experts},
+  author    = {Shovo, Md Shihabul Islam and Paul, Nishi Kanta and Wang, Guanghui},
+  booktitle = {AAAI 2027 International Workshop on Health Intelligence (W3PHIAI-27)},
+  year      = {2027}
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- ============================================================ references -->
+    <section class="reveal" aria-labelledby="references">
+      <h2 id="references">References</h2>
+      <ol class="refs">
+        <li id="ref-1"><span>[1]</span><span class="ref-text">E. Kim et al. Correlated errors in large language models. <i>ICML</i>, 2025.</span></li>
+        <li id="ref-2"><span>[2]</span><span class="ref-text">G. Shih et al. Augmenting the National Institutes of Health chest radiograph dataset with expert annotations of possible pneumonia. <i>Radiology: Artificial Intelligence</i>, 2019.</span></li>
+        <li id="ref-3"><span>[3]</span><span class="ref-text">Y. Wang et al. MMLU-Pro: A more robust and challenging multi-task language understanding benchmark. <i>NeurIPS</i>, 2024.</span></li>
+        <li id="ref-4"><span>[4]</span><span class="ref-text">H. Q. Nguyen et al. VinDr-CXR: An open dataset of chest X-rays with radiologist’s annotations. <i>Scientific Data</i>, 2022.</span></li>
+        <li id="ref-5"><span>[5]</span><span class="ref-text">A. N. Angelopoulos et al. Learn then test: Calibrating predictive algorithms to achieve risk control. <i>Annals of Applied Statistics</i>, 2025.</span></li>
+        <li id="ref-6"><span>[6]</span><span class="ref-text">J. Strong et al. RACER: Role-aligned competence estimation for human-AI routing. 2026.</span></li>
+      </ol>
+      <p class="small muted">The paper lists all 32 references.</p>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>When Is Accuracy Enough? · AAAI 2027 Workshop ·
+      <a href="https://github.com/Shihabul-Shuvo/SDM">Code on GitHub</a></p>
+    <p>Chart values are read from the paper’s vector figure.</p>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged figure">
+  <button class="lb-close" type="button" aria-label="Close">×</button>
+  <img alt="">
+  <p>Press Esc or click to close.</p>
+</dialog>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.classList.add('js');
+
+  /* ================================================================ data, read from the paper's vector figure */
+  const DATA = {"pool":[["L1",49.3,0.46,1],["L2",53.6,0.31,0],["L3",44.1,0.5,1],["L4",44.7,0.33,0],["L5",32.7,0.41,1],["L6",35.0,0.34,0],["L7",32.1,0.37,1],["L8",30.6,0.39,0]],"gap":{"test":[[481,4.6,1.4,7.9],[963,5.9,2.9,8.9],[1925,6.4,3.5,9.3],[3369,6.9,4.0,9.8],[4813,6.8,3.9,9.6]],"replacement":[[667,2.9,0.9,4.9],[1334,2.1,0.4,3.8],[2668,1.2,-0.3,2.7],[4670,0.7,-0.6,2.0],[6671,0.4,-0.8,1.6]]},"onboarding":{"sdm":[19.8,22.1,24.6,26.3,27.6,28.4],"comparator":[15.2,18.1,21.6,24.4,26.8,28.7],"g2ind":[9.8,13.2,17.2,21.4,25.3,28.1],"n":["25","50","100","200","500","all"],"nerr":[4,7,15,31,78,1021],"oracle":33.5},"forest":[["V1",4.4,0.0,8.9],["V2",4.1,-0.1,8.4],["V3",5.1,1.2,9.2],["V4",3.2,-1.4,7.7],["V5",2.8,-1.5,7.2],["V6",-1.6,-6.1,2.8],["pooled",3.0,0.5,5.6,1]]};
+  const MODELS = { L1: 'Qwen2.5-14B', L2: 'Phi-4', L3: 'Falcon3-10B', L4: 'Gemma-2-27B', L5: 'Qwen2.5-3B', L6: 'Mistral-Nemo-2407', L7: 'Llama-3.2-3B', L8: 'Mistral-7B-v0.3' };
+
+  /* ================================================================ small SVG toolkit */
+  const NS = 'http://www.w3.org/2000/svg';
+  const COL = { sdm: '#6250D6', cmp: '#EB6834', ind: '#1BAF7A', ctl: '#6B7688', err: '#9E2A2B', ink: '#1E293B', muted: '#526077', grid: '#E3E7EC', axis: '#64748B', navy: '#142D46' };
+  const mk = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };
+  const label = (parent, x, y, s, a = {}) => { const t = mk('text', { x, y, ...a }, parent); t.textContent = s; return t; };
+  const clear = (g) => { while (g.firstChild) g.removeChild(g.firstChild); };
+  const scale = (d0, d1, r0, r1) => {
+    const f = (v) => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+    f.inv = (p) => d0 + (p - r0) / (r1 - r0) * (d1 - d0);
+    return f;
+  };
+  const line = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('');
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+  const key = (col) => `<span class="k" style="background:${col}"></span>`;
+
+  // horizontal gridlines with y labels, a baseline with x ticks, axis titles
+  function axes(g, o) {
+    o.yt.forEach(([v, s]) => {
+      mk('line', { x1: o.l, x2: o.r, y1: o.Y(v), y2: o.Y(v), stroke: COL.grid }, g);
+      label(g, o.l - 8, o.Y(v) + 4.5, s, { 'text-anchor': 'end' });
+    });
+    mk('line', { x1: o.l, x2: o.r, y1: o.b, y2: o.b, stroke: COL.axis }, g);
+    o.xt.forEach(([v, s]) => {
+      mk('line', { x1: o.X(v), x2: o.X(v), y1: o.b, y2: o.b + 5, stroke: COL.axis }, g);
+      if (s) label(g, o.X(v), o.b + 20, s, { 'text-anchor': 'middle' });
+    });
+    if (o.xl) label(g, (o.l + o.r) / 2, o.b + 41, o.xl, { 'text-anchor': 'middle', class: 'axt' });
+    if (o.yl) label(g, 0, 0, o.yl, { 'text-anchor': 'middle', class: 'axt', transform: `translate(15 ${(o.t + o.b) / 2}) rotate(-90)` });
+  }
+
+  // a responsive chart: render(svg, width, chart) draws at the real pixel width and returns the height,
+  // so text keeps its size on a phone instead of shrinking with a fixed viewBox
+  function chart(host, render) {
+    const svg = host.querySelector('svg'), tip = host.querySelector('.tip');
+    const c = { host, svg, tip, w: 0 };
+    c.draw = () => {
+      const w = host.clientWidth;
+      if (!w) return;
+      c.w = w;
+      clear(svg);
+      tip.hidden = true;
+      const h = render(svg, w, c);
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.setAttribute('width', w); svg.setAttribute('height', h);
+    };
+    c.show = (html, x, y) => {
+      tip.innerHTML = html; tip.hidden = false;
+      const tw = tip.offsetWidth, th = tip.offsetHeight;
+      tip.style.left = clamp(x - tw / 2, 4, c.w - tw - 4) + 'px';
+      tip.style.top = (y - th - 14 < 0 ? y + 18 : y - th - 14) + 'px';
+    };
+    c.hide = () => { tip.hidden = true; };
+    if ('ResizeObserver' in window) new ResizeObserver(() => { if (host.clientWidth !== c.w) c.draw(); }).observe(host);
+    else window.addEventListener('resize', c.draw);
+    c.draw();
+    return c;
+  }
+  // an invisible layer over the plot area that reports the pointer position in chart pixels;
+  // a tap keeps the tooltip until the next tap, a mouse hides it on leaving
+  function hover(svg, c, box, onMove, onLeave) {
+    const r = mk('rect', { x: box.l, y: box.t, width: box.r - box.l, height: box.b - box.t, fill: 'transparent' }, svg);
+    const at = (ev) => { const b = svg.getBoundingClientRect(); return [(ev.clientX - b.left) * c.w / b.width, (ev.clientY - b.top) * c.w / b.width]; };
+    r.addEventListener('pointermove', (ev) => onMove(...at(ev)));
+    r.addEventListener('pointerdown', (ev) => onMove(...at(ev)));
+    r.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') { onLeave(); c.hide(); } });
+  }
+  const table = (head, rows) => `<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${
+    rows.map((r) => `<tr>${r.map((v) => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const fillTable = (name, html) => { const el = document.querySelector(`[data-table="${name}"]`); if (el) el.innerHTML = html; };
+  const lineKey = (col, dash) => `<svg class="ls" width="26" height="10" aria-hidden="true"><line x1="2" y1="5" x2="24" y2="5" stroke="${col}" stroke-width="3"${dash ? ` stroke-dasharray="${dash}"` : ''}${dash === '1 4' ? ' stroke-linecap="round"' : ''}/></svg>`;
+
+  /* ================================================================ overview: step through the figure */
+  {
+    const tabs = [...document.querySelectorAll('.steps [role="tab"]')];
+    const imgs = [...document.querySelectorAll('.stack img')];
+    const texts = [...document.querySelectorAll('.step-text > div')];
+    const panel = document.getElementById('step-panel');
+    const select = (k, focus) => {
+      tabs.forEach((t, i) => { t.setAttribute('aria-selected', String(i === k)); t.tabIndex = i === k ? 0 : -1; });
+      imgs.forEach((im, i) => im.classList.toggle('on', i === k));
+      texts.forEach((d, i) => d.classList.toggle('on', i === k));
+      panel.setAttribute('aria-labelledby', tabs[k].id);
+      if (focus) tabs[k].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i, false));
+      t.addEventListener('keydown', (ev) => {
+        const n = tabs.length;
+        const to = { ArrowRight: (i + 1) % n, ArrowDown: (i + 1) % n, ArrowLeft: (i + n - 1) % n, ArrowUp: (i + n - 1) % n, Home: 0, End: n - 1 }[ev.key];
+        if (to !== undefined) { ev.preventDefault(); select(to, true); }
+      });
+    });
+  }
+
+  /* ================================================================ worked example: same correctness, different psi */
+  {
+    // r = 0.2, B = 0.8, H = 0.2, delta = 0.5, FA = 0.1 (the paper's example), before consultation cost
+    const r = 0.2, B = 0.8, H = 0.2, delta = 0.5, FA = 0.1;
+    const nb = (l) => r * B * (1 - l * delta) - (1 - r) * H * FA;
+    const panel = document.getElementById('lam-panel'), range = document.getElementById('lam');
+    const out = (k) => panel.querySelector(`[data-out="${k}"]`);
+    let k = 10, P = null;
+    const drawDyn = () => {
+      if (!P) return;
+      const { X, Y, dyn, m, h } = P, l = k / 10;
+      clear(dyn);
+      mk('line', { x1: X(l), x2: X(l), y1: Y(nb(l)), y2: h - m.b, stroke: COL.navy, 'stroke-width': 1.3, 'stroke-dasharray': '4 3' }, dyn);
+      mk('circle', { cx: X(l), cy: Y(nb(l)), r: 7.5, fill: COL.navy, stroke: '#fff', 'stroke-width': 2.5 }, dyn);
+    };
+    const set = (i) => {
+      k = i;
+      const l = i / 10;
+      range.value = String(i);
+      out('nb').textContent = nb(l).toFixed(3);
+      out('lam').textContent = i * 10 + '%';
+      out('psi').textContent = (l * delta).toFixed(2);
+      out('se').textContent = (1 - l * delta).toFixed(2);
+      range.setAttribute('aria-valuetext', `${i * 10}%: net benefit ${nb(l).toFixed(3)}`);
+      drawDyn();
+    };
+    chart(document.getElementById('lam-chart'), (svg, w, c) => {
+      const h = Math.round(clamp(w * 0.56, 240, 320)), m = { l: 58, r: 22, t: 16, b: 52 };
+      const X = scale(0, 1, m.l + 8, w - m.r), Y = scale(0, 0.16, h - m.b, m.t), g = mk('g', {}, svg);
+      axes(g, { X, Y, l: m.l, r: w - m.r, t: m.t, b: h - m.b, yt: [0, 0.05, 0.1, 0.15].map((v) => [v, v.toFixed(2)]),
+        xt: [0, 0.5, 1].map((v) => [v, v * 100 + '%']), xl: w < 420 ? 'wrong answers that repeat ŷ₀' : 'share of wrong answers that repeat ŷ₀', yl: 'net benefit' });
+      mk('path', { d: line([[X(0), Y(nb(0))], [X(1), Y(nb(1))]]), stroke: COL.navy, 'stroke-width': 2.6, fill: 'none' }, g);
+      label(g, X(0) + 4, Y(nb(0)) + 17 + 46 * (Y(nb(1)) - Y(nb(0))) / (X(1) - X(0)), '0.144', { class: 'lab' });   // clear of the line at any width
+      label(g, X(1), Y(nb(1)) - 14, '0.064', { class: 'lab', 'text-anchor': 'end' });
+      P = { X, Y, m, h, dyn: mk('g', { 'pointer-events': 'none' }, svg) };
+      drawDyn();
+      hover(svg, c, { l: m.l, r: w - m.r, t: m.t, b: h - m.b }, (px) => {
+        const i = clamp(Math.round(X.inv(px) * 10), 0, 10);
+        if (i !== k) set(i);
+        c.show(`<b>${i * 10}% repeat ŷ₀</b><br>ψ = ${(i / 10 * delta).toFixed(2)}, net benefit ${nb(i / 10).toFixed(3)}`, X(i / 10), Y(nb(i / 10)));
+      }, () => {});
+      return h;
+    });
+    range.addEventListener('input', () => set(+range.value));
+    set(k);
+  }
+
+  /* ================================================================ certified operating points */
+  {
+    const C = [['none', '–', '10.1%'], ['2%', '1.21%', '9.3%'], ['1%', '0.74%', '6.6%'], ['0.5%', '0.36%', '3.2%']];
+    const panel = document.getElementById('cert-panel'), btns = [...panel.querySelectorAll('[data-cert]')];
+    btns.forEach((b) => b.addEventListener('click', () => {
+      const i = +b.dataset.cert;
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      panel.querySelector('[data-out="flip"]').textContent = C[i][1];
+      panel.querySelector('[data-out="flip-l"]').textContent = i ? 'harmful flips on the test set' : 'harmful flips, not reported without certification';
+      panel.querySelector('[data-out="corr"]').textContent = C[i][2];
+    }));
+    fillTable('cert', table(['Target rate', 'Harmful flips, test', 'Errors corrected, test'], C));
+  }
+
+  /* ================================================================ accuracy against coincident-error rate */
+  {
+    const D = DATA.pool;   // [id, accuracy, psi, shares a family]
+    chart(document.getElementById('pool-chart'), (svg, w, c) => {
+      const h = Math.round(clamp(w * 0.66, 270, 390)), m = { l: 50, r: 18, t: 18, b: 52 };
+      const X = scale(28.5, 56, m.l, w - m.r), Y = scale(0.28, 0.52, h - m.b, m.t), g = mk('g', {}, svg);
+      axes(g, { X, Y, l: m.l, r: w - m.r, t: m.t, b: h - m.b, yt: [0.3, 0.4, 0.5].map((v) => [v, v.toFixed(1)]),
+        xt: [30, 40, 50].map((v) => [v, v + '%']), xl: 'verifier accuracy', yl: 'coincident-error rate ψ' });
+      for (let i = 0; i < D.length; i += 2) mk('line', { x1: X(D[i][1]), y1: Y(D[i][2]), x2: X(D[i + 1][1]), y2: Y(D[i + 1][2]), stroke: '#94A3B8', 'stroke-width': 1.6 }, g);
+      const off = { L1: [12, 5], L2: [-12, 5, 'end'], L3: [-12, 5, 'end'], L4: [12, 5], L5: [12, -4], L6: [12, 6], L7: [-2, 23, 'middle'], L8: [-4, -12, 'middle'] };
+      D.forEach(([id, a, p, f]) => {
+        if (f) mk('circle', { cx: X(a), cy: Y(p), r: 7, fill: COL.err, stroke: '#fff', 'stroke-width': 1.5 }, g);
+        else mk('rect', { x: X(a) - 6, y: Y(p) - 6, width: 12, height: 12, fill: COL.muted, stroke: '#fff', 'stroke-width': 1.5 }, g);
+        label(g, X(a) + off[id][0], Y(p) + off[id][1], id, { 'text-anchor': off[id][2] || 'start', ...(id === 'L3' || id === 'L4' ? { class: 'lab' } : {}) });
+      });
+      const dyn = mk('g', { 'pointer-events': 'none' }, svg);
+      hover(svg, c, { l: m.l, r: w - m.r, t: m.t, b: h - m.b }, (px, py) => {
+        const near = D.reduce((a, b) => (Math.hypot(X(b[1]) - px, Y(b[2]) - py) < Math.hypot(X(a[1]) - px, Y(a[2]) - py) ? b : a));
+        clear(dyn);
+        mk('circle', { cx: X(near[1]), cy: Y(near[2]), r: 11, fill: 'none', stroke: COL.navy, 'stroke-width': 2 }, dyn);
+        c.show(`<b>${near[0]} ${MODELS[near[0]]}</b><br>accuracy ${near[1].toFixed(1)}%, ψ = ${near[2].toFixed(2)}<br>${near[3] ? 'same family as the initial system' : 'other family'}`, X(near[1]), Y(near[2]));
+      }, () => clear(dyn));
+      return h;
+    });
+    fillTable('pool', table(['Verifier', 'Model', 'Accuracy', 'ψ', 'Family'], D.map(([id, a, p, f]) => [id, MODELS[id], a.toFixed(1) + '%', p.toFixed(2), f ? 'same as the initial system' : 'other'])));
+  }
+
+  /* ================================================================ valuation gap against training records */
+  {
+    const G = DATA.gap, lg = Math.log10;
+    const S2 = [['test', 'multiclass test', COL.sdm, ''], ['replacement', 'replacement', COL.ctl, '7 4']];
+    const num = (v) => v.toLocaleString('en-US');
+    chart(document.getElementById('gap-chart'), (svg, w, c) => {
+      const h = Math.round(clamp(w * 0.66, 270, 370)), m = { l: 46, r: 18, t: 16, b: 52 };
+      const X = scale(lg(430), lg(7400), m.l, w - m.r), Y = scale(-1.6, 11, h - m.b, m.t), g = mk('g', {}, svg);
+      axes(g, { X, Y, l: m.l, r: w - m.r, t: m.t, b: h - m.b, yt: [0, 5, 10].map((v) => [v, String(v)]),
+        xt: [[500, '500'], [1000, '1,000'], [2000, '2,000'], [5000, '5,000']].map(([v, s]) => [lg(v), s]), xl: 'paired training records per verifier', yl: 'gain per 1,000 cases' });
+      mk('line', { x1: m.l, x2: w - m.r, y1: Y(0), y2: Y(0), stroke: COL.axis }, g);
+      S2.slice().reverse().forEach(([id, , col, dash]) => {
+        const R = G[id], up = R.map((p) => [X(lg(p[0])), Y(p[3])]), dn = R.slice().reverse().map((p) => [X(lg(p[0])), Y(p[2])]);
+        mk('path', { d: line(up.concat(dn)) + 'Z', fill: col, 'fill-opacity': .17 }, g);
+        mk('path', { d: line(R.map((p) => [X(lg(p[0])), Y(p[1])])), fill: 'none', stroke: col, 'stroke-width': 2.8, 'stroke-dasharray': dash || 'none' }, g);
+        R.forEach((p) => (dash ? mk('rect', { x: X(lg(p[0])) - 4.5, y: Y(p[1]) - 4.5, width: 9, height: 9, fill: col, stroke: '#fff', 'stroke-width': 1.3 }, g)
+          : mk('circle', { cx: X(lg(p[0])), cy: Y(p[1]), r: 5, fill: col, stroke: '#fff', 'stroke-width': 1.3 }, g)));
+      });
+      const dyn = mk('g', { 'pointer-events': 'none' }, svg), all = S2.flatMap(([id, name, col]) => G[id].map((p) => [name, col, ...p]));
+      hover(svg, c, { l: m.l, r: w - m.r, t: m.t, b: h - m.b }, (px, py) => {
+        const d = (p) => Math.hypot(X(lg(p[2])) - px, Y(p[3]) - py), p = all.reduce((a, b) => (d(b) < d(a) ? b : a));
+        clear(dyn);
+        mk('circle', { cx: X(lg(p[2])), cy: Y(p[3]), r: 10, fill: 'none', stroke: COL.navy, 'stroke-width': 2 }, dyn);
+        c.show(`<b>${num(p[2])} records</b><div class="row">${key(p[1])}${p[0]} ${fmt(p[3], 1)}</div>95% CI [${fmt(p[4], 1)}, ${fmt(p[5], 1)}]`, X(lg(p[2])), Y(p[3]));
+      }, () => clear(dyn));
+      return h;
+    });
+    fillTable('gap', table(['Interface', 'Records per verifier', 'Gain per 1,000', '95% CI'],
+      S2.flatMap(([id, name]) => G[id].map((p) => [name, num(p[0]), fmt(p[1], 1), `[${fmt(p[2], 1)}, ${fmt(p[3], 1)}]`]))));
+  }
+
+  /* ================================================================ onboarding: net benefit against labeled cases */
+  {
+    const O = DATA.onboarding, M3 = [['sdm', 'SDM', COL.sdm, ''], ['comparator', 'comparator', COL.cmp, '7 4'], ['g2ind', 'independent fallback', COL.ind, '2 3']];
+    const panel = document.getElementById('onb-panel'), range = document.getElementById('onb'), out = (k) => panel.querySelector(`[data-out="${k}"]`);
+    const say = [
+      'The gain over the comparator is largest here: 4.6 [1.4, 7.9].',
+      '',
+      'The main setting: SDM gains 3.0 [0.5, 5.6] over the comparator.',
+      '', '',
+      'With the full partition the gain disappears: −0.3 [−1.8, 1.2].',
+    ];
+    const shape = (g, id, x, y, s, a) => (id === 'sdm' ? mk('circle', { cx: x, cy: y, r: s, ...a }, g)
+      : id === 'comparator' ? mk('rect', { x: x - s * .9, y: y - s * .9, width: s * 1.8, height: s * 1.8, ...a }, g)
+        : mk('path', { d: `M${x},${y - s * 1.15}L${x + s * 1.1},${y + s * .85}L${x - s * 1.1},${y + s * .85}Z`, ...a }, g));
+    let k = 2, P = null;
+    const drawDyn = () => {
+      if (!P) return;
+      const { X, Y, dyn, m, h } = P;
+      clear(dyn);
+      mk('line', { x1: X(k), x2: X(k), y1: m.t, y2: h - m.b, stroke: COL.navy, 'stroke-width': 1.3, 'stroke-dasharray': '4 3' }, dyn);
+      M3.slice().reverse().forEach(([id, , col]) => shape(dyn, id, X(k), Y(O[id][k]), 7.5, { fill: col, stroke: '#fff', 'stroke-width': 2 }));
+    };
+    const set = (i) => {
+      k = i;
+      range.value = String(i);
+      const err = O.nerr[i].toLocaleString('en-US');
+      out('n').textContent = O.n[i];
+      out('nerr').textContent = `cases, about ${err} initial errors`;
+      range.setAttribute('aria-valuetext', `${O.n[i]} cases: SDM ${O.sdm[i]}, comparator ${O.comparator[i]}, independent fallback ${O.g2ind[i]}`);
+      const best = Math.max(...M3.map(([id]) => O[id][i]));
+      out('onb').innerHTML = M3.map(([id, name, col, dash]) => `<li>${lineKey(col, dash)}<span>${name}</span>${O[id][i] === best ? `<b>${O[id][i].toFixed(1)}</b>` : `<span class="v">${O[id][i].toFixed(1)}</span>`}</li>`).join('');
+      out('onb-zone').textContent = say[i];
+      drawDyn();
+    };
+    chart(document.getElementById('onb-chart'), (svg, w, c) => {
+      const h = Math.round(clamp(w * 0.68, 290, 400)), m = { l: 50, r: 18, t: 18, b: 70 };
+      const X = scale(-0.25, 5.25, m.l, w - m.r), Y = scale(6, 36, h - m.b, m.t), g = mk('g', {}, svg);
+      axes(g, { X, Y, l: m.l, r: w - m.r, t: m.t, b: h - m.b, yt: [10, 20, 30].map((v) => [v, String(v)]), xt: O.n.map((s, i) => [i, s]), yl: 'net benefit per 1,000' });
+      O.nerr.forEach((e, i) => label(g, X(i), h - m.b + 37, e.toLocaleString('en-US'), { 'text-anchor': 'middle', style: `fill:${COL.err}` }));
+      const t = label(g, (m.l + w - m.r) / 2, h - 10, 'labeled cases; ', { 'text-anchor': 'middle', class: 'axt' });
+      const s = mk('tspan', { style: `fill:${COL.err}` }, t); s.textContent = 'initial errors among them';
+      mk('line', { x1: m.l, x2: w - m.r, y1: Y(O.oracle), y2: Y(O.oracle), stroke: COL.ink, 'stroke-width': 1.4, 'stroke-dasharray': '5 4' }, g);
+      label(g, m.l + 6, Y(O.oracle) + 17, 'oracle 33.5');
+      M3.slice().reverse().forEach(([id, , col, dash]) => {
+        mk('path', { d: line(O[id].map((v, i) => [X(i), Y(v)])), fill: 'none', stroke: col, 'stroke-width': 2.7, 'stroke-dasharray': dash || 'none' }, g);
+        O[id].forEach((v, i) => shape(g, id, X(i), Y(v), 4.8, { fill: col, stroke: '#fff', 'stroke-width': 1.2 }));
+      });
+      P = { X, Y, m, h, dyn: mk('g', { 'pointer-events': 'none' }, svg) };
+      drawDyn();
+      hover(svg, c, { l: m.l, r: w - m.r, t: m.t, b: h - m.b }, (px) => {
+        const i = clamp(Math.round(X.inv(px)), 0, 5);
+        if (i !== k) set(i);
+        c.show(`<b>${O.n[i]} labeled cases</b>` + M3.map(([id, name, col]) => `<div class="row">${key(col)}${name} ${O[id][i].toFixed(1)}</div>`).join(''), X(i), Y(O.sdm[i]));
+      }, () => {});
+      return h;
+    });
+    range.addEventListener('input', () => set(+range.value));
+    set(k);
+    fillTable('onb', table(['Labeled cases', 'Initial errors', 'SDM', 'Comparator', 'Independent fallback'],
+      O.n.map((s, i) => [s, O.nerr[i].toLocaleString('en-US'), O.sdm[i].toFixed(1), O.comparator[i].toFixed(1), O.g2ind[i].toFixed(1)])));
+  }
+
+  /* ================================================================ gains with confidence intervals */
+  function forest(id, rows, dom, ticks) {   // rows: [name, gain, lo, hi, starts a group]
+    chart(document.getElementById(id), (svg, w, c) => {
+      const narrow = w < 560, pitch = narrow ? 46 : 32, m = { l: narrow ? 8 : 250, r: narrow ? 8 : 130, t: 6, b: 46 };
+      if (id === 'ver-chart' && !narrow) m.l = 90;
+      const h = m.t + pitch * rows.length + m.b, X = scale(dom[0], dom[1], m.l + 6, w - m.r - 6), g = mk('g', {}, svg);
+      ticks.forEach((v) => {
+        mk('line', { x1: X(v), x2: X(v), y1: m.t, y2: h - m.b, stroke: v ? COL.grid : COL.axis, 'stroke-width': v ? 1 : 1.4 }, g);
+        label(g, X(v), h - m.b + 19, fmt(v, 0), { 'text-anchor': 'middle' });
+      });
+      label(g, (m.l + w - m.r) / 2, h - 6, 'gain in net benefit per 1,000 cases', { 'text-anchor': 'middle', class: 'axt' });
+      rows.forEach(([name, v, lo, hi, sep], i) => {
+        const y = m.t + pitch * i + (narrow ? 32 : pitch / 2), sure = lo > 0 || hi < 0, ty = narrow ? y - 14 : y + 5;
+        if (sep) mk('line', { x1: 0, x2: w, y1: m.t + pitch * i, y2: m.t + pitch * i, stroke: '#C9CED6' }, g);
+        const cls = (b) => (b ? 'lab' : 'axt');
+        // white strips keep the gridlines out of the row labels on a phone
+        const texts = [label(g, narrow ? 4 : 0, ty, name, { class: cls(name === 'pooled') }), label(g, w - (narrow ? 4 : 0), ty, `${fmt(v, 1)} [${fmt(lo, 1)}, ${fmt(hi, 1)}]`, { class: cls(sure), 'text-anchor': 'end' })];
+        if (narrow) texts.forEach((t) => { const b = t.getBBox(); g.insertBefore(mk('rect', { x: b.x - 2, y: b.y, width: b.width + 4, height: b.height, fill: '#fff' }), t); });
+        mk('line', { x1: X(lo), x2: X(hi), y1: y, y2: y, stroke: COL.sdm, 'stroke-width': 2.4 }, g);
+        mk('circle', { cx: X(v), cy: y, r: 6, fill: COL.sdm, stroke: '#fff', 'stroke-width': 1.5 }, g);
+      });
+      return h;
+    });
+  }
+  forest('ver-chart', DATA.forest, [-6.5, 9.8], [-5, 0, 5]);
+  forest('tra-chart', [
+    ['RSNA, new verifier', 3.0, 0.5, 5.6], ['RSNA, new architecture', 1.5, -0.8, 3.8],
+    ['MMLU-Pro, new verifier', 0.6, -1.8, 3.0, 1], ['MMLU-Pro, new model family', 0.2, -2.4, 2.9],
+    ['VinDr-CXR, frozen policy', 0.6, -1.5, 2.7, 1], ['VinDr-CXR, 1,000 labels to adapt', 2.7, 0.4, 5.1],
+  ], [-3, 6.2], [-2, 0, 2, 4, 6]);
+
+  /* ================================================================ scroll reveal and section highlight */
+  const reveals = document.querySelectorAll('.reveal');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.04 });
+    reveals.forEach((el) => io.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add('in'));
+  }
+  const navLinks = [...document.querySelectorAll('.navlinks a')];
+  if ('IntersectionObserver' in window) {
+    const spy = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + e.target.id)));
+    }), { rootMargin: '-40% 0px -55% 0px' });
+    navLinks.forEach((a) => { const t = document.querySelector(a.getAttribute('href')); if (t) spy.observe(t); });
+  }
+
+  /* ================================================================ citation previews */
+  const tip = document.createElement('div');
+  tip.className = 'cite-tip'; tip.setAttribute('role', 'tooltip'); tip.id = 'cite-tip';
+  document.body.appendChild(tip);
+  const hideTip = () => tip.classList.remove('on');
+  document.querySelectorAll('a.cite').forEach((a) => {
+    const ref = document.querySelector(a.getAttribute('href') + ' .ref-text');
+    if (!ref) return;
+    const show = () => {
+      tip.innerHTML = ref.innerHTML;
+      tip.classList.add('on');
+      const r = a.getBoundingClientRect(), w = tip.offsetWidth, ht = tip.offsetHeight;
+      tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)) + 'px';
+      tip.style.top = (r.top - ht - 8 > 60 ? r.top - ht - 8 : r.bottom + 8) + 'px';
+    };
+    a.setAttribute('aria-describedby', 'cite-tip');
+    a.addEventListener('mouseenter', show); a.addEventListener('focus', show);
+    a.addEventListener('mouseleave', hideTip); a.addEventListener('blur', hideTip);
+  });
+  window.addEventListener('scroll', hideTip, { passive: true });
+
+  /* ================================================================ figure lightbox */
+  const dlg = document.getElementById('lightbox');
+  if (dlg && typeof dlg.showModal === 'function') {
+    const big = dlg.querySelector('img');
+    document.querySelectorAll('a.zoom').forEach((a) => a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const im = a.querySelector('img.on') || a.querySelector('img');
+      big.src = a.href; big.alt = im ? im.alt : '';
+      dlg.showModal();
+    }));
+    dlg.addEventListener('click', () => dlg.close());
+  }
+
+  /* ================================================================ copy buttons */
+  document.querySelectorAll('.copy').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const el = document.getElementById(btn.dataset.copy);
+      try {
+        await navigator.clipboard.writeText(el.textContent);
+        btn.textContent = 'Copied';
+      } catch (e) {
+        const r = document.createRange(); r.selectNodeContents(el);
+        const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        btn.textContent = 'Press Ctrl+C';
+      }
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+    });
+  });
+})();
+</script>
+</body>
+</html>

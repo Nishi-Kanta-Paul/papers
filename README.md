@@ -6,3 +6,4 @@
 | AquaProbe | https://nishi-kanta-paul.github.io/papers/aquaprobe/ |
 | NeuroState | https://nishi-kanta-paul.github.io/papers/neurostate/ |
 | LAPIS | https://nishi-kanta-paul.github.io/papers/lapis/ |
+| When Is Accuracy Enough? | https://nishi-kanta-paul.github.io/papers/when-is-accuracy-enough/ |
