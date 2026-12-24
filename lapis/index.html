@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAPIS: Clinically Constrained Patient-Identity Residual Learning for Chest X-Ray Anonymization</title>
+<meta name="description" content="LAPIS learns a compact patient-identity residual in the latent of a chest radiograph and replaces it at release: worst-case cross-study linkability falls from 0.961 to 0.791 AUC at a macro AUROC cost of 0.012 relative to reconstruction.">
+<meta name="theme-color" content="#142D46">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LAPIS: Clinically Constrained Patient-Identity Residual Learning for Chest X-Ray Anonymization">
+<meta property="og:description" content="Replace the identity residual, keep most clinical content: worst-case cross-study linkability falls from 0.961 to 0.791 AUC at a macro AUROC cost of 0.012 relative to reconstruction.">
+<meta property="og:image" content="https://nishi-kanta-paul.github.io/papers/lapis/static/images/architecture.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<style>  :root {
+    --navy: #142D46; --ink: #1E293B; --muted: #526077; --line: #D3DCE6; --mist: #F4F7FA;
+    --accent: #9E2A2B; --rule: #C9CED6; --good: #DDF2E3; --bad: #F8E0E0; --link: #2563EB;
+    /* the two parts of the latent: identity residual (replaced), clinical complement (kept) */
+    --id: #B4690E; --clin: #00806A;
+    --maxw: 1040px; --prose: 780px;
+    --sans: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --serif: "Source Serif 4", "STIX Two Text", "Times New Roman", serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: #fff; color: var(--ink); font-family: var(--sans); font-size: 18px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: var(--link); }
+  img { display: block; max-width: 100%; height: auto; }
+  :focus-visible { outline: 3px solid #D97706; outline-offset: 3px; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+  sup { font-size: .62em; line-height: 0; }
+  sub { font-size: .7em; line-height: 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .skip { position: absolute; left: -999px; top: 8px; background: #fff; color: var(--navy); padding: 8px 12px; z-index: 60; }
+  .skip:focus { left: 8px; }
+  .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nw { white-space: nowrap; }
+
+  /* ---------------------------------------------------------------- header */
+  .hero { background: #fff; color: var(--ink); text-align: center; padding: 12px 0 20px; border-bottom: 3px solid var(--accent); }
+  .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 8px; }
+  .logos { display: flex; align-items: center; gap: 13px; }
+  .logos img { height: 30px; width: auto; }
+  .logos .div + img { height: 25px; }
+  .logos .div { width: 1px; height: 30px; background: var(--rule); }
+  .conf { display: flex; align-items: center; gap: 9px; color: var(--navy); text-align: left; text-decoration: none; }
+  .conf img { height: 38px; width: auto; }
+  .conf b { display: block; font-size: 16px; line-height: 1.1; font-weight: 800; letter-spacing: .01em; }
+  .conf span { display: block; font-size: 12.5px; line-height: 1.3; color: var(--muted); }
+  h1 { margin: 0; font-size: clamp(34px, 4.6vw, 50px); line-height: 1.05; font-weight: 800; letter-spacing: -.01em; color: var(--accent); }
+  .subtitle { max-width: 860px; margin: 4px auto 10px; font-size: clamp(16.5px, 1.9vw, 21px); line-height: 1.3; font-weight: 400; color: #374151; text-wrap: balance; }
+  .authors { margin: 0; font-size: 17.5px; color: var(--accent); }
+  .authors span { white-space: nowrap; margin: 0 8px; }
+  .affil { margin: 1px 0 0; font-size: 14.5px; color: var(--muted); }
+  .venue { max-width: 820px; margin: 7px auto 0; font-size: 14.5px; font-weight: 600; color: var(--navy); text-wrap: balance; }
+  .where { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 13px; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 6px 15px; border-radius: 999px; background: var(--navy); color: #fff; border: 2px solid var(--navy); font-size: 15px; font-weight: 700; text-decoration: none; transition: background .15s, color .15s; }
+  .btn .icon { width: 16px; height: 16px; }
+  @media (max-width: 600px) {
+    .hero { padding: 10px 0 16px; }
+    .hero-top { justify-content: space-between; margin-bottom: 6px; }
+    .logos { gap: 9px; } .logos img { height: 22px; } .logos .div + img { height: 18px; } .logos .div { height: 22px; } .conf img { height: 30px; } .conf b { font-size: 14px; } .conf span { font-size: 11.5px; }
+    .authors { font-size: 15.5px; } .authors span { margin: 0 5px; }
+    .links { gap: 6px; }
+    .btn { padding: 5px 11px; font-size: 14.5px; gap: 5px; }
+  }
+  .btn:hover { background: #fff; color: var(--navy); }
+  .btn.pending, .btn.pending:hover { background: #fff; color: var(--muted); border: 2px dashed #94A3B8; cursor: default; }
+
+  /* ---------------------------------------------------------------- sticky section nav */
+  .topnav { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.94); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--line); }
+  .topnav .wrap { display: flex; align-items: center; gap: 18px; height: 54px; }
+  .brand { flex: none; color: var(--navy); font-weight: 800; font-size: 17px; text-decoration: none; }
+  .navlinks { display: flex; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+  .navlinks::-webkit-scrollbar { display: none; }
+  .navlinks a { padding: 5px 10px; border-radius: 6px; color: var(--muted); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: color .15s, background .15s; }
+  .navlinks a:hover { color: var(--navy); }
+  .navlinks a[aria-current="true"] { color: var(--navy); background: #E8EEF5; }
+  .navpaper { flex: none; padding: 5px 14px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; }
+  @media (max-width: 900px) { .brand { display: none; } }
+  @media (max-width: 520px) { .navpaper { display: none; } .topnav .wrap { padding-right: 0; } }
+
+  /* ---------------------------------------------------------------- page sections */
+  main { padding: 0 0 8px; }
+  section { margin: 0 0 56px; scroll-margin-top: 70px; }
+  h2 { margin: 0 0 18px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); font-family: var(--serif); font-size: 31px; line-height: 1.2; color: var(--navy); font-weight: 600; }
+  h3 { margin: 26px 0 8px; font-size: 19px; line-height: 1.3; color: var(--navy); }
+  p { margin: 0 0 12px; }
+  .prose { max-width: var(--prose); }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li + li { margin-top: 4px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 16px; }
+  .lead { font-weight: 700; color: var(--navy); }
+  figure { margin: 0 0 8px; }
+  figcaption, .caption { margin-top: 10px; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+  figcaption b { color: var(--ink); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+  .split.wide-left { grid-template-columns: 1.45fr 1fr; }
+  .split > * { min-width: 0; }
+  @media (max-width: 820px) { .split, .split.wide-left { grid-template-columns: 1fr; gap: 26px; } }
+  a.zoom { display: block; cursor: zoom-in; }
+  a.zoom img { transition: opacity .15s; }
+  a.zoom:hover img { opacity: .9; }
+  .takeaway { font-family: var(--serif); font-size: 20px; line-height: 1.45; }
+  .center { text-align: center; }
+
+  /* scroll reveal: only when JS runs and motion is allowed */
+  .reveal { transition: opacity .6s ease, transform .6s ease; }
+  .js .reveal:not(.in) { opacity: 0; transform: translateY(18px); }
+
+  /* ---------------------------------------------------------------- overview band: the figure, layer by layer */
+  .band { background: var(--mist); border-bottom: 1px solid var(--line); padding: 40px 0 36px; margin-bottom: 48px; }
+  .steps { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; width: max-content; max-width: 100%; margin-bottom: 18px; }
+  .steps button { display: inline-flex; align-items: center; gap: 8px; padding: 7px 15px 7px 8px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+  .steps button:hover { background: #EEF2F7; }
+  .steps button[aria-selected="true"] { background: var(--navy); color: #fff; }
+  .num { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--navy); color: #fff; font-size: 13.5px; font-weight: 700; }
+  .steps button[aria-selected="true"] .num { background: #fff; color: var(--navy); }
+  @media (max-width: 640px) {
+    .steps { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: 14px; }
+    .steps button { border-radius: 10px; font-size: 15px; }
+  }
+  .stack { display: grid; background: #fff; border: 1px solid var(--line); }
+  .stack img { grid-area: 1 / 1; width: 100%; opacity: 0; transition: opacity .45s ease; }
+  .stack img.on { opacity: 1; }
+  .step-text { display: grid; margin-top: 16px; max-width: 900px; }
+  .step-text > div { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .35s ease, visibility .35s; }
+  .step-text > div.on { visibility: visible; opacity: 1; }
+  .step-text p { margin: 0; font-size: 17.5px; }
+  .step-text b { color: var(--navy); }
+  .provenance { margin: 14px 0 0; font-size: 14.5px; color: var(--muted); max-width: 900px; }
+
+  /* ---------------------------------------------------------------- motivation argument (cause -> consequence) */
+  .argument { display: grid; grid-template-columns: max-content 56px max-content; align-items: center; row-gap: 14px; margin: 4px 0 18px; font-family: var(--serif); font-size: 21px; line-height: 1.35; }
+  .arg { display: contents; }
+  .arg p { margin: 0; }
+  .arg b { display: block; font-weight: 600; }
+  .arg.catch b { color: var(--accent); }
+  .arg.catch > * { transition: opacity .6s ease .5s; }
+  .js .reveal:not(.in) .arg.catch > * { opacity: 0; }
+  .then { font-family: var(--sans); font-size: 24px; color: var(--muted); text-align: center; }
+  @media (max-width: 600px) { .argument { font-size: 18px; grid-template-columns: 1fr 28px 1fr; } }
+  .goal { max-width: 760px; margin: 22px 0 22px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: 4px; font-family: var(--serif); font-size: 20px; line-height: 1.45; }
+
+  /* ---------------------------------------------------------------- interactive panels and charts */
+  .panel { margin-top: 24px; padding: 22px 24px; background: var(--mist); border: 1px solid var(--line); }
+  .panel h3 { margin-top: 0; }
+  @media (max-width: 600px) { .panel { padding: 18px 14px; } }
+  .panel-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px; align-items: center; }
+  .panel-grid > * { min-width: 0; }
+  @media (max-width: 820px) { .panel-grid { grid-template-columns: 1fr; gap: 18px; } }
+  .chart { position: relative; background: #fff; border: 1px solid var(--line); touch-action: pan-y; }
+  .chart.bare { border: 0; }
+  .chart svg { display: block; width: 100%; height: auto; font-family: var(--sans); overflow: visible; }
+  .chart text { font-size: 13.5px; fill: var(--muted); }
+  .chart text.axt { font-size: 14.5px; fill: var(--ink); }
+  .chart text.lab { font-size: 14.5px; font-weight: 700; fill: var(--ink); }
+  .tip { position: absolute; z-index: 5; min-width: 150px; max-width: 290px; padding: 7px 10px; background: var(--ink); color: #fff; font-size: 14px; line-height: 1.45; pointer-events: none; }
+  .tip[hidden] { display: none; }
+  .tip b { font-weight: 700; }
+  .tip .row { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .tip .k { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .toggle-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
+  .toggle-row .hint { font-size: 15.5px; color: var(--muted); }
+  .seg-toggle { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+  .seg-toggle button { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 15.5px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+  .seg-toggle button:hover { background: #EEF2F7; }
+  .seg-toggle button[aria-pressed="true"] { background: #E8EEF5; color: var(--navy); }
+  .seg-toggle button[aria-pressed="false"] svg { opacity: .35; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 10px; font-size: 15.5px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .ls { flex: none; overflow: visible; }
+  .sw { display: inline-block; width: 13px; height: 13px; flex: none; }
+  .readout { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 4px; }
+  .readout b { font-size: 32px; line-height: 1.1; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .readout span { font-size: 16px; color: var(--muted); }
+  .rlist { margin: 6px 0 4px; padding: 0; list-style: none; font-size: 16.5px; }
+  .rlist li { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .rlist li + li { margin-top: 0; }
+  .rlist b { font-variant-numeric: tabular-nums; }
+  .rlist li.best b { color: var(--navy); }
+  input[type="range"] { width: 100%; margin: 8px 0 2px; accent-color: var(--navy); }
+  .scale-ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .zone { min-height: 4.5em; margin: 12px 0 0; font-size: 16px; }
+  details.data { margin-top: 10px; font-size: 15px; }
+  details.data summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+  details.data .tbl { margin-top: 8px; }
+  details.data table { font-size: 14.5px; }
+
+  /* ---------------------------------------------------------------- tables */
+  .tbl { overflow-x: auto; margin: 6px 0 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 16.5px; }
+  caption { caption-side: top; text-align: left; padding-bottom: 6px; font-size: 16px; }
+  thead tr { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  tbody tr:last-child { border-bottom: 2px solid var(--ink); }
+  th, td { padding: 5px 10px; text-align: left; white-space: nowrap; }
+  th { font-weight: 700; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  td.c, th.c { text-align: center; font-variant-numeric: tabular-nums; }
+  .ci { white-space: nowrap; color: var(--muted); }
+  td.good { background: var(--good); } td.bad { background: var(--bad); }
+  tr.sep td { border-top: 1px solid var(--rule); }
+  th .muted { font-weight: 400; }
+  .key { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; vertical-align: 1px; }
+  .tnote { max-width: 860px; margin-top: -4px; font-size: 15px; color: var(--muted); }
+  @media (max-width: 600px) {
+    table { font-size: 15px; }
+    th, td { padding: 5px 6px; }
+  }
+
+  /* ---------------------------------------------------------------- method */
+  .math, .eq { font-family: var(--serif); }
+  .eq { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .3em; margin: 10px 0 14px; font-size: 21px; line-height: 1.5; }
+  .eq sub { font-size: .62em; }
+  .rule { margin: 8px 0 10px; padding: 0; list-style: none; counter-reset: r; }
+  .rule li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); counter-increment: r; }
+  .rule li + li { margin-top: 0; }
+  .rule li::before { content: counter(r); display: grid; place-items: center; width: 26px; height: 26px; margin-top: 2px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 14px; font-weight: 700; }
+  .rule p { margin: 0; }
+  .rule .eq { margin: 8px 0 0; }
+  dl.setup { display: grid; grid-template-columns: max-content 1fr; gap: 5px 18px; margin: 10px 0 0; font-size: 16.5px; }
+  dl.setup dt { font-weight: 700; color: var(--navy); }
+  dl.setup dd { margin: 0; }
+  .box { padding: 16px 18px; background: #F3F4F6; border: 1px solid #D9DCE1; border-radius: 4px; }
+  .box h3 { margin-top: 0; }
+
+  /* ---------------------------------------------------------------- materials, bibtex, refs, footer */
+  .materials { display: grid; grid-template-columns: 1.42fr 1fr; gap: 26px; align-items: start; }
+  .material { display: block; text-decoration: none; color: inherit; }
+  .material img { border: 1px solid var(--line); transition: transform .2s ease, box-shadow .2s ease; }
+  .material:hover img { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(20,45,70,.14); }
+  .material .cap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 8px; font-size: 16px; }
+  .material .cap strong { color: var(--navy); }
+  .material .cap span { color: var(--link); font-weight: 700; white-space: nowrap; }
+  @media (max-width: 780px) { .materials { grid-template-columns: 1fr; } }
+  .bib { position: relative; }
+  pre { margin: 0; padding: 16px 18px; overflow-x: auto; background: var(--mist); border: 1px solid var(--line); color: var(--ink); font-size: 14px; line-height: 1.55; }
+  .copy { position: absolute; top: 8px; right: 8px; padding: 5px 12px; border: 1px solid var(--muted); background: #fff; color: var(--navy); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .copy:hover { background: var(--navy); color: #fff; }
+  @media (max-width: 600px) { .bib pre { padding-top: 46px; } }
+  #clone-code::before { content: "$ "; color: var(--muted); }
+  ol.refs { padding-left: 0; list-style: none; font-size: 16.5px; }
+  ol.refs li { display: grid; grid-template-columns: 36px 1fr; scroll-margin-top: 80px; transition: background .4s; }
+  ol.refs li:target { background: #FFF6E5; }
+  ol.refs li > span:first-child { color: var(--muted); }
+  a.cite { color: var(--link); text-decoration: none; }
+  a.cite:hover { text-decoration: underline; }
+  .cite-tip { position: fixed; z-index: 50; max-width: 360px; padding: 10px 12px; background: var(--ink); color: #fff; font-size: 14.5px; line-height: 1.45; opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .cite-tip.on { opacity: 1; }
+  footer { margin-top: 24px; border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding-top: 20px; padding-bottom: 20px; }
+  footer p { margin: 0; font-size: 15px; color: var(--muted); }
+
+  /* lightbox */
+  dialog.lightbox { max-width: 96vw; max-height: 94vh; padding: 0; border: 0; background: #fff; }
+  dialog.lightbox::backdrop { background: rgba(15, 23, 42, .8); }
+  dialog.lightbox img { max-width: 94vw; max-height: 88vh; width: auto; margin: 0 auto; cursor: zoom-out; }
+  dialog.lightbox p { margin: 0; padding: 8px 14px 10px; font-size: 15px; color: var(--muted); }
+  .lb-close { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(20,45,70,.85); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+
+  /* ---------------------------------------------------------------- the problem: two ways to link a released image */
+  .risk { margin: 22px 0 0; border: 1px solid #D9A3A0; border-radius: 4px; background: #FBEFEE; padding: 0 20px 16px; }
+  .risk .tab { display: inline-block; margin: 0 0 14px -20px; padding: 5px 16px; background: var(--accent); color: #fff; font-weight: 700; font-size: 16px; border-radius: 3px 0 3px 0; }
+  .links2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; margin-bottom: 14px; }
+  .link2 { display: grid; grid-template-columns: 1fr minmax(120px, 1.1fr) 1fr; align-items: center; gap: 8px; }
+  .link2 .node { padding: 8px 6px; border: 1.5px solid var(--navy); background: #fff; text-align: center; font-size: 15.5px; line-height: 1.3; }
+  .link2 .node b { display: block; }
+  .link2 .edge { text-align: center; color: var(--accent); font-size: 15.5px; line-height: 1.25; }
+  .link2 .edge b { display: block; }
+  .link2 .edge i { display: block; position: relative; height: 2.5px; margin: 4px 0; background: var(--accent); }
+  .link2 .edge i::after { content: ""; position: absolute; right: -2px; top: -4.5px; border-left: 10px solid var(--accent); border-top: 6px solid transparent; border-bottom: 6px solid transparent; }
+  .risk p { margin-bottom: 8px; } .risk p:last-child { margin-bottom: 0; }
+  @media (max-width: 900px) { .links2 { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .risk { padding: 0 12px 12px; } .risk .tab { margin-left: -12px; } .link2 .node, .link2 .edge { font-size: 14px; } }
+
+  /* ---------------------------------------------------------------- the latent split, drawn to scale */
+  .latent { display: flex; gap: 2px; height: 52px; margin: 8px 0 8px; }
+  .latent div { position: relative; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; }
+  .latent .res { background: var(--id); width: calc(8 / 128 * 100%); } .latent .com { background: var(--clin); flex: 1 1 0; }
+  .latent-note { margin: 0 0 6px; font-weight: 700; color: var(--id); }
+  .t-id { color: var(--id); font-weight: 700; } .t-clin { color: var(--clin); font-weight: 700; }
+
+  /* ---------------------------------------------------------------- losses */
+  dl.loss { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 8px 0 14px; font-size: 16.5px; }
+  dl.loss dt { font-family: var(--serif); font-size: 18px; } dl.loss dd { margin: 0; }
+
+  .rank { margin: 6px 0 4px; padding: 0; list-style: none; font-size: 16.5px; }
+  .rank li { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+  .rank li + li { margin-top: 0; }
+  .rank b, .rank span { font-variant-numeric: tabular-nums; }
+  .rank li.best { font-weight: 700; color: var(--navy); }
+  .rank .none { display: block; color: var(--muted); }
+  .chart text.on { fill: var(--navy); font-weight: 700; } .chart text.pt { fill: var(--ink); font-size: 14px; }
+  .chart .mark:focus-visible { outline: none; stroke: #D97706; stroke-width: 3; }
+  .ack { max-width: var(--prose); font-size: 16px; }
+  p, li, dd { text-wrap: pretty; }
+  .goal, .takeaway { text-wrap: balance; }
+  .lt { font-style: normal; }
+  .chart text.pt, .chart text.on, .chart text.lab { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+  @media (max-width: 600px) { .seg-toggle { border-radius: 14px; } .seg-toggle button { padding: 6px 11px; } td.w { white-space: normal; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-poster" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
+  <symbol id="i-slides" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-cite" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+</svg>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-top">
+      <div class="logos">
+        <img src="static/logos/nimishes.png" width="324" height="120" alt="NIMISHES Lab">
+        <span class="div" aria-hidden="true"></span>
+        <img src="static/logos/evry.png" width="371" height="120" alt="Université Évry Paris-Saclay">
+      </div>
+      <div class="conf">
+        <img src="static/logos/isbi.png" width="344" height="240" alt="">
+        <div><b>ISBI 2027</b><span>Lausanne, Switzerland</span></div>
+      </div>
+    </div>
+    <h1>LAPIS</h1>
+    <p class="subtitle">Clinically Constrained Patient-Identity Residual Learning for Chest X-Ray Anonymization</p>
+    <p class="authors">
+      <span>Nishi Kanta Paul<sup>1</sup></span>
+      <span>Md Shihabul Islam Shovo<sup>1</sup></span>
+      <span>Désiré Sidibé<sup>2</sup></span>
+    </p>
+    <p class="affil"><span class="nw"><sup>1</sup>NIMISHES Lab, Dhaka, Bangladesh</span> &ensp; <span class="nw"><sup>2</sup>IBISC, Evry Paris-Saclay University, France</span></p>
+    <p class="venue">Submitted to ISBI 2027 · IEEE International Symposium on Biomedical Imaging</p>
+    <p class="where">Lausanne, Switzerland · May 25–28, 2027</p>
+    <nav class="links" aria-label="Paper materials">
+      <a class="btn" href="static/pdf/lapis_paper.pdf"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>Paper</a>
+      <span class="btn pending"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Code: link to be added</span>
+      <a class="btn" href="static/pdf/lapis_poster.pdf"><svg class="icon" aria-hidden="true"><use href="#i-poster"/></svg>Poster</a>
+      <a class="btn" href="static/pdf/lapis_slides.pdf"><svg class="icon" aria-hidden="true"><use href="#i-slides"/></svg>Slides</a>
+      <a class="btn" href="#bibtex"><svg class="icon" aria-hidden="true"><use href="#i-cite"/></svg>BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">LAPIS</a>
+    <div class="navlinks">
+      <a href="#overview">Overview</a>
+      <a href="#motivation">Motivation</a>
+      <a href="#insight">Key insight</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#findings">Findings</a>
+      <a href="#ablations">Ablations</a>
+      <a href="#bibtex">Cite</a>
+    </div>
+    <a class="navpaper" href="static/pdf/lapis_paper.pdf">Paper</a>
+  </div>
+</nav>
+
+<main id="content">
+
+  <!-- ============================================================ overview: the figure, layer by layer -->
+  <section class="band" id="overview" aria-labelledby="overview-h">
+    <div class="wrap">
+      <h2 id="overview-h">One Radiograph, One Residual Replaced</h2>
+      <div class="steps" role="tablist" aria-label="Parts of the LAPIS overview">
+        <button type="button" role="tab" id="tab-1" aria-controls="step-panel" aria-selected="true"><span class="num">1</span>Latent split</button>
+        <button type="button" role="tab" id="tab-2" aria-controls="step-panel" aria-selected="false" tabindex="-1"><span class="num">2</span>Two pressures</button>
+        <button type="button" role="tab" id="tab-3" aria-controls="step-panel" aria-selected="false" tabindex="-1"><span class="num">3</span>Replacement</button>
+        <button type="button" role="tab" id="tab-4" aria-controls="step-panel" aria-selected="false" tabindex="-1"><span class="num">4</span>Output checks</button>
+      </div>
+      <div id="step-panel" role="tabpanel" aria-labelledby="tab-1">
+        <a class="zoom" href="static/images/architecture.jpg" aria-label="Enlarge the overview figure">
+          <div class="stack">
+            <img class="on" src="static/images/arch_1.jpg" width="2200" height="906"
+              alt="LAPIS overview, part 1: a chest radiograph passes through the encoder to a latent z; a semi-orthogonal basis U splits it into an identity residual and a clinical complement.">
+            <img src="static/images/arch_2.jpg" width="2200" height="906" loading="lazy"
+              alt="LAPIS overview, part 2: an identity head with matched negatives trains the residual; a clinical head and a spatial adversary behind a gradient-reversal layer train the complement.">
+            <img src="static/images/arch_3.jpg" width="2200" height="906" loading="lazy"
+              alt="LAPIS overview, part 3: donor radiographs pass through the same encoder; their residuals are mixed with weight lambda and screened by a rejection step.">
+            <img src="static/images/arch_4.jpg" width="2200" height="906" loading="lazy"
+              alt="LAPIS overview, complete: the replaced residual is added to the complement and decoded to the released image. Four losses check the output: source identity, cycle, clinical output and realism. The output card is schematic.">
+          </div>
+        </a>
+        <div class="step-text" aria-live="polite">
+          <div class="on"><p><b>Latent split.</b> The encoder maps the radiograph to a spatial latent <i>z</i>. A learned
+            basis <i>U</i>, the same at every location, splits it into an identity residual
+            <span class="t-id"><i>a</i><sub>id</sub></span> and a clinical complement
+            <span class="t-clin"><i>z</i><sub>clin</sub></span>.</p></div>
+          <div><p><b>Two pressures.</b> Matched negatives pull identity into <i>a</i><sub>id</sub>; a spatial adversary
+            pushes it out of <i>z</i><sub>clin</sub>, where a clinical head keeps the findings.</p></div>
+          <div><p><b>Replacement.</b> Another patient’s residual in training, a screened mixture of two donors at
+            release. Candidates too similar to source or donor are rejected.</p></div>
+          <div><p><b>Output checks.</b> The new residual is added to the complement and decoded. The decoder is trained on
+            these swaps, under four losses: source identity, cycle consistency, clinical output and realism.</p></div>
+        </div>
+      </div>
+      <p class="provenance">The overview figure of the paper, shown one part at a time. The output card is schematic, not a
+        model prediction. Use the arrow keys on the step buttons; click the figure to enlarge it.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+
+    <!-- ============================================================ abstract -->
+    <section class="reveal" aria-labelledby="abstract">
+      <h2 id="abstract">Abstract</h2>
+      <p class="prose">Biometric information in chest radiographs limits their release for research, as patients can be
+        re-identified. We propose LAPIS, which jointly adapts a spatial chest-radiograph latent space so that
+        patient-discriminative information concentrates in a compact, replaceable channel residual while most clinically
+        relevant content stays in the complement. The residual is defined by an exactly semi-orthogonal basis, a spatial
+        adversary suppresses identity leakage from the complement, and replacement-aware training teaches the decoder
+        cross-patient residual swaps under output identity, clinical and realism constraints, so that replacing the
+        residual yields a valid image. At release, the residual is replaced by a mixture of donor residuals. On
+        patient-disjoint model, release and test sets from ChestX-ray14, we evaluate attackers adapted to the anonymized
+        setting, a structural source-retrieval attack, and pathology classifiers trained on released images and tested on
+        real ones. LAPIS reduces worst-case cross-study linkability from 0.961 to 0.791 AUC at a macro AUROC cost of
+        0.012 relative to reconstruction; a deformation-based baseline, however, remains better at structural source
+        retrieval.</p>
+    </section>
+
+    <!-- ============================================================ motivation -->
+    <section class="reveal" id="motivation" aria-labelledby="motivation-h">
+      <h2 id="motivation-h">Motivation</h2>
+      <p class="takeaway">Can the patient identity in a chest radiograph be replaced <i>without</i> losing its clinical content?</p>
+      <div class="argument">
+        <div class="arg"><p>Burned-in text and <b>metadata are removed</b><span class="sr-only">, so</span></p><span class="then" aria-hidden="true">→</span><p>The radiograph <b>looks safe to share</b></p></div>
+        <div class="arg catch"><p>But the anatomy itself <b>encodes the patient</b><span class="sr-only">, so</span></p><span class="then" aria-hidden="true">→</span><p>Networks re-identify patients <b>with an AUC near 0.99</b></p></div>
+      </div>
+      <p class="prose">Verification networks recover patient identity in ChestX-ray14
+        <a class="cite" href="#ref-2">[2]</a> with an AUC approaching 0.99 <a class="cite" href="#ref-1">[1]</a>.
+        Anonymization must therefore change image content.</p>
+
+      <div class="risk" role="group" aria-labelledby="risk-h">
+        <h3 class="tab" id="risk-h">Two ways to link a released image</h3>
+        <div class="links2">
+          <div class="link2">
+            <div class="node"><b>Released image</b><i>x</i><sub>A</sub> of study 1</div>
+            <div class="edge"><b>Same-image linkability</b><i aria-hidden="true"></i>same source image?</div>
+            <div class="node"><b>Its own original</b><i>x</i> of study 1</div>
+          </div>
+          <div class="link2">
+            <div class="node"><b>Released image</b><i>x</i><sub>A</sub> of study 1</div>
+            <div class="edge"><b>Cross-study linkability</b><i aria-hidden="true"></i>same patient?</div>
+            <div class="node"><b>Another study</b>of the same patient</div>
+          </div>
+        </div>
+        <p><b>Attacker:</b> knows the technique and can retrain on the released data. Cross-study is the stronger threat
+          for patients with repeated studies, 43% of patients here.</p>
+        <p><b>Gaps in prior work:</b> attackers typically not trained on anonymized images; the two risks rarely reported
+          separately; validity of the decoder assumed.</p>
+      </div>
+
+      <p class="goal"><b>Goal:</b> the lowest linkability at a cost of at most 0.02 macro AUROC, a margin fixed in
+        advance.</p>
+      <div class="prose">
+        <h3>Contributions</h3>
+        <ol>
+          <li>Anonymization as patient-identity residual learning in the spatial latent: a compact channel subspace
+            encodes transferable patient information, while a spatial adversary suppresses leakage from the
+            complement.</li>
+          <li>Replacement-aware training: the decoder learns cross-patient residual swaps under output identity, realism
+            and clinical constraints, so the validity of the swapped image is trained, not assumed.</li>
+          <li>An evaluation with attackers adapted to the anonymized domain and a structural source-linkability attack,
+            training on released and testing on real images over patient-disjoint cohorts.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============================================================ key insight -->
+    <section class="reveal" id="insight" aria-labelledby="insight-h">
+      <h2 id="insight-h">Key Insight</h2>
+      <p class="takeaway"><b>Learn a compact identity residual, then replace it.</b></p>
+      <div class="latent" role="img" aria-label="The 128 latent channels, drawn to scale: the identity residual takes 8 dimensions and is replaced; the clinical complement is kept.">
+        <div class="res"></div><div class="com"><span><i>z</i><sub>clin</sub>: clinical complement, kept</span></div>
+      </div>
+      <p class="latent-note"><i>a</i><sub>id</sub>: patient-identity residual, 8 of 128 dimensions, replaced</p>
+      <div class="split wide-left" style="align-items:center; margin-top:18px">
+        <figure>
+          <div class="legend">
+            <span><svg class="ls" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#B4690E"/></svg><em class="lt">identity residual <i>a</i><sub>id</sub></em></span>
+            <span><svg class="ls" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#00806A"/></svg><em class="lt">complement <i>z</i><sub>clin</sub></em></span>
+          </div>
+          <div class="chart" id="probe-chart">
+            <svg role="img" aria-label="Identity-probe score. LAPIS: 0.943 from the residual, 0.712 from the complement. Frozen encoder: 0.781 from the residual, 0.869 from the complement."></svg>
+            <div class="tip" hidden></div>
+          </div>
+          <figcaption><b>Where identity can be recovered.</b> Probes on the frozen encoder, decoder and basis, with the
+            training heads removed.</figcaption>
+        </figure>
+        <div>
+          <p><span class="lead">Learned, not found.</span> With a frozen encoder the order reverses, suggesting that joint
+            training creates the split.</p>
+          <p><span class="lead">Not perfect.</span> Identity remains recoverable from <i>z</i><sub>clin</sub> (0.712), and
+            pathology from <i>a</i><sub>id</sub> (0.661).</p>
+          <p><span class="lead">Narrow claim.</span> A compact residual carries patient information; not linear
+            disentanglement of identity and pathology.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ method -->
+    <section class="reveal" id="method" aria-labelledby="method-h">
+      <h2 id="method-h">Methodology</h2>
+      <div class="split">
+        <div>
+          <h3 style="margin-top:0">Learning the split</h3>
+          <p>A semi-orthogonal basis <i>U</i>, shared by all locations, gives an exact split of the latent
+            <i>z</i> = <i>E</i>(<i>x</i>):</p>
+          <div class="eq" role="math" aria-label="a id equals U transpose z; z clin equals I minus U U transpose, times z; U transpose U equals the identity of rank r">
+            <span><span style="color:var(--id)"><i>a</i><sub>id</sub></span> = <i>U</i><sup>⊤</sup><i>z</i>,</span>&ensp;
+            <span><span style="color:var(--clin)"><i>z</i><sub>clin</sub></span> = (<i>I</i> − <i>UU</i><sup>⊤</sup>) <i>z</i>,</span>&ensp;
+            <span><i>U</i><sup>⊤</sup><i>U</i> = <i>I</i><sub><i>r</i></sub></span>
+          </div>
+          <dl class="loss">
+            <dt><i>L</i><sub>id</sub></dt><dd>contrastive, matched negatives: identity in <i>a</i><sub>id</sub></dd>
+            <dt><i>L</i><sub>adv</sub></dt><dd>spatial adversary: suppresses identity in <i>z</i><sub>clin</sub></dd>
+            <dt><i>L</i><sub>clin</sub></dt><dd>labels and a teacher <i>T</i>: findings stay in <i>z</i><sub>clin</sub></dd>
+          </dl>
+          <p class="small">Negatives are matched on pathology label profile, view position, pixel spacing and original
+            image dimension.</p>
+          <p class="small"><span class="lead">Stage A</span> trains <i>E</i> and <i>G</i> on reconstruction only.
+            <span class="lead">Stage B</span> then trains the encoder, the decoder and the basis <i>U</i> jointly.</p>
+        </div>
+        <div>
+          <h3 style="margin-top:0">Replacement-aware training</h3>
+          <p>The decoder <i>G</i> also learns from swaps between a source <i>i</i> and a random donor <i>j</i>:</p>
+          <div class="eq" role="math" aria-label="x of i from j equals G of z clin of i plus U times a id of j">
+            <span><i>x</i><sub><i>i</i> ← <i>j</i></sub> = <i>G</i>( <span style="color:var(--clin)"><i>z</i><sub>clin</sub></span><sup><i>i</i></sup> + <i>U</i> <span style="color:var(--id)"><i>a</i><sub>id</sub></span><sup><i>j</i></sup> )</span>
+          </div>
+          <dl class="loss">
+            <dt><i>L</i><sub>src-id</sub></dt><dd>moves the swap away from the source identity</dd>
+            <dt><i>L</i><sub>cycle</sub></dt><dd>re-encoding a swap returns both of its parts</dd>
+            <dt><i>L</i><sub>out-clin</sub></dt><dd>teacher <i>T</i>: its predictions stay those of the source</dd>
+            <dt><i>L</i><sub>real</sub></dt><dd>PatchGAN discriminator: realistic swaps</dd>
+          </dl>
+          <h3>Release</h3>
+          <p>Two donors <i>j</i>, <i>k</i>, matched on coarse clinical and acquisition properties, are mixed with
+            <i>λ</i> ~ Beta(<i>α</i>, <i>α</i>):</p>
+          <div class="eq" role="math" aria-label="a tilde equals lambda a j plus 1 minus lambda times a k; x A equals G of z clin plus U a tilde">
+            <span><i>ã</i> = <i>λ</i> <i>a</i><sub><i>j</i></sub> + (1 − <i>λ</i>) <i>a</i><sub><i>k</i></sub>,</span>&ensp;
+            <span><i>x</i><sub>A</sub> = <i>G</i>( <span style="color:var(--clin)"><i>z</i><sub>clin</sub></span> + <i>U</i> <i>ã</i> )</span>
+          </div>
+          <p class="small">A frozen verifier rejects candidates too similar to source or donor. Privacy is measured by
+            separate attackers, never by this filter.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ setup -->
+    <section class="reveal" aria-labelledby="setup">
+      <h2 id="setup">Experimental Setup</h2>
+      <div class="split">
+        <div>
+          <h3 style="margin-top:0">Patient-disjoint cohorts</h3>
+          <div class="tbl">
+            <table>
+              <thead><tr><th>Cohort</th><th class="n">Patients</th><th class="n">Images</th><th class="n">Role</th></tr></thead>
+              <tbody>
+                <tr><td><i>D</i><sub>mod</sub></td><td class="n">18,510</td><td class="n">67,172</td><td class="n w">trains models, attackers</td></tr>
+                <tr><td><i>D</i><sub>rel</sub></td><td class="n">7,588</td><td class="n">27,962</td><td class="n w">released and attacked</td></tr>
+                <tr><td><i>D</i><sub>test</sub></td><td class="n">4,707</td><td class="n">16,986</td><td class="n w">real, tests utility</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <dl class="setup">
+            <dt>Data</dt><dd>ChestX-ray14 <a class="cite" href="#ref-2">[2]</a>: 112,120 frontal radiographs of 30,805 patients, 14 finding labels</dd>
+            <dt>Repeats</dt><dd>43% of patients; 50.0% of their images show a finding, vs. 26.7% for single-study patients</dd>
+            <dt>Validation</dt><dd>10% of <i>D</i><sub>mod</sub>, for hyperparameters and the rank</dd>
+          </dl>
+        </div>
+        <div>
+          <h3 style="margin-top:0">Attackers and utility</h3>
+          <dl class="setup">
+            <dt>Learned</dt><dd>ResNet-50, ConvNeXt-T and ViT-S verifiers, trained on original and anonymized pairs; the worst case is reported</dd>
+            <dt>Structural</dt><dd>non-learned source retrieval by SSIM and normalized cross-correlation, reported as Rank-1</dd>
+            <dt>Pairs</dt><dd>at most 100 positive and 100 matched negative pairs per patient</dd>
+            <dt>Utility</dt><dd>DenseNet-121 trained on released images, tested on real ones, 3 seeds</dd>
+            <dt>Statistics</dt><dd>95% CIs from a patient-clustered bootstrap</dd>
+          </dl>
+        </div>
+      </div>
+      <p class="takeaway center" style="margin-top:18px">The attacker has already seen the anonymized domain, so domain
+        shift alone earns no score.</p>
+    </section>
+
+    <!-- ============================================================ results -->
+    <section class="reveal" id="results" aria-labelledby="results-h">
+      <h2 id="results-h">Results: Privacy and Utility under Adaptive Attackers</h2>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Images</th><th class="c">AUC<sub>cross</sub> (↓)</th><th class="c">AUC<sub>same</sub> (↓)</th><th class="c">Rank-1, % (↓)</th><th class="c">AUROC (↑)</th><th class="c">mAP (↑)</th></tr></thead>
+          <tbody>
+            <tr><td>Original</td><td class="c">0.974</td><td class="c">0.999</td><td class="c">100.0</td><td class="c">0.812 ± 0.003</td><td class="c">0.331</td></tr>
+            <tr><td>Reconstruction</td><td class="c">0.961</td><td class="c">0.983</td><td class="c">94.3</td><td class="c">0.798 ± 0.004</td><td class="c">0.318</td></tr>
+            <tr class="sep"><td>Full-latent noise</td><td class="c">0.897</td><td class="c">0.912</td><td class="c">71.8</td><td class="c">0.741 ± 0.006</td><td class="c">0.256</td></tr>
+            <tr><td>Random-<i>U</i> replacement</td><td class="c">0.912</td><td class="c">0.936</td><td class="c">78.6</td><td class="c">0.771 ± 0.005</td><td class="c">0.283</td></tr>
+            <tr><td>Direct donor swap</td><td class="c">0.848</td><td class="c">0.881</td><td class="c">47.2</td><td class="c">0.773 ± 0.005</td><td class="c">0.288</td></tr>
+            <tr><td>PriCheXy-Net <a class="cite" href="#ref-3">[3]</a></td><td class="c">0.826</td><td class="c good">0.784</td><td class="c good">22.4</td><td class="c">0.768 ± 0.006</td><td class="c">0.281</td></tr>
+            <tr><td>GMIA-style <a class="cite" href="#ref-4">[4]</a></td><td class="c">0.869</td><td class="c">0.904</td><td class="c">58.1</td><td class="c">0.779 ± 0.005</td><td class="c">0.294</td></tr>
+            <tr><td><b>LAPIS</b></td><td class="c good">0.791</td><td class="c">0.868</td><td class="c">34.7</td><td class="c good">0.786 ± 0.004</td><td class="c good">0.304</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tnote">Green: best anonymizer in column. AUC<sub>cross</sub>, AUC<sub>same</sub>: worst attacker, another
+        study or the same image. Rank-1: structural source retrieval. AUROC (mean ± s.d.) and mAP: tested on real
+        images.</p>
+      <p class="takeaway center" style="margin-top:20px">Cross-study AUC falls from 0.961 to <b>0.791</b> at a macro AUROC
+        cost of <b>0.012</b> relative to reconstruction.</p>
+
+      <div class="panel" id="op-panel">
+        <div class="toggle-row">
+          <div class="seg-toggle" role="group" aria-label="Attack shown on the horizontal axis">
+            <button type="button" data-metric="cross" aria-pressed="true">Cross-study</button>
+            <button type="button" data-metric="same" aria-pressed="false">Same image</button>
+            <button type="button" data-metric="r1" aria-pressed="false">Structural Rank-1</button>
+          </div>
+          <span class="hint">Better: up and to the right. Hover or tap for values.</span>
+        </div>
+        <div class="panel-grid">
+          <div class="chart" id="op-chart">
+            <svg role="img" aria-label="Operating points of all methods: macro AUROC against linkability, with a band for the utility margin below reconstruction. At the margin of 0.02 only LAPIS and GMIA-style lie inside the band."></svg>
+            <div class="tip" hidden></div>
+          </div>
+          <div>
+            <h3>Which anonymizers meet the margin?</h3>
+            <div class="readout"><b data-out="delta">0.020</b><span>macro AUROC below reconstruction</span></div>
+            <input type="range" min="0" max="60" step="1" value="20" data-in="delta" aria-label="Allowed macro AUROC cost, 0 to 0.060">
+            <div class="scale-ends"><span>0</span><span>0.060</span></div>
+            <ul class="rank" data-out="inside"></ul>
+            <p class="zone" data-out="op-zone" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="split" style="margin-top:28px">
+        <div>
+          <h3 style="margin-top:0">Cross-study attacks</h3>
+          <p>LAPIS 0.791 <span class="ci">[0.778, 0.804]</span>, PriCheXy-Net
+            <a class="cite" href="#ref-3">[3]</a> 0.826 <span class="ci">[0.812, 0.840]</span>. The ranking holds for all
+            three attackers.</p>
+          <p>With acquisition-matched negatives only, AUC falls to 0.742 for LAPIS and 0.921 for reconstruction, so
+            acquisition explains part of it.</p>
+        </div>
+        <div>
+          <h3 style="margin-top:0">Same-image attacks</h3>
+          <p>PriCheXy-Net stays better, 0.784 vs. 0.868; Rank-1 22.4% vs. 34.7%. A shared channel basis largely preserves
+            the global geometry; a deformation attacks it directly.</p>
+          <p>The GMIA-style baseline <a class="cite" href="#ref-4">[4]</a> is an adaptation to ChestX-ray14, not a
+            replication.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ findings -->
+    <section class="reveal" id="findings" aria-labelledby="findings-h">
+      <h2 id="findings-h">Cost per Finding and Released Images</h2>
+      <div class="split wide-left" style="align-items:center">
+        <figure>
+          <div class="legend">
+            <span><i class="sw" style="background:#8A97A8"></i>below the threshold</span>
+            <span><i class="sw" style="background:#142D46"></i>materially degraded</span>
+            <span><i class="sw" style="background:#fff; border:2px solid #8A97A8"></i>under-powered</span>
+          </div>
+          <div class="chart" id="find-chart">
+            <svg role="img" aria-label="AUROC drop from reconstruction for 14 findings. Hernia 0.043, interval minus 0.008 to 0.094, under-powered. Emphysema 0.034, interval 0.019 to 0.048, above the 0.03 threshold. The other twelve range from 0.019 for Nodule to 0.001 for Pneumonia."></svg>
+            <div class="tip" hidden></div>
+          </div>
+          <figcaption><b>AUROC drop from reconstruction, per finding.</b> Dashed line: the 0.03 threshold. Whiskers: 95%
+            paired bootstrap intervals, for the first two findings.</figcaption>
+          <details class="data"><summary>Data</summary><div class="tbl" data-table="find"></div></details>
+        </figure>
+        <div>
+          <p><span class="lead">Emphysema</span> is materially degraded, by 0.034 <span class="ci">[0.019, 0.048]</span>.</p>
+          <p><span class="lead">Hernia</span> (0.043) has only 28 positive patients; its interval includes zero.</p>
+          <p>The other 12 findings stay below the 0.03 threshold.</p>
+          <p class="small muted">Rule fixed in advance: a drop above 0.03 whose paired interval excludes zero, assessed
+            only for findings with at least 50 positive test patients.</p>
+        </div>
+      </div>
+      <div class="split wide-left" style="margin-top:30px; align-items:center">
+        <figure>
+          <a class="zoom" href="static/images/qualitative.png"><img src="static/images/qualitative.png" width="1646" height="905" loading="lazy"
+            alt="Two ChestX-ray14 cases, one with effusion and one with atelectasis. Columns: original x, reconstruction G(E(x)), LAPIS output x_A, and the absolute difference between the LAPIS output and the reconstruction. The difference is smooth and lies mostly at the image periphery."></a>
+        </figure>
+        <div>
+          <h3 style="margin-top:0">Released images</h3>
+          <p>Lung-field appearance is preserved; the change made by anonymization (right) is smooth and peripheral. This
+            smooth modulation may interfere with diffuse, low-contrast findings such as emphysema.</p>
+          <p class="small muted">Examples: ChestX-ray14 <a class="cite" href="#ref-2">[2]</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ ablations -->
+    <section class="reveal" id="ablations" aria-labelledby="ablations-h">
+      <h2 id="ablations-h">Ablations</h2>
+      <p class="takeaway"><b>Residual learning and replacement-aware decoding are both essential.</b></p>
+      <div class="split wide-left">
+        <div>
+          <h3 style="margin-top:0">What each component contributes</h3>
+          <div class="tbl">
+            <table>
+              <thead><tr><th>Variant</th><th class="c">AUC<sub>cross</sub> (↓)</th><th class="c">Rank-1 (↓)</th><th class="c">AUROC (↑)</th></tr></thead>
+              <tbody>
+            <tr><td><b>LAPIS (full)</b></td><td class="c good">0.791</td><td class="c good">34.7</td><td class="c good">0.786</td></tr>
+            <tr><td>No replacement-aware training</td><td class="c">0.884</td><td class="c">52.9</td><td class="c">0.742</td></tr>
+            <tr><td>Pooled identity adversary</td><td class="c">0.849</td><td class="c">41.3</td><td class="c">0.784</td></tr>
+            <tr><td>No matched hard negatives</td><td class="c">0.812</td><td class="c">36.8</td><td class="c">0.779</td></tr>
+            <tr><td>Direct donor residual</td><td class="c">0.848</td><td class="c">47.2</td><td class="c">0.773</td></tr>
+            <tr class="sep"><td>Random <i>U</i> of equal rank</td><td class="c">0.912</td><td class="c">78.6</td><td class="c">0.771</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="tnote">Green: best in column. Worst-attacker cross-study AUC; Rank-1 in %; macro AUROC.</p>
+        </div>
+        <div>
+          <h3 style="margin-top:0">Choosing the rank on validation patients</h3>
+          <div class="tbl">
+            <table>
+              <thead><tr><th>Rank <i>r</i></th><th class="c">AUC<sub>cross</sub> (↓)</th><th class="c">Utility margin</th></tr></thead>
+              <tbody>
+                <tr><td>4</td><td class="c">0.847</td><td class="c">met</td></tr>
+                <tr><td><b>8, selected</b></td><td class="c good">0.803</td><td class="c">met</td></tr>
+                <tr><td>16</td><td class="c">–</td><td class="c">missed:<br>0.774, floor 0.781</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="tnote">Rank 8 is 6.25% of the 128 latent channels.</p>
+        </div>
+      </div>
+      <div class="prose">
+        <p><span class="lead">Without swaps in training,</span> the decoder cannot handle the mismatched residual: privacy
+          and utility both suffer.</p>
+        <p><span class="lead">With a single donor,</span> cross-study privacy and structural retrieval are both worse than
+          with a mixture of two donors.</p>
+        <p><span class="lead">With a pooled adversary,</span> linkability rises by 0.058 AUC at similar utility, suggesting that pooling
+          hides spatial identity patterns.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ conclusion -->
+    <section class="reveal" aria-labelledby="conclusion">
+      <h2 id="conclusion">Conclusion</h2>
+      <p class="takeaway"><b>Replace the identity residual, keep most clinical content.</b></p>
+      <ul>
+        <li><b>Problem:</b> radiographs identify patients even without text and metadata.</li>
+        <li><b>Method:</b> a learned rank-8 residual carries identity and is replaced.</li>
+        <li><b>Training:</b> decoding cross-patient swaps is trained, not assumed.</li>
+        <li><b>Result:</b> cross-study AUC <span class="nw">0.961 → 0.791</span> at a macro AUROC cost of 0.012.</li>
+        <li><b>Trade-off:</b> deformation stays better against same-image attacks.</li>
+      </ul>
+      <p class="prose"><span class="lead">Limitations.</span> Released images remain partly linkable. Identity is partly
+        recoverable from the complement. The channel basis largely preserves anatomical geometry. One finding of 13
+        adequately powered ones is materially degraded.</p>
+      <p class="small muted">Code: repository link to be added.</p>
+    </section>
+
+    <!-- ============================================================ materials -->
+    <section class="reveal" aria-labelledby="materials">
+      <h2 id="materials">Poster and Slides</h2>
+      <div class="materials">
+        <a class="material" href="static/pdf/lapis_poster.pdf">
+          <img src="static/images/poster_thumb.jpg" width="1000" height="707" alt="Thumbnail of the A0 poster" loading="lazy">
+          <div class="cap"><strong>Poster (A0)</strong><span>PDF, 1.7 MB ↓</span></div>
+        </a>
+        <a class="material" href="static/pdf/lapis_slides.pdf">
+          <img src="static/images/slides_thumb.jpg" width="1000" height="563" alt="Thumbnail of the title slide" loading="lazy">
+          <div class="cap"><strong>Slides (13 slides)</strong><span>PDF, 1.9 MB ↓</span></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============================================================ bibtex -->
+    <section class="reveal" id="bibtex" aria-labelledby="bibtex-h">
+      <h2 id="bibtex-h">BibTeX</h2>
+      <div class="bib">
+        <button class="copy" type="button" data-copy="bibtex-code">Copy</button>
+        <pre><code id="bibtex-code">@misc{paul2026lapis,
+  title  = {LAPIS: Clinically Constrained Patient-Identity Residual Learning for Chest X-Ray Anonymization},
+  author = {Paul, Nishi Kanta and Shovo, Md Shihabul Islam and Sidib{\'e}, D{\'e}sir{\'e}},
+  year   = {2026}
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- ============================================================ references -->
+    <section class="reveal" aria-labelledby="references">
+      <h2 id="references">References</h2>
+      <ol class="refs">
+        <li id="ref-1"><span>[1]</span><span class="ref-text">K. Packhäuser et al. Deep learning-based patient re-identification is able to exploit the biometric nature of medical chest X-ray data. <i>Scientific Reports</i>, 2022.</span></li>
+        <li id="ref-2"><span>[2]</span><span class="ref-text">X. Wang et al. ChestX-ray8: Hospital-scale chest X-ray database and benchmarks on weakly-supervised classification and localization of common thorax diseases. <i>CVPR</i>, 2017.</span></li>
+        <li id="ref-3"><span>[3]</span><span class="ref-text">K. Packhäuser et al. Deep learning-based anonymization of chest radiographs: A utility-preserving measure for patient privacy. <i>MICCAI</i>, 2023.</span></li>
+        <li id="ref-4"><span>[4]</span><span class="ref-text">H. Li et al. Generative medical image anonymization based on latent code projection and optimization. <i>ISBI</i>, 2025.</span></li>
+      </ol>
+      <p class="small muted">The paper lists all 16 references.</p>
+    </section>
+
+    <!-- ============================================================ acknowledgments -->
+    <section class="reveal" aria-labelledby="ack">
+      <h2 id="ack">Acknowledgments</h2>
+      <p class="ack">No funds were received for the study. There are no conflicts of interest to report. ChatGPT (OpenAI)
+        was used to assist with writing and Claude Opus 5.5 (Anthropic) to assist with coding; the authors reviewed and
+        edited all AI-assisted output and take full responsibility for the content of this paper.</p>
+      <h3>Compliance with ethical standards</h3>
+      <p class="ack">This study was conducted retrospectively on human subject data provided via open access from the NIH
+        Clinical Center (ChestX-ray14). The data are fully de-identified and publicly released, so no additional ethical
+        approval was required; the dataset’s terms of use were followed. No effort to identify any individual aside from
+        the statistical linkage measured here was attempted, and no anonymized derivative images were distributed alongside
+        this work.</p>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>LAPIS · submitted to ISBI 2027</p>
+    <p>Per-finding values are read from the paper's vector figure.</p>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged figure">
+  <button class="lb-close" type="button" aria-label="Close">×</button>
+  <img alt="">
+  <p>Press Esc or click to close.</p>
+</dialog>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.classList.add('js');
+
+  /* ================================================================ data: the paper's tables, and its per-finding figure */
+  const DATA = {"main": [["Original", 0.974, 0.999, 100, 0.812, 0.003, 0.331], ["Reconstruction", 0.961, 0.983, 94.3, 0.798, 0.004, 0.318], ["Full-latent noise", 0.897, 0.912, 71.8, 0.741, 0.006, 0.256], ["Random-U replacement", 0.912, 0.936, 78.6, 0.771, 0.005, 0.283], ["Direct donor swap", 0.848, 0.881, 47.2, 0.773, 0.005, 0.288], ["PriCheXy-Net", 0.826, 0.784, 22.4, 0.768, 0.006, 0.281], ["GMIA-style", 0.869, 0.904, 58.1, 0.779, 0.005, 0.294], ["LAPIS", 0.791, 0.868, 34.7, 0.786, 0.004, 0.304]], "probes": [["LAPIS", 0.943, 0.712], ["Frozen encoder", 0.781, 0.869]], "findings": [["Hernia", 0.043, [-0.008, 0.094]], ["Emphysema", 0.034, [0.019, 0.048]], ["Nodule", 0.019, null], ["Fibrosis", 0.014, null], ["Pleural thickening", 0.012, null], ["Mass", 0.011, null], ["Consolidation", 0.009, null], ["Atelectasis", 0.006, null], ["Infiltration", 0.005, null], ["Pneumothorax", 0.005, null], ["Edema", 0.004, null], ["Effusion", 0.003, null], ["Cardiomegaly", 0.002, null], ["Pneumonia", 0.001, null]]};
+
+  /* ================================================================ small SVG toolkit */
+  const NS = 'http://www.w3.org/2000/svg';
+  const COL = { id: '#B4690E', clin: '#00806A', accent: '#9E2A2B', ink: '#1E293B', muted: '#526077', grid: '#E3E7EC', axis: '#64748B', navy: '#142D46' };
+  const mk = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };
+  const label = (parent, x, y, s, a = {}) => { const t = mk('text', { x, y, ...a }, parent); t.textContent = s; return t; };
+  const clear = (g) => { while (g.firstChild) g.removeChild(g.firstChild); };
+  const scale = (d0, d1, r0, r1) => {
+    const f = (v) => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+    f.inv = (p) => d0 + (p - r0) / (r1 - r0) * (d1 - d0);
+    return f;
+  };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+  const key = (col) => `<span class="k" style="background:${col}"></span>`;
+
+  // horizontal gridlines with y labels, a baseline with x ticks, axis titles
+  function axes(g, o) {
+    o.yt.forEach(([v, s]) => {
+      mk('line', { x1: o.l, x2: o.r, y1: o.Y(v), y2: o.Y(v), stroke: COL.grid }, g);
+      label(g, o.l - 8, o.Y(v) + 4.5, s, { 'text-anchor': 'end' });
+    });
+    mk('line', { x1: o.l, x2: o.r, y1: o.b, y2: o.b, stroke: COL.axis }, g);
+    o.xt.forEach(([v, s]) => {
+      mk('line', { x1: o.X(v), x2: o.X(v), y1: o.b, y2: o.b + 5, stroke: COL.axis }, g);
+      if (s) label(g, o.X(v), o.b + 20, s, { 'text-anchor': 'middle' });
+    });
+    if (o.xl) label(g, (o.l + o.r) / 2, o.b + 41, o.xl, { 'text-anchor': 'middle', class: 'axt' });
+    if (o.yl) label(g, 0, 0, o.yl, { 'text-anchor': 'middle', class: 'axt', transform: `translate(15 ${(o.t + o.b) / 2}) rotate(-90)` });
+  }
+
+  // a responsive chart: render(svg, width, chart) draws at the real pixel width and returns the height,
+  // so text keeps its size on a phone instead of shrinking with a fixed viewBox
+  function chart(host, render) {
+    const svg = host.querySelector('svg'), tip = host.querySelector('.tip');
+    const c = { host, svg, tip, w: 0 };
+    c.draw = () => {
+      const w = host.clientWidth;
+      if (!w) return;
+      c.w = w;
+      clear(svg);
+      tip.hidden = true;
+      const h = render(svg, w, c);
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.setAttribute('width', w); svg.setAttribute('height', h);
+    };
+    c.show = (html, x, y) => {
+      tip.innerHTML = html; tip.hidden = false;
+      const tw = tip.offsetWidth, th = tip.offsetHeight;
+      tip.style.left = clamp(x - tw / 2, 4, c.w - tw - 4) + 'px';
+      tip.style.top = (y - th - 14 < 0 ? y + 18 : y - th - 14) + 'px';
+    };
+    c.hide = () => { tip.hidden = true; };
+    if ('ResizeObserver' in window) new ResizeObserver(() => { if (host.clientWidth !== c.w) c.draw(); }).observe(host);
+    else window.addEventListener('resize', c.draw);
+    c.draw();
+    return c;
+  }
+  // a tooltip on one mark, for mouse, touch and keyboard focus
+  function tipFor(el, c, html, x, y) {
+    const on = () => c.show(html, x, y);
+    ['pointerenter', 'pointerdown', 'focus'].forEach((e) => el.addEventListener(e, on));
+    el.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') c.hide(); });
+    el.addEventListener('blur', c.hide);
+  }
+  const table = (head, rows) => `<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${
+    rows.map((r) => `<tr>${r.map((v) => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const fillTable = (name, html) => { const el = document.querySelector(`[data-table="${name}"]`); if (el) el.innerHTML = html; };
+
+  /* ================================================================ overview: step through the figure */
+  {
+    const tabs = [...document.querySelectorAll('.steps [role="tab"]')];
+    const imgs = [...document.querySelectorAll('.stack img')];
+    const texts = [...document.querySelectorAll('.step-text > div')];
+    const panel = document.getElementById('step-panel');
+    const select = (k, focus) => {
+      tabs.forEach((t, i) => { t.setAttribute('aria-selected', String(i === k)); t.tabIndex = i === k ? 0 : -1; });
+      imgs.forEach((im, i) => im.classList.toggle('on', i === k));
+      texts.forEach((d, i) => d.classList.toggle('on', i === k));
+      panel.setAttribute('aria-labelledby', tabs[k].id);
+      if (focus) tabs[k].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i, false));
+      t.addEventListener('keydown', (ev) => {
+        const n = tabs.length;
+        const to = { ArrowRight: (i + 1) % n, ArrowDown: (i + 1) % n, ArrowLeft: (i + n - 1) % n, ArrowUp: (i + n - 1) % n, Home: 0, End: n - 1 }[ev.key];
+        if (to !== undefined) { ev.preventDefault(); select(to, true); }
+      });
+    });
+  }
+
+  /* ================================================================ identity probes */
+  {
+    const rows = DATA.probes;   // [representation, from the residual, from the complement]
+    chart(document.getElementById('probe-chart'), (svg, w, c) => {
+      const narrow = w < 480, h = 176, m = { l: narrow ? 74 : 128, r: 44, t: 14, b: 52 };
+      const X = scale(0.6, 1.0, m.l, w - m.r), g = mk('g', {}, svg), bottom = h - m.b;
+      [0.6, 0.7, 0.8, 0.9, 1.0].forEach((v) => {
+        mk('line', { x1: X(v), x2: X(v), y1: m.t, y2: bottom, stroke: COL.grid }, g);
+        label(g, X(v), bottom + 20, v.toFixed(1), { 'text-anchor': 'middle' });
+      });
+      label(g, (m.l + w - m.r) / 2, bottom + 42, 'identity-probe score', { 'text-anchor': 'middle', class: 'axt' });
+      rows.forEach(([name, a, z], i) => {
+        const y = m.t + (bottom - m.t) * (i + 0.5) / rows.length;
+        const words = narrow ? name.split(' ') : [name];
+        words.forEach((s, k) => label(g, 10, y + 5 + (k - (words.length - 1) / 2) * 17, s, { class: 'lab' }));
+        mk('line', { x1: X(Math.min(a, z)), x2: X(Math.max(a, z)), y1: y, y2: y, stroke: COL.muted, 'stroke-width': 2 }, g);
+        [[a, COL.id, 'identity residual'], [z, COL.clin, 'clinical complement']].forEach(([v, col, part]) => {
+          const right = v === Math.max(a, z);
+          label(g, X(v) + (right ? 12 : -12), y + 5, v.toFixed(3), { 'text-anchor': right ? 'start' : 'end', class: 'pt' });
+          const d = mk('circle', { cx: X(v), cy: y, r: 7.5, fill: col, stroke: '#fff', 'stroke-width': 2, tabindex: 0, class: 'mark' }, g);
+          tipFor(d, c, `<b>${name}</b><div class="row">${key(col)}${part} ${v.toFixed(3)}</div>`, X(v), y);
+        });
+      });
+      return h;
+    });
+  }
+
+  /* ================================================================ operating points and the utility margin */
+  {
+    const M = DATA.main.map(([name, cross, same, r1, auroc, sd, map]) => ({ name, cross, same, r1, auroc, sd, map }));
+    const rec = M.find((r) => r.name === 'Reconstruction'), anon = M.slice(2);
+    const cost = (r) => Math.round((rec.auroc - r.auroc) * 1000);   // in thousandths of macro AUROC
+    const METRIC = {
+      cross: { d: [1.0, 0.76], t: [1.0, 0.95, 0.9, 0.85, 0.8], f: (v) => v.toFixed(3), tf: (v) => v.toFixed(2), x: 'cross-study AUC, worst attacker', what: 'cross-study AUC' },
+      same: { d: [1.02, 0.76], t: [1.0, 0.95, 0.9, 0.85, 0.8], f: (v) => v.toFixed(3), tf: (v) => v.toFixed(2), x: 'same-image AUC, worst attacker', what: 'same-image AUC' },
+      r1: { d: [106, 12], t: [100, 80, 60, 40, 20], f: (v) => v.toFixed(1) + '%', tf: (v) => v + '%', x: 'structural source retrieval, Rank-1', what: 'structural Rank-1' },
+    };
+    const panel = document.getElementById('op-panel');
+    const range = panel.querySelector('[data-in="delta"]'), out = panel.querySelector('[data-out="delta"]');
+    const list = panel.querySelector('[data-out="inside"]'), zone = panel.querySelector('[data-out="op-zone"]');
+    let metric = 'cross', delta = 20;
+    const op = chart(document.getElementById('op-chart'), (svg, w, c) => {
+      const narrow = w < 480, h = narrow ? 380 : Math.round(clamp(w * 0.68, 340, 420)), K = METRIC[metric];
+      const SHORT = { 'Reconstruction': 'Recon.', 'Full-latent noise': 'Noise', 'Random-U replacement': 'Random-U', 'Direct donor swap': 'Donor swap' };
+      const nameOf = (r) => (narrow && SHORT[r.name]) || r.name;
+      const m = { l: 62, r: 16, t: 16, b: 54 };
+      const X = scale(K.d[0], K.d[1], m.l, w - m.r), Y = scale(0.732, 0.82, h - m.b, m.t), g = mk('g', {}, svg);
+      const lo = rec.auroc - delta / 1000, bot = Math.min(Y(lo), h - m.b);
+      mk('rect', { x: m.l, y: Y(rec.auroc), width: w - m.r - m.l, height: Math.max(0, bot - Y(rec.auroc)), fill: '#E8EEF5' }, g);
+      axes(g, { X, Y, l: m.l, r: w - m.r, t: m.t, b: h - m.b, yt: [0.74, 0.76, 0.78, 0.8, 0.82].map((v) => [v, v.toFixed(2)]), xt: K.t.map((v) => [v, K.tf(v)]),
+        xl: K.x + (w > 460 ? '  (better →)' : ' →'), yl: 'macro AUROC  (better →)' });
+      mk('line', { x1: m.l, x2: w - m.r, y1: Y(rec.auroc), y2: Y(rec.auroc), stroke: COL.navy, 'stroke-width': 1.4 }, g);
+      mk('line', { x1: m.l, x2: w - m.r, y1: bot, y2: bot, stroke: COL.navy, 'stroke-width': 1.4, 'stroke-dasharray': '5 4' }, g);
+      // marks first, then labels in the first free position around each mark
+      const taken = M.map((r) => ({ x0: X(r[metric]) - 8, x1: X(r[metric]) + 8, y0: Y(r.auroc) - 8, y1: Y(r.auroc) + 8 }));
+      taken.forEach((t) => { t.cost = 4; });
+      [Y(rec.auroc), bot].forEach((y) => taken.push({ x0: m.l, x1: w - m.r, y0: y - 1, y1: y + 1, cost: 1 }));
+      const hit = (b) => (b.x0 < m.l + 2 || b.x1 > w - m.r ? 100 : 0) + taken.reduce((n, t) => n + (b.x0 < t.x1 && b.x1 > t.x0 && b.y0 < t.y1 && b.y1 > t.y0 ? t.cost : 0), 0);
+      const labels = [];
+      M.forEach((r) => {
+        const x = X(r[metric]), y = Y(r.auroc), isRef = r.name === 'Original' || r === rec, own = r.name === 'LAPIS', ok = !isRef && cost(r) <= delta;
+        const tw = nameOf(r).length * (own ? 8.6 : 6.9) + 4;
+        const cx = clamp(x, m.l + 3 + tw / 2, w - m.r - tw / 2); // a centred label stays inside the plot
+        const spots = [['middle', cx, y - 13], ['middle', cx, y + 24], ['start', x + 12, y + 5], ['end', x - 12, y + 5], ['start', x + 8, y - 11], ['end', x - 8, y - 11], ['start', x + 8, y + 21], ['end', x - 8, y + 21]]
+          .map(([a, px, py]) => ({ a, px, py, x0: a === 'middle' ? px - tw / 2 : a === 'start' ? px : px - tw, x1: a === 'middle' ? px + tw / 2 : a === 'start' ? px + tw : px, y0: py - 12, y1: py + 3 }));
+        const best = spots.reduce((a, b) => (hit(b) < hit(a) ? b : a));
+        best.cost = 4; taken.push(best);
+        labels.push([best.px, best.py, nameOf(r), { 'text-anchor': best.a, class: own ? 'on' : 'pt' }]);
+        const a = { fill: own ? COL.navy : isRef ? '#fff' : ok ? '#5B7290' : '#A9B4C2', stroke: isRef ? COL.muted : '#fff', 'stroke-width': 2, tabindex: 0, class: 'mark' };
+        const d = isRef ? mk('rect', { x: x - 6, y: y - 6, width: 12, height: 12, ...a }, g) : mk('circle', { cx: x, cy: y, r: own ? 9 : 7.5, ...a }, g);
+        tipFor(d, c, `<b>${r.name}</b><br>${K.what} ${K.f(r[metric])}<br>AUROC ${r.auroc.toFixed(3)} ± ${r.sd.toFixed(3)}, mAP ${r.map.toFixed(3)}${isRef ? '' : `<br>cost ${(cost(r) / 1000).toFixed(3)}: ${ok ? 'inside' : 'outside'} the margin`}`, x, y);
+      });
+      const top = mk('g', { 'pointer-events': 'none' }, svg);
+      labels.forEach((l) => label(top, ...l));
+      return h;
+    });
+    const update = () => {
+      const K = METRIC[metric], inside = anon.filter((r) => cost(r) <= delta).sort((a, b) => a[metric] - b[metric]);
+      out.textContent = (delta / 1000).toFixed(3);
+      range.setAttribute('aria-valuetext', (delta / 1000).toFixed(3) + ' macro AUROC');
+      list.innerHTML = inside.length ? inside.map((r, i) => `<li${i ? '' : ' class="best"'}><span>${r.name}</span><b>${K.f(r[metric])}</b><span>cost ${(cost(r) / 1000).toFixed(3)}</span></li>`).join('')
+        : '<li class="none">No anonymizer in the table meets this margin.</li>';
+      zone.innerHTML = (delta === 20 ? '<b>0.020 is the margin the paper fixed in advance.</b> ' : 'The paper fixed 0.020 in advance; other values only re-read the same table. ')
+        + (inside.length ? `Lowest ${K.what} inside the margin: ${inside[0].name}, ${K.f(inside[0][metric])}.` : '');
+      op.draw();
+    };
+    range.addEventListener('input', () => { delta = +range.value; update(); });
+    panel.querySelectorAll('[data-metric]').forEach((b) => b.addEventListener('click', () => {
+      metric = b.dataset.metric;
+      panel.querySelectorAll('[data-metric]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      update();
+    }));
+    update();
+  }
+
+  /* ================================================================ cost per finding */
+  {
+    const F = DATA.findings;   // [finding, drop, interval or null]
+    chart(document.getElementById('find-chart'), (svg, w, c) => {
+      const narrow = w < 520, rowH = 24, m = { l: narrow ? 122 : 150, r: 52, t: 12, b: 50 }, h = m.t + m.b + rowH * F.length;
+      const X = scale(-0.01, 0.097, m.l, w - m.r), g = mk('g', {}, svg), bottom = h - m.b;
+      [0, 0.03, 0.06, 0.09].forEach((v) => {
+        if (v !== 0.03) mk('line', { x1: X(v), x2: X(v), y1: m.t, y2: bottom, stroke: v ? COL.grid : COL.axis }, g);
+        label(g, X(v), bottom + 20, v.toFixed(2), { 'text-anchor': 'middle' });
+      });
+      label(g, (m.l + w - m.r) / 2, bottom + 42, 'AUROC drop', { 'text-anchor': 'middle', class: 'axt' });
+      mk('line', { x1: X(0.03), x2: X(0.03), y1: m.t, y2: bottom, stroke: COL.navy, 'stroke-width': 1.4, 'stroke-dasharray': '5 4' }, g);
+      F.forEach(([name, v, ci], i) => {
+        const y = m.t + rowH * (i + 0.5), bad = name === 'Emphysema', weak = name === 'Hernia';
+        label(g, m.l - 10, y + 5, name, { 'text-anchor': 'end', class: bad ? 'lab' : 'pt' });
+        mk('rect', { x: X(0) + (weak ? 1 : 0), y: y - 8, width: Math.max(1.5, X(v) - X(0)), height: 16, fill: weak ? '#fff' : bad ? COL.navy : '#8A97A8', stroke: weak ? '#8A97A8' : 'none', 'stroke-width': 2 }, g);
+        if (ci) {
+          const col = COL.ink;
+          mk('line', { x1: X(ci[0]), x2: X(ci[1]), y1: y, y2: y, stroke: '#fff', 'stroke-width': 4 }, g);
+          mk('line', { x1: X(ci[0]), x2: X(ci[1]), y1: y, y2: y, stroke: col, 'stroke-width': 1.8 }, g);
+          ci.forEach((e) => mk('line', { x1: X(e), x2: X(e), y1: y - 5, y2: y + 5, stroke: col, 'stroke-width': 1.8 }, g));
+        }
+        label(g, X(ci ? ci[1] : v) + 7, y + 5, v.toFixed(3), { class: 'pt' });
+        const d = mk('rect', { x: m.l, y: y - rowH / 2, width: w - m.r - m.l, height: rowH, fill: 'transparent', tabindex: 0, class: 'mark' }, g);
+        tipFor(d, c, `<b>${name}</b><br>AUROC drop ${v.toFixed(3)}${ci ? ` [${fmt(ci[0], 3)}, ${ci[1].toFixed(3)}]` : ''}<br>${bad ? 'materially degraded' : weak ? '28 positive test patients: not assessed' : 'below the 0.03 threshold'}`, X(v), y);
+      });
+      return h;
+    });
+    fillTable('find', table(['Finding', 'AUROC drop', '95% interval'], F.map(([n, v, ci]) => [n, v.toFixed(3), ci ? `[${fmt(ci[0], 3)}, ${ci[1].toFixed(3)}]` : '–'])));
+  }
+
+  /* ================================================================ scroll reveal and section highlight */
+  const reveals = document.querySelectorAll('.reveal');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.04 });
+    reveals.forEach((el) => io.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add('in'));
+  }
+  const navLinks = [...document.querySelectorAll('.navlinks a')];
+  if ('IntersectionObserver' in window) {
+    const spy = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + e.target.id)));
+    }), { rootMargin: '-40% 0px -55% 0px' });
+    navLinks.forEach((a) => { const t = document.querySelector(a.getAttribute('href')); if (t) spy.observe(t); });
+  }
+
+  /* ================================================================ citation previews */
+  const tip = document.createElement('div');
+  tip.className = 'cite-tip'; tip.setAttribute('role', 'tooltip'); tip.id = 'cite-tip';
+  document.body.appendChild(tip);
+  const hideTip = () => tip.classList.remove('on');
+  document.querySelectorAll('a.cite').forEach((a) => {
+    const ref = document.querySelector(a.getAttribute('href') + ' .ref-text');
+    if (!ref) return;
+    const show = () => {
+      tip.innerHTML = ref.innerHTML;
+      tip.classList.add('on');
+      const r = a.getBoundingClientRect(), w = tip.offsetWidth, ht = tip.offsetHeight;
+      tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)) + 'px';
+      tip.style.top = (r.top - ht - 8 > 60 ? r.top - ht - 8 : r.bottom + 8) + 'px';
+    };
+    a.setAttribute('aria-describedby', 'cite-tip');
+    a.addEventListener('mouseenter', show); a.addEventListener('focus', show);
+    a.addEventListener('mouseleave', hideTip); a.addEventListener('blur', hideTip);
+  });
+  window.addEventListener('scroll', hideTip, { passive: true });
+
+  /* ================================================================ figure lightbox */
+  const dlg = document.getElementById('lightbox');
+  if (dlg && typeof dlg.showModal === 'function') {
+    const big = dlg.querySelector('img');
+    document.querySelectorAll('a.zoom').forEach((a) => a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const im = a.querySelector('img.on') || a.querySelector('img');
+      big.src = a.href; big.alt = im ? im.alt : '';
+      dlg.showModal();
+    }));
+    dlg.addEventListener('click', () => dlg.close());
+  }
+
+  /* ================================================================ copy buttons */
+  document.querySelectorAll('.copy').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const el = document.getElementById(btn.dataset.copy);
+      try {
+        await navigator.clipboard.writeText(el.textContent);
+        btn.textContent = 'Copied';
+      } catch (e) {
+        const r = document.createRange(); r.selectNodeContents(el);
+        const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        btn.textContent = 'Press Ctrl+C';
+      }
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+    });
+  });
+})();
+</script>
+</body>
+</html>
