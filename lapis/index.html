@@ -346,7 +346,7 @@
     <p class="where">Lausanne, Switzerland · May 25–28, 2027</p>
     <nav class="links" aria-label="Paper materials">
       <a class="btn" href="static/pdf/lapis_paper.pdf"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>Paper</a>
-      <span class="btn pending"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Code: link to be added</span>
+      <a class="btn" href="https://github.com/Nishi-Kanta-Paul/LAPIS"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Code</a>
       <a class="btn" href="static/pdf/lapis_poster.pdf"><svg class="icon" aria-hidden="true"><use href="#i-poster"/></svg>Poster</a>
       <a class="btn" href="static/pdf/lapis_slides.pdf"><svg class="icon" aria-hidden="true"><use href="#i-slides"/></svg>Slides</a>
       <a class="btn" href="#bibtex"><svg class="icon" aria-hidden="true"><use href="#i-cite"/></svg>BibTeX</a>
@@ -767,7 +767,10 @@
       <p class="prose"><span class="lead">Limitations.</span> Released images remain partly linkable. Identity is partly
         recoverable from the complement. The channel basis largely preserves anatomical geometry. One finding of 13
         adequately powered ones is materially degraded.</p>
-      <p class="small muted">Code: repository link to be added.</p>
+      <div class="bib" style="max-width:780px">
+        <button class="copy" type="button" data-copy="clone-code">Copy</button>
+        <pre><code id="clone-code">git clone https://github.com/Nishi-Kanta-Paul/LAPIS</code></pre>
+      </div>
     </section>
 
     <!-- ============================================================ materials -->
@@ -829,7 +832,8 @@
 
 <footer>
   <div class="wrap">
-    <p>LAPIS · submitted to ISBI 2027</p>
+    <p>LAPIS · submitted to ISBI 2027 ·
+      <a href="https://github.com/Nishi-Kanta-Paul/LAPIS">Code on GitHub</a></p>
     <p>Per-finding values are read from the paper's vector figure.</p>
   </div>
 </footer>
