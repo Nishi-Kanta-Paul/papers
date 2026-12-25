@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-source="current">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,11 +14,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
-<style>  :root {
-    --navy: #142D46; --ink: #1E293B; --muted: #526077; --line: #D3DCE6; --mist: #F4F7FA;
-    --accent: #9E2A2B; --rule: #C9CED6; --good: #DDF2E3; --bad: #F8E0E0; --link: #2563EB;
-    /* the branches, as text on white: current, static, lagged, no teacher */
-    --cur: #1D5FB4; --sta: #B8430F; --lag: #0B7550; --non: #5F5E5A;
+<style>
+  :root {
+    --navy: #142D46; --ink: #1E293B; --muted: #526077; --line: #D3DCE6; --sky: #BFD7F2; --mist: #F4F7FA;
+    --link: #2563EB; --focus: #D97706;
+    /* one color per branch: mark, and a darker step for text */
+    --cur: #2A78D6; --sta: #EB6834; --lag: #1BAF7A; --non: #8A8984;
+    --cur-t: #1D5FB4; --sta-t: #B8430F; --lag-t: #0B7550; --non-t: #5F5E5A;
+    --accent: #9E2A2B; --rule: #C9CED6; --good: #DDF2E3; --bad: #F8E0E0;
     --maxw: 1040px; --prose: 780px;
     --sans: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
     --serif: "Source Serif 4", "STIX Two Text", "Times New Roman", serif;
@@ -29,7 +32,7 @@
   body { margin: 0; background: #fff; color: var(--ink); font-family: var(--sans); font-size: 18px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
   a { color: var(--link); }
   img { display: block; max-width: 100%; height: auto; }
-  :focus-visible { outline: 3px solid #D97706; outline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
   .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
   sup { font-size: .62em; line-height: 0; }
   sub { font-size: .7em; line-height: 0; }
@@ -37,38 +40,28 @@
   .skip { position: absolute; left: -999px; top: 8px; background: #fff; color: var(--navy); padding: 8px 12px; z-index: 60; }
   .skip:focus { left: 8px; }
   .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .nw { white-space: nowrap; }
 
   /* ---------------------------------------------------------------- header */
-  .hero { background: #fff; color: var(--ink); text-align: center; padding: 12px 0 20px; border-bottom: 3px solid var(--accent); }
-  .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 8px; }
-  .logos { display: flex; align-items: center; gap: 13px; }
-  .logos img { height: 30px; width: auto; }
-  .logos .div { width: 1px; height: 30px; background: var(--rule); }
-  .conf { display: flex; align-items: center; gap: 9px; color: var(--navy); text-align: left; text-decoration: none; }
-  .conf img { height: 38px; width: auto; }
-  .conf b { display: block; font-size: 16px; line-height: 1.1; font-weight: 800; letter-spacing: .01em; }
-  .conf span { display: block; font-size: 12.5px; line-height: 1.3; color: var(--muted); }
-  h1 { margin: 0; font-size: clamp(34px, 4.6vw, 50px); line-height: 1.05; font-weight: 800; letter-spacing: -.01em; color: var(--accent); }
-  .subtitle { max-width: 860px; margin: 4px auto 10px; font-size: clamp(16.5px, 1.9vw, 21px); line-height: 1.3; font-weight: 400; color: #374151; text-wrap: balance; }
-  .authors { margin: 0; font-size: 17.5px; color: var(--accent); }
-  .authors span { white-space: nowrap; margin: 0 8px; }
-  .affil { margin: 1px 0 0; font-size: 14.5px; color: var(--muted); }
-  .venue { max-width: 820px; margin: 7px auto 0; font-size: 14.5px; font-weight: 600; color: var(--navy); text-wrap: balance; }
-  .where { margin: 0; font-size: 13.5px; color: var(--muted); }
-  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 13px; }
-  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 6px 15px; border-radius: 999px; background: var(--navy); color: #fff; border: 2px solid var(--navy); font-size: 15px; font-weight: 700; text-decoration: none; transition: background .15s, color .15s; }
-  .btn .icon { width: 16px; height: 16px; }
-  @media (max-width: 600px) {
-    .hero { padding: 10px 0 16px; }
-    .hero-top { justify-content: space-between; margin-bottom: 6px; }
-    .logos { gap: 9px; } .logos img { height: 22px; } .logos .div { height: 22px; } .conf img { height: 30px; } .conf b { font-size: 14px; } .conf span { font-size: 11.5px; }
-    .authors { font-size: 15.5px; } .authors span { margin: 0 5px; }
-    .links { gap: 6px; }
-    .btn { padding: 5px 11px; font-size: 14.5px; gap: 5px; }
-  }
+  .hero { background: #fff; color: var(--ink); text-align: center; padding: 20px 0 34px; border-bottom: 3px solid var(--accent); }
+  .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 30px; }
+  .hero .conf { display: flex; align-items: center; gap: 12px; text-align: left; font-size: 15px; line-height: 1.3; color: var(--muted); }
+  .hero .conf img { height: 58px; width: auto; }
+  .hero .conf b { display: block; font-size: 18px; color: var(--navy); }
+  .logos { display: flex; align-items: center; gap: 20px; }
+  .logos img { height: 38px; width: auto; }
+  .logos img.tall { height: 54px; }
+  .logos .div { width: 1px; height: 34px; background: var(--line); }
+  @media (max-width: 600px) { .hero-top { justify-content: center; } .logos { gap: 12px; } .logos img { height: 28px; } .logos img.tall { height: 40px; } .logos .div { height: 26px; } .hero .conf img { height: 44px; } }
+  h1 { margin: 0; font-size: clamp(38px, 6.4vw, 66px); line-height: 1.05; font-weight: 800; letter-spacing: -.01em; color: var(--accent); }
+  .subtitle { margin: 10px 0 22px; font-size: clamp(21px, 3vw, 30px); line-height: 1.25; font-weight: 400; color: #374151; }
+  .authors { margin: 0; font-size: 20px; color: var(--accent); }
+  .authors span { white-space: nowrap; margin: 0 9px; }
+  .affil { margin: 6px 0 0; font-size: 16px; color: var(--muted); }
+  .affil span { white-space: nowrap; margin: 0 10px; }
+  .venue { margin: 16px 0 0; font-size: 16px; font-weight: 600; color: var(--navy); }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 19px; border-radius: 999px; background: var(--navy); color: #fff; border: 2px solid var(--navy); font-size: 16px; font-weight: 700; text-decoration: none; transition: background .15s, color .15s; }
   .btn:hover { background: #fff; color: var(--navy); }
-  .btn.pending, .btn.pending:hover { background: #fff; color: var(--muted); border: 2px dashed #94A3B8; cursor: default; }
 
   /* ---------------------------------------------------------------- sticky section nav */
   .topnav { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.94); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--line); }
@@ -87,7 +80,7 @@
   main { padding: 0 0 8px; }
   section { margin: 0 0 56px; scroll-margin-top: 70px; }
   h2 { margin: 0 0 18px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); font-family: var(--serif); font-size: 31px; line-height: 1.2; color: var(--navy); font-weight: 600; }
-  h3 { margin: 26px 0 8px; font-size: 19px; line-height: 1.3; color: var(--navy); }
+  h3 { margin: 24px 0 8px; font-size: 19px; color: var(--navy); }
   p { margin: 0 0 12px; }
   .prose { max-width: var(--prose); }
   ul, ol { margin: 0 0 12px; padding-left: 24px; }
@@ -98,41 +91,110 @@
   figure { margin: 0 0 8px; }
   figcaption, .caption { margin-top: 10px; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
   figcaption b { color: var(--ink); }
+  .figrow { display: grid; gap: 24px; align-items: end; }
+  .figrow.three { grid-template-columns: repeat(3, 1fr); }
+  .figrow.two { grid-template-columns: 1.2fr 1fr; }
+  .figrow .sub, .sub { margin-top: 6px; font-size: 16px; }
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
-  .split.wide-left { grid-template-columns: 1.45fr 1fr; }
-  .split > * { min-width: 0; }
-  @media (max-width: 820px) { .split, .split.wide-left { grid-template-columns: 1fr; gap: 26px; } }
+  .split > *, .figrow > * { min-width: 0; }
+  @media (max-width: 780px) { .figrow.three, .figrow.two, .split { grid-template-columns: 1fr; } }
   a.zoom { display: block; cursor: zoom-in; }
   a.zoom img { transition: opacity .15s; }
   a.zoom:hover img { opacity: .9; }
-  .takeaway { font-family: var(--serif); font-size: 20px; line-height: 1.45; }
-  .center { text-align: center; }
 
   /* scroll reveal: only when JS runs and motion is allowed */
   .reveal { transition: opacity .6s ease, transform .6s ease; }
   .js .reveal:not(.in) { opacity: 0; transform: translateY(18px); }
 
-  /* ---------------------------------------------------------------- overview band: the figure, layer by layer */
-  .band { background: var(--mist); border-bottom: 1px solid var(--line); padding: 40px 0 36px; margin-bottom: 48px; }
-  .steps { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; width: max-content; max-width: 100%; margin-bottom: 18px; }
-  .steps button { display: inline-flex; align-items: center; gap: 8px; padding: 7px 15px 7px 8px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
-  .steps button:hover { background: #EEF2F7; }
-  .steps button[aria-selected="true"] { background: var(--navy); color: #fff; }
-  .num { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--navy); color: #fff; font-size: 13.5px; font-weight: 700; }
-  .steps button[aria-selected="true"] .num { background: #fff; color: var(--navy); }
-  @media (max-width: 640px) {
-    .steps { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: 14px; }
-    .steps button { border-radius: 10px; font-size: 15px; }
+  /* ---------------------------------------------------------------- source toggle */
+  .source-toggle { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+  .source-toggle button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+  .source-toggle button:hover { background: #EEF2F7; }
+  .source-toggle button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .dot.cur { background: var(--cur); } .dot.sta { background: var(--sta); }
+  .source-toggle button[aria-pressed="true"] .dot { box-shadow: 0 0 0 2px #fff; }
+  .toggle-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 18px; }
+  .toggle-row .hint { font-size: 15.5px; color: var(--muted); }
+  @media (max-width: 520px) {
+    .long { display: none; }
+    .source-toggle { display: flex; width: 100%; border-radius: 12px; }
+    .source-toggle button { flex: 1; justify-content: center; padding: 8px 6px; border-radius: 9px; font-size: 15px; }
+    .explorer .source-toggle .dot { display: none; }
   }
-  .stack { display: grid; background: #fff; border: 1px solid var(--line); }
-  .stack img { grid-area: 1 / 1; width: 100%; opacity: 0; transition: opacity .45s ease; }
-  .stack img.on { opacity: 1; }
-  .step-text { display: grid; margin-top: 16px; max-width: 900px; }
-  .step-text > div { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .35s ease, visibility .35s; }
-  .step-text > div.on { visibility: visible; opacity: 1; }
-  .step-text p { margin: 0; font-size: 17.5px; }
-  .step-text b { color: var(--navy); }
-  .provenance { margin: 14px 0 0; font-size: 14.5px; color: var(--muted); max-width: 900px; }
+
+  /* swap: both states share one grid cell and cross-fade */
+  .swap { display: grid; }
+  .swap > * { grid-area: 1 / 1; transition: opacity .35s ease, visibility .35s; }
+  html[data-source="current"] .swap > .is-static, html[data-source="static"] .swap > .is-current { opacity: 0; visibility: hidden; }
+
+  /* ---------------------------------------------------------------- interactive overview */
+  .band { background: var(--mist); border-bottom: 1px solid var(--line); padding: 40px 0 36px; margin-bottom: 48px; }
+  .demo { display: grid; grid-template-columns: 1fr 30px 1fr 30px 1.3fr 30px 1fr; align-items: start; }
+  .stage { min-width: 0; }
+  .stage-h { display: flex; align-items: center; gap: 8px; min-height: 26px; margin-bottom: 8px; font-size: 15.5px; font-weight: 700; color: var(--navy); line-height: 1.2; }
+  .step { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--navy); color: #fff; font-size: 13px; }
+  .arrow { align-self: center; justify-self: center; color: var(--muted); margin-top: 34px; }
+  .arrow .icon { width: 22px; height: 22px; }
+  .shot { position: relative; border: 1px solid var(--line); background: #fff; }
+  .shot img { width: 100%; }
+  .note { margin-top: 6px; font-size: 14.5px; line-height: 1.4; color: var(--muted); }
+  .note b { color: var(--ink); }
+  .chan { border: 1px solid; padding: 10px 12px; transition: background .35s, border-color .35s; }
+  .chan + .chan { margin-top: 10px; }
+  .chan .ch-title { font-size: 14.5px; font-weight: 700; line-height: 1.3; margin-bottom: 8px; }
+  html[data-source="current"] .chan.teacher { background: rgba(42,120,214,.07); border-color: rgba(42,120,214,.4); }
+  html[data-source="static"] .chan.teacher { background: rgba(235,104,52,.08); border-color: rgba(235,104,52,.45); }
+  .chan.student { background: rgba(82,96,119,.06); border-color: rgba(82,96,119,.3); }
+  .verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 16px; font-weight: 700; }
+  .verdict .math { font-weight: 400; }
+  .verdict .icon { width: 18px; height: 18px; stroke-width: 3; }
+  .outcome { padding: 14px 14px 16px; border: 2px solid; }
+  .outcome .icon { width: 26px; height: 26px; }
+  .outcome strong { display: block; margin-top: 6px; font-size: 21px; line-height: 1.15; }
+  .outcome span { display: block; margin-top: 6px; font-size: 15px; line-height: 1.4; }
+  .check-rule { margin: 0 0 10px; font-size: 16px; }
+  .agg { display: grid; grid-template-columns: 190px 1fr 130px; align-items: center; gap: 16px; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .agg-l { font-size: 15.5px; font-weight: 700; color: var(--navy); line-height: 1.3; }
+  .agg-l span { display: block; font-weight: 400; color: var(--muted); font-size: 14.5px; }
+  .agg-r { font-size: 16px; }
+  .agg-r b { font-size: 22px; color: var(--navy); }
+  .provenance { margin: 18px 0 0; font-size: 14.5px; color: var(--muted); max-width: 900px; }
+  @media (max-width: 860px) {
+    .demo { grid-template-columns: 1fr 1fr; gap: 18px 16px; }
+    .demo .arrow { display: none; }
+    .demo .stage.wide { grid-column: 1 / -1; }
+    .agg { grid-template-columns: 1fr; gap: 8px; }
+  }
+
+  /* ---------------------------------------------------------------- tables */
+  .tbl { overflow-x: auto; margin: 6px 0 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 16.5px; }
+  caption { caption-side: top; text-align: left; padding-bottom: 6px; font-size: 16px; }
+  thead tr { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  tbody tr:last-child { border-bottom: 2px solid var(--ink); }
+  th, td { padding: 5px 10px; text-align: left; white-space: nowrap; }
+  th { font-weight: 700; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .ci { white-space: nowrap; color: var(--muted); }
+  @media (max-width: 600px) {
+    table { font-size: 15px; }
+    th, td { padding: 5px 6px; white-space: normal; }
+    .ci { display: block; }
+  }
+
+  /* ---------------------------------------------------------------- taxonomy */
+  .tax { display: grid; grid-template-columns: 76px 1fr 1fr; gap: 6px; max-width: 540px; }
+  .tax .colh { padding-bottom: 2px; text-align: center; font-size: 15.5px; font-weight: 700; }
+  .tax .rowh { display: flex; align-items: center; justify-content: center; text-align: center; font-size: 15.5px; font-weight: 700; line-height: 1.3; }
+  .cell { display: flex; flex-direction: column; min-height: 150px; padding: 12px 14px; }
+  .cell .code { font-size: 23px; font-weight: 800; line-height: 1.1; }
+  .cell .name { font-weight: 700; line-height: 1.3; }
+  .cell .note2 { font-size: 15px; }
+  .cell .share { margin-top: auto; padding-top: 8px; font-size: 15px; }
+  .cell .share b { font-size: 22px; }
+  .rcalc { margin-top: 6px; text-align: center; font-size: 17px; }
+  .rcalc b { color: var(--navy); }
 
   /* ---------------------------------------------------------------- motivation argument (cause -> consequence) */
   .argument { display: grid; grid-template-columns: max-content 56px max-content; align-items: center; row-gap: 14px; margin: 4px 0 18px; font-family: var(--serif); font-size: 21px; line-height: 1.35; }
@@ -143,84 +205,55 @@
   .arg.catch > * { transition: opacity .6s ease .5s; }
   .js .reveal:not(.in) .arg.catch > * { opacity: 0; }
   .then { font-family: var(--sans); font-size: 24px; color: var(--muted); text-align: center; }
+  .goal { max-width: 760px; margin: 0 0 22px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: 4px; font-family: var(--serif); font-size: 20px; line-height: 1.45; }
   @media (max-width: 600px) { .argument { font-size: 18px; grid-template-columns: 1fr 28px 1fr; } }
-  .goal { max-width: 760px; margin: 22px 0 22px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: 4px; font-family: var(--serif); font-size: 20px; line-height: 1.45; }
-
-  /* ---------------------------------------------------------------- interactive panels and charts */
-  .panel { margin-top: 24px; padding: 22px 24px; background: var(--mist); border: 1px solid var(--line); }
-  .panel h3 { margin-top: 0; }
-  @media (max-width: 600px) { .panel { padding: 18px 14px; } }
-  .panel-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px; align-items: center; }
-  .panel-grid > * { min-width: 0; }
-  @media (max-width: 820px) { .panel-grid { grid-template-columns: 1fr; gap: 18px; } }
-  .chart { position: relative; background: #fff; border: 1px solid var(--line); touch-action: pan-y; }
-  .chart.bare { border: 0; }
-  .chart svg { display: block; width: 100%; height: auto; font-family: var(--sans); overflow: visible; }
-  .chart text { font-size: 13.5px; fill: var(--muted); }
-  .chart text.axt { font-size: 14.5px; fill: var(--ink); }
-  .chart text.lab { font-size: 14.5px; font-weight: 700; fill: var(--ink); }
-  .tip { position: absolute; z-index: 5; min-width: 150px; max-width: 290px; padding: 7px 10px; background: var(--ink); color: #fff; font-size: 14px; line-height: 1.45; pointer-events: none; }
-  .tip[hidden] { display: none; }
-  .tip b { font-weight: 700; }
-  .tip .row { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
-  .tip .k { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
-  .toggle-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
-  .toggle-row .hint { font-size: 15.5px; color: var(--muted); }
-  .seg-toggle { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
-  .seg-toggle button { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 15.5px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
-  .seg-toggle button:hover { background: #EEF2F7; }
-  .seg-toggle button[aria-pressed="true"] { background: #E8EEF5; color: var(--navy); }
-  .seg-toggle button[aria-pressed="false"] svg { opacity: .35; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 10px; font-size: 15.5px; }
-  .legend span { display: inline-flex; align-items: center; gap: 7px; }
-  .ls { flex: none; overflow: visible; }
-  .sw { display: inline-block; width: 13px; height: 13px; flex: none; }
-  .readout { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 4px; }
-  .readout b { font-size: 32px; line-height: 1.1; color: var(--navy); font-variant-numeric: tabular-nums; }
-  .readout span { font-size: 16px; color: var(--muted); }
-  .rlist { margin: 6px 0 4px; padding: 0; list-style: none; font-size: 16.5px; }
-  .rlist li { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
-  .rlist li + li { margin-top: 0; }
-  .rlist b { font-variant-numeric: tabular-nums; }
-  .rlist li.best b { color: var(--navy); }
-  input[type="range"] { width: 100%; margin: 8px 0 2px; accent-color: var(--navy); }
-  .scale-ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
-  .zone { min-height: 4.5em; margin: 12px 0 0; font-size: 16px; }
-  details.data { margin-top: 10px; font-size: 15px; }
-  details.data summary { cursor: pointer; color: var(--muted); font-weight: 600; }
-  details.data .tbl { margin-top: 8px; }
-  details.data table { font-size: 14.5px; }
-
-  /* ---------------------------------------------------------------- tables */
-  .tbl { overflow-x: auto; margin: 6px 0 14px; }
-  table { border-collapse: collapse; width: 100%; font-size: 16.5px; }
-  caption { caption-side: top; text-align: left; padding-bottom: 6px; font-size: 16px; }
-  thead tr { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
-  tbody tr:last-child { border-bottom: 2px solid var(--ink); }
-  th, td { padding: 5px 10px; text-align: left; white-space: nowrap; }
-  th { font-weight: 700; }
-  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
-  td.c, th.c { text-align: center; font-variant-numeric: tabular-nums; }
-  .ci { white-space: nowrap; color: var(--muted); }
+  .takeaway { font-family: var(--serif); font-size: 20px; line-height: 1.45; }
+  th .muted { font-weight: 400; }
   td.good { background: var(--good); } td.bad { background: var(--bad); }
   tr.sep td { border-top: 1px solid var(--rule); }
-  th .muted { font-weight: 400; }
-  .key { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; vertical-align: 1px; }
-  .tnote { max-width: 860px; margin-top: -4px; font-size: 15px; color: var(--muted); }
-  @media (max-width: 600px) {
-    table { font-size: 15px; }
-    th, td { padding: 5px 6px; }
-  }
+  #clone-code::before { content: "$ "; color: var(--muted); }
 
-  /* ---------------------------------------------------------------- method */
+  /* ---------------------------------------------------------------- equations */
   .math, .eq { font-family: var(--serif); }
-  .eq { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .3em; margin: 10px 0 14px; font-size: 21px; line-height: 1.5; }
+  .eq { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 12px 0 6px; font-size: 24px; position: relative; }
+  .frac { display: inline-flex; flex-direction: column; text-align: center; }
+  .frac .n { padding: 0 8px 3px; border-bottom: 1.5px solid var(--ink); }
+  .frac .d { padding: 3px 8px 0; }
   .eq sub { font-size: .62em; }
-  dl.setup { display: grid; grid-template-columns: max-content 1fr; gap: 5px 18px; margin: 10px 0 0; font-size: 16.5px; }
+  dl.setup { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 10px 0 0; font-size: 16.5px; }
   dl.setup dt { font-weight: 700; color: var(--navy); }
   dl.setup dd { margin: 0; }
-  .box { padding: 16px 18px; background: #F3F4F6; border: 1px solid #D9DCE1; border-radius: 4px; }
-  .box h3 { margin-top: 0; }
+
+  /* ---------------------------------------------------------------- payload explorer */
+  .explorer { display: grid; grid-template-columns: 1.08fr 1fr; gap: 32px; align-items: center; margin-top: 30px; padding: 22px 24px; background: var(--mist); border: 1px solid var(--line); }
+  .explorer h3 { margin-top: 0; }
+  .plotwrap { position: relative; background: #fff; }
+  .readout { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 6px; }
+  .readout b { font-size: 34px; line-height: 1.1; color: var(--navy); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; margin: 6px 0 2px; accent-color: var(--navy); }
+  .scale-ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .zone { min-height: 3em; margin: 10px 0 12px; font-size: 16px; }
+  .explorer .source-toggle button { font-size: 15px; padding: 6px 12px; }
+  @media (max-width: 780px) { .explorer { grid-template-columns: 1fr; padding: 18px 16px; } }
+
+  /* ---------------------------------------------------------------- bars, dumbbell, forest */
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 12px; font-size: 16px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .sw { display: inline-block; width: 13px; height: 13px; }
+  .dumbbell { max-width: 760px; }
+  .db-legend { display: flex; gap: 20px; margin-bottom: 10px; font-size: 15px; }
+  .db-legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .db-row, .db-axis { display: grid; grid-template-columns: 140px 1fr; gap: 14px; align-items: center; }
+  .db-row { height: 58px; }
+  .db-label { font-weight: 700; line-height: 1.2; }
+  .db-label span { display: block; font-size: 14.5px; font-weight: 400; color: var(--muted); }
+  .db-track { position: relative; height: 100%; border-left: 1px solid var(--ink); }
+  .db-ticks { position: relative; height: 44px; border-top: 1px solid var(--ink); font-size: 14px; color: var(--muted); }
+  .db-ticks span { position: absolute; top: 3px; transform: translateX(-50%); }
+  .db-ticks em { position: absolute; left: 0; right: 0; top: 22px; text-align: center; font-style: normal; }
+  .ring { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid var(--muted); }
+  .fill { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--navy); }
+  @media (max-width: 520px) { .db-row, .db-axis { grid-template-columns: 92px 1fr; gap: 10px; } .db-label { font-size: 15.5px; } }
 
   /* ---------------------------------------------------------------- materials, bibtex, refs, footer */
   .materials { display: grid; grid-template-columns: 1.42fr 1fr; gap: 26px; align-items: start; }
@@ -236,7 +269,6 @@
   .copy { position: absolute; top: 8px; right: 8px; padding: 5px 12px; border: 1px solid var(--muted); background: #fff; color: var(--navy); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
   .copy:hover { background: var(--navy); color: #fff; }
   @media (max-width: 600px) { .bib pre { padding-top: 46px; } }
-  #clone-code::before { content: "$ "; color: var(--muted); }
   ol.refs { padding-left: 0; list-style: none; font-size: 16.5px; }
   ol.refs li { display: grid; grid-template-columns: 36px 1fr; scroll-margin-top: 80px; transition: background .4s; }
   ol.refs li:target { background: #FFF6E5; }
@@ -256,52 +288,107 @@
   dialog.lightbox p { margin: 0; padding: 8px 14px 10px; font-size: 15px; color: var(--muted); }
   .lb-close { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(20,45,70,.85); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
 
+  /* ---------------------------------------------------------------- APED-CXR: branch colors, one meaning each, as in the paper's figures */
+  .nw { white-space: nowrap; }
+  .t-cur { color: var(--cur-t); font-weight: 700; } .t-sta { color: var(--sta-t); font-weight: 700; }
+  .t-lag { color: var(--lag-t); font-weight: 700; } .t-non { color: var(--non-t); font-weight: 700; }
+  html[data-source="current"] .by-source { color: var(--cur-t); } html[data-source="static"] .by-source { color: var(--sta-t); }
+  [data-static][data-current] { font-variant-numeric: tabular-nums; }
+  .subtitle, .goal { text-wrap: balance; }
+  p, li, dd { text-wrap: pretty; }
+
+  /* overview: radiograph with a schematic map and box */
+  .shot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .shot .bx { fill: none; stroke-width: 13; }
+  .shot .bx.cur { stroke: #6FB1FF; } .shot .bx.sta { stroke: var(--sta); }
+  .chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 8px; font-family: var(--serif); font-size: 15px; text-align: center; }
+  .chips span { padding: 1px 0; border: 1.5px solid; background: #fff; }
+  .is-current .chips span { border-color: var(--cur); } .is-static .chips span { border-color: var(--sta); }
+  .reads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 14px; line-height: 1.25; text-align: center; color: var(--muted); }
+  .reads .shot, .reads .doc { aspect-ratio: 1; margin-bottom: 4px; }
+  .reads .shot .bx { stroke-width: 24; }
+  .reads .doc { display: grid; place-items: center; border: 1px solid var(--line); background: #fff; color: var(--navy); }
+  .reads .doc .icon { width: 46%; height: auto; stroke-width: 1.6; }
+  .reads .doc i { font-family: var(--serif); font-size: 26px; }
+  .ask { margin: 10px 0 0; font-family: var(--serif); font-size: 16px; line-height: 1.35; }
+  .outcome.cur { background: #E6F0FB; border-color: var(--cur); } .outcome.cur .icon { color: var(--cur-t); }
+  .outcome.sta { background: #FDEDE4; border-color: var(--sta); } .outcome.sta .icon { color: var(--sta-t); }
+  .gauge { position: relative; height: 46px; background: #fff; border: 1px solid var(--line); }
+  .gauge i { position: absolute; left: 0; top: 0; bottom: 0; font-style: normal; font-size: 19px; font-weight: 800; transition: width .7s cubic-bezier(.2,.7,.2,1), background .35s; }
+  html[data-source="current"] .gauge i { width: 84.5%; background: var(--cur); } html[data-source="static"] .gauge i { width: 75.5%; background: var(--sta); }
+  .gauge i span { position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%); line-height: 1; color: var(--ink); }
+  .gauge u { position: absolute; left: 75.5%; top: -7px; bottom: -7px; border-left: 2px dashed var(--ink); }
+  .gauge-ends { display: flex; justify-content: space-between; margin-top: 8px; font-size: 14px; color: var(--muted); }
+  .agg { grid-template-columns: 190px 1fr 190px; }
+  .agg-l span span { display: inline; }
+  .agg-r span { display: block; font-size: 14.5px; color: var(--muted); }
+  @media (max-width: 860px) { .agg { grid-template-columns: 1fr; } }
+
+  /* formulas */
+  .eqs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 14px 0 8px; }
+  .eqbox { min-width: 0; padding: 12px 16px 10px; background: var(--mist); border: 1px solid var(--line); }
+  .eqbox h4 { margin: 0; font-size: 16.5px; color: var(--navy); }
+  .eqbox .eq { flex-wrap: wrap; gap: 0 14px; margin: 10px 0 8px; font-size: 21px; line-height: 1.5; }
+  .eqbox .note { font-size: 15.5px; }
+  @media (max-width: 780px) { .eqs { grid-template-columns: 1fr; } .eqbox .eq { font-size: 19px; } }
+
+  /* proposal sources: who draws the boxes, and when */
+  .tax { grid-template-columns: 82px 1fr 1fr; }
+  .cell { min-height: 168px; color: var(--ink); outline: 3px solid transparent; outline-offset: -3px; transition: outline-color .3s; }
+  .cell.other { background: #F1F3F6; } .cell.other .code { color: var(--navy); }
+  .cell.sta { background: #FDEDE4; } .cell.sta .code { color: var(--sta-t); }
+  .cell.cur { background: #E6F0FB; } .cell.cur .code { color: var(--cur-t); }
+  html[data-source="current"] .cell.cur { outline-color: var(--cur); } html[data-source="static"] .cell.sta { outline-color: var(--sta); }
+  .meter { display: block; height: 6px; margin-top: 4px; background: rgba(30,41,59,.1); }
+  .meter i { display: block; height: 100%; width: calc(var(--v) * 250%); background: currentColor; }
+  .cell .share + .share { margin-top: 0; padding-top: 6px; }
+  .cell .share.two b { font-size: 19px; }
+  html[data-source="current"] .tau { font-style: italic; }
+  .tight th, .tight td { padding: 5px 7px; }
+  .seq { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; font-family: var(--serif); font-size: 20px; }
+  @media (max-width: 520px) { .tax { grid-template-columns: 62px 1fr 1fr; gap: 5px; } .cell { padding: 10px; } .tax .rowh, .tax .colh { font-size: 14.5px; } }
+
+  /* charts, drawn at the real pixel width so that text keeps its size on a phone */
+  .chart { position: relative; touch-action: pan-y; }
+  .plotwrap .chart { padding: 6px 4px 2px; }
+  .chart svg { display: block; width: 100%; height: auto; font-family: var(--sans); overflow: visible; }
+  .chart text { font-size: 14px; fill: var(--muted); }
+  .chart text.axt { font-size: 14.5px; fill: var(--ink); }
+  .chart text.lab { font-size: 15px; font-weight: 700; fill: var(--ink); }
+  .chart text.pt { font-size: 15px; fill: var(--ink); }
+  .chart text.halo { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+  .chart .mark { cursor: default; }
+  .chart .mark:focus-visible { outline: none; stroke: var(--focus); stroke-width: 3; }
+  .tip { position: absolute; z-index: 5; min-width: 150px; max-width: 290px; padding: 7px 10px; background: var(--ink); color: #fff; font-size: 14px; line-height: 1.45; pointer-events: none; }
+  .tip[hidden] { display: none; }
+  .tip .row { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .tip .k, .rows .k { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .rows { margin: 14px 0 0; padding: 0; list-style: none; font-size: 16px; }
+  .rows li { display: grid; grid-template-columns: 1.25fr 1fr auto; gap: 8px; margin: 0; padding: 4px 6px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .rows li.hd { color: var(--muted); font-size: 14px; } .rows .k { margin-right: 7px; }
+  .rows li.on { background: #fff; font-weight: 700; }
+  .explorer .readout span { font-size: 16px; color: var(--muted); }
+  .readout b { min-width: 1.15em; }
+
+  /* static to current: arrows from the first to the second value, axis 0.1 to 0.5 */
+  .db-row, .db-axis { grid-template-columns: 170px 1fr; }
+  .db-track::before { content: ""; position: absolute; left: 0; right: 0; top: 60%; border-top: 1px dotted var(--line); }
+  .db-line { position: absolute; top: 60%; height: 3px; margin-top: -1.5px; background: var(--navy); left: calc((var(--a) - .1) * 250%); width: calc((var(--b) - var(--a)) * 250%); transform-origin: left center; transition: transform .9s cubic-bezier(.2,.7,.2,1) .2s; }
+  .db-dot { position: absolute; top: 60%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; }
+  .db-dot.before { left: calc((var(--a) - .1) * 250%); background: #fff; border: 3px solid var(--sta); }
+  .db-dot.after { left: calc((var(--b) - .1) * 250%); background: var(--cur); transition: opacity .3s ease 1s; }
+  .db-dot em { position: absolute; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 14.5px; font-weight: 700; line-height: 1; color: var(--ink); }
+  .db-dot.before em { right: 16px; } .db-dot.after em { left: 18px; }
+  .js .reveal:not(.in) .db-line { transform: scaleX(0); }
+  .js .reveal:not(.in) .db-dot.after { opacity: 0; }
+  .ring { border: 3px solid var(--sta); } .fill { background: var(--cur); }
+  @media (max-width: 520px) { .db-row, .db-axis { grid-template-columns: 104px 1fr; } .db-dot { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; } .db-dot.before em { right: 11px; } .db-dot.after em { left: 14px; } .db-dot em { font-size: 13.5px; } }
+
+  @media (max-width: 600px) { .tight th, .tight td { padding: 5px 3px; font-size: 13px; } .gauge i span { display: none; } }
+
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition: none !important; animation: none !important; }
-  }
-
-  .chart text.on { fill: var(--navy); font-weight: 700; } .chart text.pt { fill: var(--ink); font-size: 14px; }
-  .chart .mark:focus-visible { outline: none; stroke: #D97706; stroke-width: 3; }
-  .ack { max-width: var(--prose); font-size: 16px; }
-  p, li, dd { text-wrap: pretty; }
-  .goal, .takeaway { text-wrap: balance; }
-  .lt { font-style: normal; }
-  .chart text.pt, .chart text.on, .chart text.lab { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
-  @media (max-width: 600px) { .seg-toggle { border-radius: 14px; } .seg-toggle button { padding: 6px 11px; } td.w { white-space: normal; } }
-
-  /* ---------------------------------------------------------------- branch colors: one meaning each, as in the paper's figures */
-  .t-cur { color: var(--cur); font-weight: 700; } .t-sta { color: var(--sta); font-weight: 700; }
-  .t-lag { color: var(--lag); font-weight: 700; } .t-non { color: var(--non); font-weight: 700; }
-  .logos img.tall { height: 46px !important; }
-  @media (max-width: 600px) { .logos img.tall { height: 34px !important; } }
-
-  /* ---------------------------------------------------------------- the problem: a fixed box and a current box */
-  .risk { margin: 22px 0 0; border: 1px solid #D9A3A0; border-radius: 4px; background: #FBEFEE; padding: 0 20px 16px; }
-  .risk .tab { display: inline-block; margin: 0 0 14px -20px; padding: 5px 16px; background: var(--accent); color: #fff; font-weight: 700; font-size: 16px; border-radius: 3px 0 3px 0; }
-  .risk p { margin: 14px 0 0; }
-  .stale { display: grid; grid-template-columns: minmax(0, 250px) 110px minmax(0, 250px); gap: 22px; justify-content: center; align-items: center; text-align: center; font-size: 16px; line-height: 1.35; }
-  .stale svg { display: block; width: 100%; height: auto; margin: 5px 0 6px; }
-  .stale .mid i { display: block; position: relative; height: 2px; margin: 8px 6px 0; background: var(--ink); }
-  .stale .mid i::after { content: ""; position: absolute; right: -2px; top: -4px; border-left: 9px solid var(--ink); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
-  @media (max-width: 600px) { .risk { padding: 0 12px 12px; } .risk .tab { margin-left: -12px; } .stale { gap: 8px; grid-template-columns: 1fr 52px 1fr; font-size: 14px; } }
-
-  /* ---------------------------------------------------------------- stages and schedules */
-  .stages { display: grid; grid-template-columns: 1fr 30px 1fr 30px 1fr; align-items: center; text-align: center; margin: 4px 0 16px; font-size: 16px; line-height: 1.4; }
-  .stages div { padding: 8px 6px; border: 1.5px solid var(--navy); background: #fff; }
-  .stages b { display: block; } .stages > span { font-size: 20px; color: var(--muted); }
-  @media (max-width: 600px) { .stages { grid-template-columns: 1fr; gap: 2px; } .stages > span { transform: rotate(90deg); } }
-  table.lanes { max-width: 760px; } table.lanes thead tr, table.lanes tbody tr:last-child { border: 0; }
-  table.lanes th, table.lanes td { padding: 3px; } table.lanes thead th { font-weight: 400; color: var(--muted); }
-  table.lanes tbody th { padding-right: 14px; }
-  table.lanes td span { display: block; min-width: 40px; padding: 1px 4px; border: 1.5px solid; background: #fff; text-align: center; font-family: var(--serif); }
-  .rlist.wide li { grid-template-columns: 1.25fr 1fr auto; } .rlist.wide .k { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; }
-  .rlist .hd { font-size: 14px; color: var(--muted); } .rlist .hd b { font-weight: 400; }
-  .swap b { display: inline-block; font-variant-numeric: tabular-nums; }
-  table.tight { font-size: 15.5px; } table.tight th, table.tight td { padding: 5px 6px; }
-  @media (max-width: 600px) {
-    table.lanes th, table.lanes td { padding: 2px 1px; font-size: 13.5px; } table.lanes tbody th { padding-right: 6px; }
-    table.lanes td span { min-width: 25px; padding: 1px 0; } table.lanes td.muted, table.lanes thead th:last-child { display: none; }
   }
 </style>
 </head>
@@ -314,6 +401,12 @@
   <symbol id="i-poster" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
   <symbol id="i-slides" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
   <symbol id="i-cite" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17M14 6l6 6-6 6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+  <symbol id="evidence" viewBox="0 0 512 512">
+    <g fill="#FFD84D"><path opacity=".28" d="M130 182h78v26h26v78h-26v26h-78v-26h-26v-78h26z"/><path opacity=".45" d="M130 208h78v78h-78z"/><path opacity=".6" d="M156 208h26v26h26v26h-26v26h-26v-26h-26v-26h26z"/></g>
+  </symbol>
 </svg>
 
 <header class="hero" id="top">
@@ -325,8 +418,8 @@
         <img class="tall" src="static/logos/aus.jpg" width="178" height="240" alt="American University of Sharjah">
       </div>
       <div class="conf">
-        <img src="static/logos/isbi.png" width="344" height="240" alt="">
-        <div><b>ISBI 2027</b><span>Lausanne, Switzerland</span></div>
+        <img src="static/logos/isbi.png" width="344" height="240" alt="International Symposium on Biomedical Imaging">
+        <div><b>ISBI 2027</b>Lausanne, Switzerland<br>May 25–28, 2027</div>
       </div>
     </div>
     <h1>APED-CXR</h1>
@@ -336,9 +429,11 @@
       <span>Nishi Kanta Paul<sup>1</sup></span>
       <span>Jamil Fayyad<sup>2</sup></span>
     </p>
-    <p class="affil"><span class="nw"><sup>1</sup>NIMISHES Lab, Dhaka, Bangladesh</span> &ensp; <span class="nw"><sup>2</sup>American University of Sharjah, Sharjah, UAE</span></p>
+    <p class="affil">
+      <span><sup>1</sup>NIMISHES Lab, Dhaka, Bangladesh</span>
+      <span><sup>2</sup>American University of Sharjah, Sharjah, UAE</span>
+    </p>
     <p class="venue">Submitted to ISBI 2027 · IEEE International Symposium on Biomedical Imaging</p>
-    <p class="where">Lausanne, Switzerland · May 25–28, 2027</p>
     <nav class="links" aria-label="Paper materials">
       <a class="btn" href="static/pdf/aped_cxr_paper.pdf"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>Paper</a>
       <a class="btn" href="https://github.com/Nishi-Kanta-Paul/APED-CXR"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Code</a>
@@ -354,13 +449,13 @@
     <a class="brand" href="#top"><span class="nw">APED-CXR</span></a>
     <div class="navlinks">
       <a href="#overview">Overview</a>
-      <a href="#motivation">Motivation</a>
-      <a href="#insight">Key insight</a>
       <a href="#method">Method</a>
+      <a href="#sources">Sources</a>
       <a href="#teacher">Teacher</a>
+      <a href="#recency">Recency</a>
       <a href="#results">Results</a>
-      <a href="#robustness">Robustness</a>
-      <a href="#cost">Cost</a>
+      <a href="#gains">Gains, cost</a>
+      <a href="#secondary">Robustness</a>
       <a href="#bibtex">Cite</a>
     </div>
     <a class="navpaper" href="static/pdf/aped_cxr_paper.pdf">Paper</a>
@@ -369,44 +464,97 @@
 
 <main id="content">
 
-  <!-- ============================================================ overview: the figure, layer by layer -->
+  <!-- ============================================================ interactive overview -->
   <section class="band" id="overview" aria-labelledby="overview-h">
     <div class="wrap">
-      <h2 id="overview-h"><span class="nw">APED-CXR</span> Overview</h2>
-      <div class="steps" role="tablist" aria-label="Parts of the APED-CXR overview">
-        <button type="button" role="tab" id="tab-1" aria-controls="step-panel" aria-selected="true"><span class="num">1</span>Student</button>
-        <button type="button" role="tab" id="tab-2" aria-controls="step-panel" aria-selected="false" tabindex="-1"><span class="num">2</span>Image-only output</button>
-        <button type="button" role="tab" id="tab-3" aria-controls="step-panel" aria-selected="false" tabindex="-1"><span class="num">3</span>Teacher</button>
-        <button type="button" role="tab" id="tab-4" aria-controls="step-panel" aria-selected="false" tabindex="-1"><span class="num">4</span>Distillation</button>
+      <h2 id="overview-h">One Radiograph, Two Proposal Sources</h2>
+      <div class="toggle-row">
+        <div class="source-toggle" role="group" aria-label="Proposal source">
+          <button type="button" data-set-source="current" aria-pressed="true"><i class="dot cur"></i>Current<span class="long"> proposals</span></button>
+          <button type="button" data-set-source="static" aria-pressed="false"><i class="dot sta"></i>Static<span class="long"> proposals</span></button>
+        </div>
+        <span class="hint">Same images, teacher and updates. Switch where the boxes come from.</span>
       </div>
-      <div id="step-panel" role="tabpanel" aria-labelledby="tab-1">
-        <a class="zoom" href="static/images/architecture.jpg" aria-label="Enlarge the overview figure">
-          <div class="stack">
-            <img class="on" src="static/images/arch_1.jpg" width="2200" height="1026"
-              alt="APED-CXR overview, part 1: an image encoder and a multi-scale spatial adapter turn the radiograph into one evidence map per class.">
-            <img src="static/images/arch_2.jpg" width="2200" height="1026" loading="lazy"
-              alt="APED-CXR overview, part 2: log-sum-exp pooling of the evidence maps gives disease probabilities; a sigmoid, connected components and non-maximum suppression give boxes.">
-            <img src="static/images/arch_3.jpg" width="2200" height="1026" loading="lazy"
-              alt="APED-CXR overview, part 3: a switch takes proposals from the current student or from the fixed warm-up checkpoint; a frozen multimodal teacher reads the radiograph with the box, the report and the class.">
-            <img src="static/images/arch_4.jpg" width="2200" height="1026" loading="lazy"
-              alt="APED-CXR overview, complete: the support scores of the teacher supervise the box-pooled scores of the student. Maps and boxes are schematic.">
+
+      <div class="demo">
+        <div class="stage">
+          <div class="stage-h"><span class="step">1</span>Radiograph</div>
+          <div class="shot"><img src="static/images/demo/radiograph.jpg" width="512" height="512" alt="Frontal chest radiograph."></div>
+          <p class="note">The student sees <b>only the image</b>, in training and at test time.</p>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></div>
+
+        <div class="stage">
+          <div class="stage-h"><span class="step">2</span>Student’s box</div>
+          <div class="swap">
+            <div class="is-current">
+              <div class="shot"><img src="static/images/demo/radiograph.jpg" width="512" height="512" alt="The same radiograph with schematic evidence and a box drawn around it.">
+                <svg viewBox="0 0 512 512" aria-hidden="true"><use href="#evidence"/><rect class="bx cur" x="96" y="172" width="146" height="150"/></svg></div>
+              <div class="chips" role="img" aria-label="Boxes checked at refreshes 0 to 4 come from the student at refreshes 0 to 4."><span><i>S</i><sub>0</sub></span><span><i>S</i><sub>1</sub></span><span><i>S</i><sub>2</sub></span><span><i>S</i><sub>3</sub></span><span><i>S</i><sub>4</sub></span></div>
+              <p class="note"><b>Renewed</b> every 1,200 updates: the box follows the evidence (yellow)</p>
+            </div>
+            <div class="is-static">
+              <div class="shot"><img src="static/images/demo/radiograph.jpg" width="512" height="512" alt="The same radiograph with the same schematic evidence; the box from warm-up lies elsewhere.">
+                <svg viewBox="0 0 512 512" aria-hidden="true"><use href="#evidence"/><rect class="bx sta" x="124" y="66" width="118" height="100"/></svg></div>
+              <div class="chips" role="img" aria-label="Boxes checked at refreshes 0 to 4 all come from the warm-up student."><span><i>S</i><sub>0</sub></span><span><i>S</i><sub>0</sub></span><span><i>S</i><sub>0</sub></span><span><i>S</i><sub>0</sub></span><span><i>S</i><sub>0</sub></span></div>
+              <p class="note"><b>Fixed at warm-up:</b> the evidence (yellow) has changed since</p>
+            </div>
           </div>
-        </a>
-        <div class="step-text" aria-live="polite">
-          <div class="on"><p><b>Student.</b> An EfficientNet-B3 <a class="cite" href="#ref-5">[5]</a> encoder and a light
-            adapter give one evidence map per class.</p></div>
-          <div><p><b>Image-only output.</b> The same map gives the disease probability and the boxes. This part is all that
-            runs at test time.</p></div>
-          <div><p><b>Teacher.</b> In training, a frozen MedGemma 1.5 4B <a class="cite" href="#ref-4">[4]</a> reads the
-            image with each box outlined, the report and the class. The boxes come from the
-            <span class="t-cur">current student</span> or are <span class="t-sta">fixed at warm-up</span>.</p></div>
-          <div><p><b>Distillation.</b> The support scores <i>p</i><sub><i>T</i></sub> are the targets for the student
-            scores <i>r</i><sub><i>S</i></sub>, the evidence pooled inside each box.</p></div>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></div>
+
+        <div class="stage wide">
+          <div class="stage-h"><span class="step">3</span>Check, in training only</div>
+          <div class="chan teacher">
+            <div class="ch-title">Frozen teacher, MedGemma <a class="cite" href="#ref-4">[4]</a></div>
+            <div class="reads">
+              <div><div class="swap">
+                <div class="shot is-current"><img src="static/images/demo/radiograph.jpg" width="512" height="512" alt=""><svg viewBox="0 0 512 512" aria-hidden="true"><rect class="bx cur" x="96" y="172" width="146" height="150"/></svg></div>
+                <div class="shot is-static"><img src="static/images/demo/radiograph.jpg" width="512" height="512" alt=""><svg viewBox="0 0 512 512" aria-hidden="true"><rect class="bx sta" x="124" y="66" width="118" height="100"/></svg></div>
+              </div>image + box</div>
+              <div><div class="doc"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg></div>report</div>
+              <div><div class="doc"><i>c</i></div>finding</div>
+            </div>
+            <p class="ask">Is this box localized to one visible occurrence of the finding?</p>
+            <div class="verdict"><span class="math"><i>p</i><sub><i>T</i></sub></span> = support for the <span class="by-source" data-static="static" data-current="current">current</span> box</div>
+          </div>
+          <div class="chan student">
+            <div class="ch-title">Student</div>
+            <div class="verdict" style="margin-top:0"><span class="math"><i>r</i><sub><i>S</i></sub></span> = mean evidence in the box</div>
+          </div>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></div>
+
+        <div class="stage wide">
+          <div class="stage-h"><span class="step">4</span>Distillation</div>
+          <p class="check-rule">Pull <span class="math"><i>r</i><sub><i>S</i></sub></span> toward <span class="math"><i>p</i><sub><i>T</i></sub></span></p>
+          <div class="swap">
+            <div class="outcome cur is-current">
+              <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>
+              <strong>Feedback stays current</strong>
+              <span>The teacher checks the regions the student emphasizes now.</span>
+            </div>
+            <div class="outcome sta is-static">
+              <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+              <strong>Feedback can go out of date</strong>
+              <span>The fixed boxes may miss the regions the student emphasizes now.</span>
+            </div>
+          </div>
         </div>
       </div>
-      <p class="provenance">The overview figure of the paper, shown one part at a time. Maps and boxes are schematic;
-        radiograph from <span class="nw">ChestX-ray14</span> <a class="cite" href="#ref-3">[3]</a>. Use the arrow keys on the step buttons; click
-        the figure to enlarge it.</p>
+
+      <div class="agg">
+        <div class="agg-l">Held-out test, box level<span><span class="nw">PadChest-GR</span>, mean of five seeds</span></div>
+        <div>
+          <div class="gauge" role="img" aria-label="Micro-gF1 on a scale from 0 to 0.4: static proposals 0.302, current proposals 0.338."><i><span data-static="0.302" data-current="0.338">0.338</span></i><u></u></div>
+          <div class="gauge-ends"><span>0</span><span>micro-gF1; dashed line: static proposals</span><span>0.4</span></div>
+        </div>
+        <div class="agg-r">micro-gF1 = <b data-static="0.302" data-current="0.338">0.338</b><span data-static="reference (C2)" data-current="gain 0.036 [0.022, 0.049]">gain 0.036 [0.022, 0.049]</span></div>
+      </div>
+      <p class="provenance">The bar is the measured test result. The evidence and the boxes are schematic, one of four proposals is
+        drawn, and the evidence is kept the same in both views. The radiograph is a public <span class="nw">ChestX-ray14</span> image
+        <a class="cite" href="#ref-3">[3]</a> from the paper’s overview figure.</p>
+      <p class="sr-only" id="source-status" aria-live="polite"></p>
     </div>
   </section>
 
@@ -431,347 +579,377 @@
     </section>
 
     <!-- ============================================================ motivation -->
-    <section class="reveal" id="motivation" aria-labelledby="motivation-h">
-      <h2 id="motivation-h">Motivation</h2>
-      <p class="takeaway">Which regions should a report-aware teacher check to train an image-only student?</p>
-      <p class="prose">The report does not yet exist when an image is first read. Report-aware models need text at inference
-        or have billions of parameters; compact image-only models rarely get enough box supervision.</p>
+    <section class="reveal" aria-labelledby="motivation">
+      <h2 id="motivation">Motivation</h2>
       <div class="argument">
         <div class="arg"><p>A report-aware teacher can <b>check where a finding is</b><span class="sr-only">, so</span></p><span class="then" aria-hidden="true">→</span><p>An <span class="nw">image-only</span> student <b>learns to localize it</b></p></div>
         <div class="arg catch"><p>But the student’s evidence <b>changes during training</b><span class="sr-only">, so</span></p><span class="then" aria-hidden="true">→</span><p>Fixed proposals <b>may no longer match it</b></p></div>
       </div>
-
-      <div class="risk" role="group" aria-labelledby="risk-h">
-        <h3 class="tab" id="risk-h">Fixed proposals can go out of date</h3>
-        <div class="stale" id="stale" role="img" aria-label="Schematic. At warm-up the fixed box sits on the student’s evidence. Later the evidence has changed: the fixed box misses it and a current box covers it."></div>
-        <p class="center">Schematic. The student’s evidence changes while it trains, so boxes fixed at warm-up may miss the
-          regions it now emphasizes.</p>
-      </div>
-
+      <p class="prose">Boxes are scarce: <span class="nw">PadChest-GR</span> has radiologist boxes for 4,555 studies
+        <a class="cite" href="#ref-2">[2]</a>, and most training samples have labels and reports but no boxes.</p>
       <p class="goal"><b>Goal:</b> use the report during training only; predict diseases and boxes from the image alone.</p>
       <div class="prose">
         <h3>Contributions</h3>
         <ol>
-          <li>Adaptive privileged verification: independent support targets directly modify the evidence maps used for
-            image-only diagnosis and grounding.</li>
-          <li>Paired controls that separate adaptive feedback from query exposure, recency, scorer type, dense proposal
-            coverage and cached teacher-generated boxes, with the teacher cost of each.</li>
-          <li>A patient-disjoint held-out evaluation with box-level grounded F1 on <span class="nw">PadChest-GR</span>
-            <a class="cite" href="#ref-2">[2]</a>, five paired seeds and patient-level bootstrap intervals, plus a
-            secondary evaluation on <span class="nw">ChestX-ray14</span> boxes <a class="cite" href="#ref-3">[3]</a>.</li>
+          <li>Adaptive privileged verification: teacher support scores directly modify the student’s evidence maps.</li>
+          <li>Paired controls for query exposure, recency, scorer type, dense coverage and cached teacher-generated boxes.</li>
+          <li>Patient-disjoint held-out evaluation with five paired seeds, plus a secondary test set.</li>
         </ol>
       </div>
-    </section>
-
-    <!-- ============================================================ key insight -->
-    <section class="reveal" id="insight" aria-labelledby="insight-h">
-      <h2 id="insight-h">Key Insight</h2>
-      <p class="takeaway"><b>Let the teacher check what the student proposes now.</b></p>
-      <div class="panel" id="dyn-panel">
-        <div class="panel-grid">
-          <div>
-            <div class="chart" id="dyn-chart">
-              <svg role="img" aria-label="Validation micro-gF1 across proposal refreshes 0 to 10. Static supervision levels off after about two refreshes near 0.28; current proposals rise to about 0.31; lagged proposals follow about two refreshes behind; without a teacher the curve stays near 0.27."></svg>
-              <div class="tip" hidden></div>
-            </div>
-            <details class="data"><summary>Values as a table</summary><div class="tbl" data-table="dyn"></div></details>
-          </div>
-          <div>
-            <h3>Move through Stage C</h3>
-            <div class="readout"><b data-out="t">5</b><span data-out="upd">refresh index, after 6,000 updates</span></div>
-            <input type="range" min="0" max="10" step="1" value="5" data-in="t" aria-label="Refresh index, 0 to 10">
-            <div class="scale-ends"><span>0 (warm-up)</span><span>10 (end)</span></div>
-            <ul class="rlist wide" data-out="rows"></ul>
-            <p class="zone" data-out="dyn-zone" aria-live="polite"></p>
-          </div>
-        </div>
-      </div>
-      <p class="caption"><b>Validation micro-gF1 across refreshes</b> (grounding-val, mean ± SD over seeds).
-        <span class="t-sta">Static</span> supervision levels off after about two refreshes, while
-        <span class="t-cur">current</span> and <span class="t-lag">lagged</span> proposals keep improving, with lagged about
-        two refreshes behind.</p>
     </section>
 
     <!-- ============================================================ method -->
     <section class="reveal" id="method" aria-labelledby="method-h">
       <h2 id="method-h">Methodology</h2>
-      <div class="split">
-        <div>
-          <h3 style="margin-top:0">Shared evidence</h3>
-          <p>The map of class <i>c</i> is thresholded into boxes and pooled (log-sum-exp) into the disease probability:</p>
+      <figure>
+        <a class="zoom" href="static/images/architecture.jpg"><img src="static/images/architecture.jpg" width="3200" height="1492" loading="lazy"
+          alt="Overview diagram. An image encoder and a spatial adapter turn the radiograph into one evidence map per class. Pooling the maps gives disease probabilities; thresholding them gives boxes. In training only, a switch takes proposals from the current student or from the warm-up checkpoint, a frozen multimodal teacher scores each box with the report and the class, and the support scores supervise the box-pooled scores of the student."></a>
+        <figcaption><b>APED-CXR.</b> An EfficientNet-B3 <a class="cite" href="#ref-5">[5]</a> student predicts diseases and
+          boxes from one evidence map per class. In training, a frozen teacher, MedGemma 1.5 4B
+          <a class="cite" href="#ref-4">[4]</a>, scores the student’s proposals; the switch takes them
+          from the <span class="t-cur">current</span> student <i>S</i><sub><i>t</i></sub> or the <span class="t-sta">static</span>
+          warm-up checkpoint <i>S</i><sub>0</sub>. Only the top row runs at test time. Maps and boxes are schematic. Click to
+          enlarge.</figcaption>
+      </figure>
+      <h3>Evidence, scores and loss</h3>
+      <div class="eqs">
+        <div class="eqbox">
+          <h4>Shared evidence</h4>
           <div class="eq" role="math" aria-label="H c equals sigma of A c; y hat c equals sigma of the log-sum-exp over u, v of A c of u, v">
-            <span><i>H</i><sub><i>c</i></sub> = <i>σ</i>(<i>A</i><sub><i>c</i></sub>),</span>&ensp;
+            <span><i>H</i><sub><i>c</i></sub> = <i>σ</i>(<i>A</i><sub><i>c</i></sub>)</span>
             <span><i>ŷ</i><sub><i>c</i></sub> = <i>σ</i>(LSE<sub><i>u</i>,<i>v</i></sub> <i>A</i><sub><i>c</i></sub>(<i>u</i>,<i>v</i>))</span>
           </div>
-          <p class="small">There is no separate classifier, so spatial supervision also affects the diagnostic output.</p>
-          <h3>Student score</h3>
-          <p>Each positive image–class pair gets <i>K</i> = 4 proposals: the top three regions of the map and one
-            exploration box. The mean evidence inside proposal <i>j</i> is</p>
-          <div class="eq" role="math" aria-label="r S of j equals sigma of the mean of A c over the cells u, v in B j">
-            <span><i>r</i><sub><i>S</i></sub><sup>(<i>j</i>)</sup> = <i>σ</i>(mean<sub>(<i>u</i>,<i>v</i>) in <i>B</i><sub><i>j</i></sub></sub> <i>A</i><sub><i>c</i></sub>(<i>u</i>,<i>v</i>))</span>
-          </div>
+          <p class="note">The map of class <i>c</i> gives both the boxes and the disease probability, so spatial supervision also
+            affects the diagnostic output.</p>
         </div>
-        <div>
-          <h3 style="margin-top:0">Teacher support</h3>
-          <p>Is the box sufficiently localized to capture one visible occurrence of the finding? The log-likelihoods of yes
-            and no give</p>
+        <div class="eqbox">
+          <h4>Teacher support</h4>
           <div class="eq" role="math" aria-label="p T of j equals sigma of, l yes minus l no, over T">
             <span><i>p</i><sub><i>T</i></sub><sup>(<i>j</i>)</sup> = <i>σ</i>((<i>ℓ</i><sub>yes</sub> − <i>ℓ</i><sub>no</sub>) / <i>T</i>)</span>
           </div>
-          <p class="small">The temperature <i>T</i> is fitted on development data. Each box is scored on its own, so a set of
-            bad proposals can get low support overall.</p>
-          <h3>Training loss</h3>
-          <p>The privileged term pulls the student score toward the teacher support, averaged over proposals, then
-            pairs:</p>
+          <p class="note">Log-likelihoods of the answers yes and no; <i>T</i> is fitted on development data. Each box is scored on its
+            own, so a set of bad proposals can get low support overall.</p>
+        </div>
+        <div class="eqbox">
+          <h4>Student score</h4>
+          <div class="eq" role="math" aria-label="r S of j equals sigma of the mean of A c over the cells u, v in B j">
+            <span><i>r</i><sub><i>S</i></sub><sup>(<i>j</i>)</sup> = <i>σ</i>(mean<sub>(<i>u</i>,<i>v</i>) in <i>B</i><sub><i>j</i></sub></sub> <i>A</i><sub><i>c</i></sub>(<i>u</i>,<i>v</i>))</span>
+          </div>
+          <p class="note">Mean evidence inside proposal <i>j</i>. Each positive image–class pair has <i>K</i> = 4 proposals: the top
+            three regions of the map and one exploration box.</p>
+        </div>
+        <div class="eqbox">
+          <h4>Training loss</h4>
           <div class="eq" role="math" aria-label="L equals L cls plus beta L box plus gamma L priv; L priv is the average binary cross-entropy between r S of j and p T of j">
-            <span><i>L</i> = <i>L</i><sub>cls</sub> + <i>β</i> <i>L</i><sub>box</sub> + <i>γ</i> <i>L</i><sub>priv</sub>,</span>&ensp;
+            <span><i>L</i> = <i>L</i><sub>cls</sub> + <i>β</i> <i>L</i><sub>box</sub> + <i>γ</i> <i>L</i><sub>priv</sub></span>
             <span><i>L</i><sub>priv</sub> = avg BCE(<i>r</i><sub><i>S</i></sub><sup>(<i>j</i>)</sup>, <i>p</i><sub><i>T</i></sub><sup>(<i>j</i>)</sup>)</span>
           </div>
+          <p class="note">The privileged term pulls the student score toward the teacher support, averaged over proposals, then
+            pairs.</p>
         </div>
       </div>
+      <h3>Training stages</h3>
+      <div class="tbl" style="max-width:700px">
+        <table>
+          <thead><tr><th>Stage</th><th>Supervision</th><th class="num">Updates</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>diagnostic labels</td><td class="num">40,000</td></tr>
+            <tr><td>B</td><td>+ manual boxes; gives the warm-up checkpoint <i>S</i><sub>0</sub></td><td class="num">6,000</td></tr>
+            <tr><td>C</td><td>+ teacher support; proposals can be refreshed every 1,200 updates</td><td class="num">12,000</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="prose"><span class="lead">Paired branches.</span> The current and the static branch start Stage C from the same
+        <i>S</i><sub>0</sub> and share images, sampling order, loss weights and update budget, so only the proposal source
+        differs.</p>
+    </section>
 
-      <div class="box" style="margin-top:20px">
-        <h3>Training and proposal schedules</h3>
-        <div class="stages">
-          <div><b>Stage A</b>diagnostic labels<br>40,000 updates</div><span aria-hidden="true">→</span>
-          <div><b>Stage B</b>+ manual boxes<br>6,000 updates</div><span aria-hidden="true">→</span>
-          <div><b>Stage C</b>+ teacher scores<br>12,000 updates</div>
+    <!-- ============================================================ proposal sources -->
+    <section class="reveal" id="sources" aria-labelledby="sources-h">
+      <h2 id="sources-h">Proposal Sources</h2>
+      <div class="toggle-row">
+        <div class="source-toggle" role="group" aria-label="Proposal source">
+          <button type="button" data-set-source="current" aria-pressed="true"><i class="dot cur"></i>Current</button>
+          <button type="button" data-set-source="static" aria-pressed="false"><i class="dot sta"></i>Static</button>
         </div>
-        <p>In Stage C, the teacher scores proposals of a student checkpoint. The branches differ in how recent it is:</p>
-        <div class="tbl"><table class="lanes" id="lanes"></table></div>
-        <p style="margin-bottom:0"><i>S</i><sub>0</sub>: warm-up checkpoint. <i>S</i><sub><i>t</i></sub>: student at
-          refresh <i>t</i>, every 1,200 updates. Images, sampling order, loss weights and update budget are shared, so only
-          the proposal source differs.</p>
+        <span class="hint">Test micro-gF1 by who proposes the boxes and whether they are refreshed.</span>
+      </div>
+      <div class="split" style="align-items:center">
+        <div class="tax" role="table" aria-label="Boxes checked by the teacher: from the student or not, fixed or refreshed, with the test micro-gF1 of each branch">
+          <div role="row" style="display:contents">
+            <div role="columnheader"></div>
+            <div class="colh" role="columnheader">Fixed</div>
+            <div class="colh" role="columnheader">Refreshed</div>
+          </div>
+          <div role="row" style="display:contents">
+            <div class="rowh" role="rowheader">From the student</div>
+            <div class="cell sta" role="cell"><span class="code">C2</span><span class="name">Warm-up proposals</span><span class="note2">scored once</span>
+              <span class="share"><b>0.302</b><span class="meter" style="color:var(--sta)"><i style="--v:.302"></i></span></span></div>
+            <div class="cell cur" role="cell"><span class="code">Full</span><span class="name">Current proposals</span><span class="note2">scored at each refresh</span>
+              <span class="share"><b>0.338</b><span class="meter" style="color:var(--cur)"><i style="--v:.338"></i></span></span></div>
+          </div>
+          <div role="row" style="display:contents">
+            <div class="rowh" role="rowheader">Not from the student</div>
+            <div class="cell other" role="cell"><span class="code">C5, C8</span>
+              <span class="share two"><b>0.308</b> dense bank<span class="meter" style="color:var(--navy)"><i style="--v:.308"></i></span></span>
+              <span class="share two"><b>0.310</b> generated<span class="meter" style="color:var(--navy)"><i style="--v:.31"></i></span></span></div>
+            <div class="cell other" role="cell"><span class="code">C3</span><span class="name">Random boxes</span><span class="note2">same number and size</span>
+              <span class="share"><b>0.311</b><span class="meter" style="color:var(--navy)"><i style="--v:.311"></i></span></span></div>
+          </div>
+        </div>
+        <div>
+          <p>At refresh <i>t</i>, the teacher checks boxes that come from student checkpoint</p>
+          <div class="eq" aria-live="off"><span><i>S</i><sub><i>τ</i></sub>, &ensp;<i>τ</i> = <b class="by-source tau" data-static="0" data-current="t">t</b></span></div>
+          <div class="swap" style="margin-bottom:14px">
+            <div class="seq is-current"><span><i>S</i><sub>0</sub></span><span>→</span><span><i>S</i><sub>1</sub></span><span>→</span><span><i>S</i><sub>2</sub></span><span>→</span><span><i>S</i><sub>3</sub></span><span>→ …</span></div>
+            <div class="seq is-static"><span><i>S</i><sub>0</sub></span><span>→</span><span><i>S</i><sub>0</sub></span><span>→</span><span><i>S</i><sub>0</sub></span><span>→</span><span><i>S</i><sub>0</sub></span><span>→ …</span></div>
+          </div>
+          <p class="rcalc" style="text-align:left">With <b class="by-source" data-static="static" data-current="current">current</b> proposals, the student reaches
+            a macro-gF1 of <b class="by-source" data-static="0.215" data-current="0.253">0.253</b> at a diagnostic AUC of
+            <b class="by-source" data-static="0.813" data-current="0.815">0.815</b>;
+            <b class="by-source" data-static="7.4%" data-current="6.1%">6.1%</b> of its positive predictions come without any box.</p>
+          <p style="margin-top:14px"><span class="lead">Two more controls</span> also use the student’s proposals.
+            <span class="t-lag">C7</span> takes them from two refreshes earlier (recency); C6 scores current ones with report rules
+            instead of the teacher (scorer type).</p>
+        </div>
       </div>
     </section>
 
     <!-- ============================================================ setup -->
     <section class="reveal" aria-labelledby="setup">
       <h2 id="setup">Experimental Setup</h2>
-      <div class="split">
-        <div>
-          <h3 style="margin-top:0">Patient-disjoint data</h3>
-          <div class="tbl">
-            <table class="tight">
-              <thead><tr><th>Data</th><th class="n">Size</th><th class="n">Role</th></tr></thead>
-              <tbody>
-                <tr><td>PadChest <a class="cite" href="#ref-1">[1]</a></td><td class="n">40,000 images</td><td class="n w">teacher distillation</td></tr>
-                <tr class="sep"><td><span class="nw">PadChest-GR</span> <a class="cite" href="#ref-2">[2]</a></td><td class="n">3,185 studies</td><td class="n w">training with manual boxes</td></tr>
-                <tr><td></td><td class="n">455 studies</td><td class="n w">validation (grounding-val)</td></tr>
-                <tr><td></td><td class="n">915 studies</td><td class="n w">held-out test</td></tr>
-                <tr class="sep"><td><span class="nw">ChestX-ray14</span> <a class="cite" href="#ref-3">[3]</a></td><td class="n">550 images</td><td class="n w">secondary test</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="small">The teacher works on PadChest images with reports and at least one target finding; no boxes are
-            needed there.</p>
-        </div>
-        <div>
-          <h3 style="margin-top:0">Findings, metric and statistics</h3>
-          <dl class="setup">
-            <dt>Findings</dt><dd>atelectasis (ATL), cardiomegaly (CMG), consolidation (CON), edema (EDM), pleural effusion (EFF), pneumothorax (PTX)</dd>
-            <dt>Metric</dt><dd>micro-gF1, the grounded F1 over single boxes: same class and IoU ≥ 0.5</dd>
-            <dt>Test pairs</dt><dd>341 positive with 402 boxes; 1,691 negative, where every box is an error</dd>
-            <dt>Seeds</dt><dd>five paired seeds (C1, C2, Full), three for the other controls</dd>
-            <dt>Intervals</dt><dd>95% CIs of paired differences, 2,000 patient-level bootstraps</dd>
-          </dl>
-        </div>
+      <div class="tbl" style="max-width:660px">
+        <table>
+          <caption><b>Datasets,</b> with no patient in more than one partition.</caption>
+          <thead><tr><th>Dataset</th><th class="num">Size</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td>PadChest <a class="cite" href="#ref-1">[1]</a></td><td class="num">40,000 images</td><td>teacher distillation</td></tr>
+            <tr class="sep"><td><span class="nw">PadChest-GR</span> <a class="cite" href="#ref-2">[2]</a></td><td class="num">3,185 studies</td><td>training with manual boxes</td></tr>
+            <tr><td></td><td class="num">455 studies</td><td>validation (grounding-val)</td></tr>
+            <tr><td></td><td class="num">915 studies</td><td>held-out test</td></tr>
+            <tr class="sep"><td><span class="nw">ChestX-ray14</span> <a class="cite" href="#ref-3">[3]</a></td><td class="num">550 images</td><td>secondary test</td></tr>
+          </tbody>
+        </table>
       </div>
+      <dl class="setup">
+        <dt>Findings</dt><dd>atelectasis (ATL), cardiomegaly (CMG), consolidation (CON), edema (EDM), pleural effusion (EFF), pneumothorax (PTX)</dd>
+        <dt>Metric</dt><dd>micro-gF1, the grounded F1 over single boxes: same class and IoU ≥ 0.5</dd>
+        <dt>Test pairs</dt><dd>341 positive with 402 boxes; 1,691 negative, where every box is an error</dd>
+        <dt>Statistics</dt><dd>five paired seeds (C1, C2, Full), three otherwise; 95% CIs, 2,000 patient-level bootstraps</dd>
+      </dl>
     </section>
 
     <!-- ============================================================ teacher -->
     <section class="reveal" id="teacher" aria-labelledby="teacher-h">
       <h2 id="teacher-h">Teacher Verification</h2>
-      <p class="takeaway"><b>Image and report together rank proposals best.</b></p>
-      <div class="split wide-left">
-        <div>
-          <div class="tbl">
-            <table class="tight">
-              <thead><tr><th>Teacher input</th><th class="c">AUROC (↑)</th><th class="c">Top-1 (↑)</th><th class="c">IoU corr. (↑)</th><th class="c">All-bad (↓)</th><th class="n">ms</th></tr></thead>
-              <tbody>
-                <tr><td>Image only</td><td class="c">0.716</td><td class="c">0.46</td><td class="c">0.37</td><td class="c">0.41</td><td class="n">318</td></tr>
-                <tr><td>Report only</td><td class="c">0.689</td><td class="c">0.43</td><td class="c">0.31</td><td class="c">0.46</td><td class="n">86</td></tr>
-                <tr><td>Report rules</td><td class="c">0.664</td><td class="c">0.40</td><td class="c">0.28</td><td class="c">0.38</td><td class="n">&lt;1</td></tr>
-                <tr><td>Generation</td><td class="c">0.652</td><td class="c">0.39</td><td class="c">0.30</td><td class="c good">0.19</td><td class="n">1,380</td></tr>
-                <tr class="sep"><td>Image + report</td><td class="c good">0.781</td><td class="c good">0.55</td><td class="c good">0.46</td><td class="c">0.27</td><td class="n">333</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="tnote">Scoring proposals on grounding-val. Green: best in column. AUROC: acceptable (IoU ≥ 0.5) vs. other
-            proposals. Top-1: the best-scored one is acceptable. IoU corr.: Spearman. All-bad: mean support if none is
-            acceptable. ms: per image–class pair.</p>
-        </div>
-        <div>
-          <p><span class="lead">The teacher responds to box location.</span> Moving a box to an incorrect location, with the same
-            report, lowers its score by 0.24 on average.</p>
-          <p><span class="lead">Why not rules or generation?</span> Report rules cover only 58% of pairs, and generation
-            ranks proposals less accurately. All teacher branches therefore use image and report.</p>
-        </div>
-      </div>
-
-      <h3>Controls: what could explain the gain?</h3>
-      <div class="tbl">
-        <table>
-          <thead><tr><th>ID</th><th>Tests</th><th>What changes</th><th>Question</th></tr></thead>
+      <div class="tbl" style="max-width:780px">
+        <table class="tight">
+          <caption><b>Scoring the student’s proposals</b> on grounding-val.</caption>
+          <thead><tr><th>Teacher input</th><th class="num">AUROC (↑)</th><th class="num">Top-1 (↑)</th><th class="num">IoU corr. (↑)</th><th class="num">All-bad (↓)</th><th class="num">ms per pair</th></tr></thead>
           <tbody>
-            <tr><td>C3</td><td>Query exposure</td><td class="w">random boxes, same number and size</td><td class="w">Do more teacher queries suffice?</td></tr>
-            <tr><td>C5</td><td>Coverage</td><td class="w">dense bank of 32 boxes, scored once</td><td class="w">Does denser coverage suffice?</td></tr>
-            <tr><td>C6</td><td>Scorer type</td><td class="w">report rules instead of the teacher</td><td class="w">Is the multimodal teacher needed?</td></tr>
-            <tr><td>C7</td><td>Recency</td><td class="w">proposals two refreshes old</td><td class="w">Must proposals be recent?</td></tr>
-            <tr><td>C8</td><td>Generation</td><td class="w">boxes generated once by the teacher</td><td class="w">Can the teacher draw the boxes itself?</td></tr>
+            <tr><td>Image only</td><td class="num">0.716</td><td class="num">0.46</td><td class="num">0.37</td><td class="num">0.41</td><td class="num">318</td></tr>
+            <tr><td>Report only</td><td class="num">0.689</td><td class="num">0.43</td><td class="num">0.31</td><td class="num">0.46</td><td class="num">86</td></tr>
+            <tr><td>Report rules</td><td class="num">0.664</td><td class="num">0.40</td><td class="num">0.28</td><td class="num">0.38</td><td class="num">&lt;1</td></tr>
+            <tr><td>Generation</td><td class="num">0.652</td><td class="num">0.39</td><td class="num">0.30</td><td class="num good">0.19</td><td class="num">1,380</td></tr>
+            <tr class="sep"><td>Image + report</td><td class="num good">0.781</td><td class="num good">0.55</td><td class="num good">0.46</td><td class="num">0.27</td><td class="num">333</td></tr>
           </tbody>
         </table>
+      </div>
+      <p class="small muted" style="max-width:780px">Green: best in column. AUROC: acceptable (IoU ≥ 0.5) vs. other proposals. Top-1:
+        the best-scored one is acceptable. IoU corr.: Spearman. All-bad: mean support if none is acceptable.</p>
+      <p class="prose"><span class="lead">The teacher responds to box location.</span> Moving a box to an incorrect location, with
+        the same report, lowers its score by 0.24 on average.</p>
+      <p class="prose"><span class="lead">Why not rules or generation?</span> Report rules cover only 58% of pairs, and generation
+        ranks proposals less accurately.</p>
+      <p class="takeaway">Image and report together rank proposals best, so all teacher branches use both.</p>
+    </section>
+
+    <!-- ============================================================ recency -->
+    <section class="reveal" id="recency" aria-labelledby="recency-h">
+      <h2 id="recency-h">Effect of Proposal Recency</h2>
+      <div class="explorer" id="recency-explorer" style="margin-top:0">
+        <div class="plotwrap">
+          <div class="chart" id="dyn-chart">
+            <svg role="img" aria-label="Validation micro-gF1 across proposal refreshes 0 to 10. Static supervision levels off after about two refreshes near 0.28; current proposals rise to about 0.31; lagged proposals follow about two refreshes behind; without a teacher the curve stays near 0.27."></svg>
+            <div class="tip" hidden></div>
+          </div>
+        </div>
+        <div>
+          <h3>Refresh index in Stage C</h3>
+          <div class="readout"><b data-out="t">5</b><span data-out="upd">after 6,000 updates</span></div>
+          <input type="range" min="0" max="10" step="1" value="5" data-in="t" aria-label="Refresh index, 0 to 10">
+          <div class="scale-ends"><span>0 (warm-up)</span><span>10 (end)</span></div>
+          <ul class="rows" data-out="rows"></ul>
+          <p class="zone" data-out="dyn-zone" aria-live="polite"></p>
+          <div class="source-toggle" role="group" aria-label="Branch to highlight">
+            <button type="button" data-set-source="current" aria-pressed="true"><i class="dot cur"></i>Current (Full)</button>
+            <button type="button" data-set-source="static" aria-pressed="false"><i class="dot sta"></i>Static (C2)</button>
+          </div>
+        </div>
+      </div>
+      <p class="caption"><b>Validation micro-gF1 across refreshes</b> (grounding-val, mean ± SD over seeds).
+        <span class="t-sta">Static</span> supervision levels off after about two refreshes, while <span class="t-cur">current</span>
+        and <span class="t-lag">lagged</span> proposals keep improving, with lagged about two refreshes behind. Values read from
+        the paper’s figure.</p>
+      <div class="sr-only" data-table="dyn"></div>
+
+      <div class="split" style="margin-top:26px">
+        <div class="tbl">
+          <table>
+            <caption><b>Proposal age</b> and held-out test result.</caption>
+            <thead><tr><th>Proposals</th><th class="num">Micro-gF1 (↑)</th></tr></thead>
+            <tbody>
+              <tr><td><span class="t-sta">fixed at warm-up (C2)</span></td><td class="num">0.302</td></tr>
+              <tr><td><span class="t-lag">two refreshes old (C7)</span></td><td class="num">0.322</td></tr>
+              <tr><td><span class="t-cur">current (Full)</span></td><td class="num good">0.338</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="align-self:center"><span class="lead">Recency contributes.</span> Lagged proposals recover part of the gain over
+          static ones: +0.018 [−0.001, 0.036], against +0.036 [0.022, 0.049] for current ones.</p>
       </div>
     </section>
 
     <!-- ============================================================ results -->
     <section class="reveal" id="results" aria-labelledby="results-h">
       <h2 id="results-h">Results: Grounding on Held-Out <span class="nw">PadChest-GR</span></h2>
-      <div class="tbl">
-        <table>
-          <thead><tr><th>ID</th><th>Proposals or supervision</th><th class="c">Micro-gF1 (↑)</th><th class="n">Gain over C2 [95% CI]</th><th class="c">Macro-gF1 (↑)</th><th class="c">AUC (↑)</th><th class="n">Teacher GPU-h</th></tr></thead>
+      <figure style="max-width:780px">
+        <div class="chart" id="main-chart">
+          <svg role="img" aria-label="Gain in micro-gF1 over static supervision with 95% intervals. Only current proposals have an interval above zero, 0.036 from 0.022 to 0.049; lagged proposals gain 0.018, from minus 0.001 to 0.036; the other controls stay near zero and manual boxes only are below zero."></svg>
+          <div class="tip" hidden></div>
+        </div>
+        <figcaption><b>Gain over static proposals</b> (C2, dashed line), 95% CI. Only
+          <span class="t-cur">current</span> proposals exclude zero on the positive side.</figcaption>
+      </figure>
+      <div class="tbl" style="max-width:780px; margin-top:24px">
+        <table class="tight">
+          <caption><b>All branches,</b> held-out test.</caption>
+          <thead><tr><th>ID</th><th>Boxes or labels used</th><th class="num">Micro-gF1 (↑)</th><th class="num">Gain over C2</th><th class="num">Macro-gF1 (↑)</th><th class="num">AUC (↑)</th></tr></thead>
           <tbody id="main-rows"></tbody>
         </table>
       </div>
-      <p class="tnote">Green: best in column. Gain: paired difference in micro-gF1 over common seeds. Mean ± SD over five seeds
-        (C1, C2, Full) or three. All rows except C0 also use manual boxes. AUC: diagnostic macro-AUC. GPU-h: teacher
-        GPU-hours per seed.</p>
-      <p class="takeaway center" style="margin-top:20px">Current proposals raise micro-gF1 from 0.302 to <b>0.338</b>, a gain
-        of <b>0.036</b> [0.022, 0.049], positive in all five seeds.</p>
+      <p class="small muted" style="max-width:780px">Green: best in column. Mean ± SD over five seeds (C1, C2, Full) or three. Gain:
+        paired difference over common seeds, 95% CI in brackets. All rows except C0 also use manual boxes. AUC: diagnostic
+        macro-AUC.</p>
+      <p class="takeaway">Current proposals raise micro-gF1 from 0.302 to <b class="t-cur">0.338</b>, a gain that is positive in all five
+        seeds.</p>
+    </section>
 
-      <div class="panel" id="main-panel">
-        <div class="toggle-row">
-          <div class="seg-toggle" role="group" aria-label="Quantity shown in the chart">
-            <button type="button" data-metric="gain" aria-pressed="true">Gain over C2</button>
-            <button type="button" data-metric="micro" aria-pressed="false">Micro-gF1</button>
-            <button type="button" data-metric="macro" aria-pressed="false">Macro-gF1</button>
-            <button type="button" data-metric="auc" aria-pressed="false">Diagnostic AUC</button>
+    <!-- ============================================================ gains per finding and cost -->
+    <section class="reveal" id="gains" aria-labelledby="gains-h">
+      <h2 id="gains-h">Gains per Finding and Cost</h2>
+      <figure>
+        <div class="figrow two" style="align-items:start">
+          <div>
+            <div class="legend">
+              <span><i class="sw" style="background:var(--non)"></i>No teacher (C1)</span>
+              <span><i class="sw" style="background:var(--sta)"></i>Static (C2)</span>
+              <span><i class="sw" style="background:var(--cur)"></i>Current (Full)</span>
+            </div>
+            <div class="chart" id="cls-chart">
+              <svg role="img" aria-label="Test gF1 per finding for no teacher, static and current proposals. Current proposals are highest for all six findings; the largest gains over no teacher are for atelectasis, consolidation and effusion."></svg>
+              <div class="tip" hidden></div>
+            </div>
+            <div class="sub"><b>Test gF1 per finding, mean ± SD.</b> The largest gains over C1 are for atelectasis, consolidation and
+              effusion. EDM and PTX are unstable: only 12 and 10 positive pairs.</div>
           </div>
-          <span class="hint">Hover or tap a row for its values.</span>
+          <div>
+            <div class="chart" id="cost-chart">
+              <svg role="img" aria-label="Bar chart of teacher GPU-hours per seed: C2 static 5.9, C8 generated 6.1, Full current 34.4, C7 lagged 35.6, C5 dense bank 47.4, C3 random 57.5."></svg>
+              <div class="tip" hidden></div>
+            </div>
+            <div class="sub"><b>Teacher GPU-hours per seed, in training.</b> Current proposals cost 5.8 times static ones, although 42%
+              of the queries are cache hits.</div>
+          </div>
         </div>
-        <div class="chart" id="main-chart">
-          <svg role="img" aria-label="Chart of the main results. Only current proposals have a gain over static supervision whose 95% interval excludes zero; lagged proposals recover part of it; the other controls stay near zero."></svg>
+        <div class="sr-only" data-table="cls"></div>
+        <div class="dumbbell" style="margin-top:30px" role="img"
+          aria-label="From static to current proposals: micro-gF1 0.302 to 0.338 and macro-gF1 0.215 to 0.253 on PadChest-GR; box recall 0.423 to 0.447 on ChestX-ray14.">
+          <div class="db-legend"><span><i class="ring"></i>static proposals</span><span><i class="fill"></i>current proposals</span></div>
+          <div class="db-row" style="--a:0.302; --b:0.338">
+            <div class="db-label">Micro-gF1<span class="nw">PadChest-GR</span></div>
+            <div class="db-track"><span class="db-line"></span><span class="db-dot before"><em>0.302</em></span><span class="db-dot after"><em>0.338</em></span></div>
+          </div>
+          <div class="db-row" style="--a:0.215; --b:0.253">
+            <div class="db-label">Macro-gF1<span class="nw">PadChest-GR</span></div>
+            <div class="db-track"><span class="db-line"></span><span class="db-dot before"><em>0.215</em></span><span class="db-dot after"><em>0.253</em></span></div>
+          </div>
+          <div class="db-row" style="--a:0.423; --b:0.447">
+            <div class="db-label">Box recall<span class="nw">ChestX-ray14</span></div>
+            <div class="db-track"><span class="db-line"></span><span class="db-dot before"><em>0.423</em></span><span class="db-dot after"><em>0.447</em></span></div>
+          </div>
+          <div class="db-axis">
+            <div></div>
+            <div class="db-ticks"><span style="left:0">0.1</span><span style="left:25%">0.2</span><span style="left:50%">0.3</span><span style="left:75%">0.4</span><span style="left:100%">0.5</span><em>test result</em></div>
+          </div>
+          <div class="sub"><b>From static to current proposals.</b> All three measures rise.</div>
+        </div>
+      </figure>
+
+      <h3 style="margin-top:34px">Cost at test time</h3>
+      <div class="split" style="align-items:center">
+        <div class="tbl">
+          <table>
+            <caption><b>Per image,</b> on one A100 with batch size 1.</caption>
+            <thead><tr><th></th><th class="num">MedGemma <a class="cite" href="#ref-4">[4]</a></th><th class="num"><span class="nw">APED-CXR</span></th></tr></thead>
+            <tbody>
+              <tr><td>Input</td><td class="num">image, class names</td><td class="num">image</td></tr>
+              <tr><td>Parameters (↓)</td><td class="num">4B</td><td class="num good">11.1M</td></tr>
+              <tr><td>GMACs (↓)</td><td class="num">–</td><td class="num">5.7</td></tr>
+              <tr><td>Latency (↓)</td><td class="num">1,910 ms</td><td class="num good">9.6 ms</td></tr>
+              <tr><td>Peak memory (↓)</td><td class="num">9.6 GB</td><td class="num good">0.38 GB</td></tr>
+              <tr class="sep"><td>Micro-gF1 (↑)</td><td class="num">0.189</td><td class="num good">0.338</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <p><span class="lead">Image-only student.</span> It is about 200 times faster than MedGemma, which here grounds zero-shot,
+            without the report or proposals.</p>
+          <p class="takeaway">The extra cost stays in training; more teacher time alone does not give the gain (C3, C5).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ secondary test set -->
+    <section class="reveal" id="secondary" aria-labelledby="secondary-h">
+      <h2 id="secondary-h">Secondary Test Set and Robustness</h2>
+      <figure>
+        <div class="chart" id="rob-chart" style="max-width:860px">
+          <svg role="img" aria-label="Paired differences with 95% intervals. Current minus static: common threshold plus 0.035, from 0.021 to 0.049; double-annotated subset plus 0.037, from 0.020 to 0.055; ChestX-ray14 box recall plus 0.024, from 0.011 to 0.038. Static minus manual boxes, ChestX-ray14 box recall: plus 0.007, from minus 0.005 to 0.019."></svg>
           <div class="tip" hidden></div>
         </div>
-        <p class="zone" style="min-height:3em" data-out="main-zone" aria-live="polite"></p>
-      </div>
-
-      <h3 style="margin-top:32px">Static or current proposals</h3>
-      <div class="toggle-row">
-        <div class="seg-toggle" role="group" aria-label="Proposal source">
-          <button type="button" data-source="static" aria-pressed="false"><svg class="ls" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#EB6834"/></svg>Static (C2)</button>
-          <button type="button" data-source="current" aria-pressed="true"><svg class="ls" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="#2A78D6"/></svg>Current (Full)</button>
-        </div>
-        <span class="hint">Switches the numbers below.</span>
-      </div>
-      <p class="swap prose" aria-live="polite">With <b data-static="fixed warm-up proposals" data-current="current proposals"></b>,
-        the student reaches a micro-gF1 of <b data-static="0.302" data-current="0.338"></b> and a macro-gF1 of
-        <b data-static="0.215" data-current="0.253"></b>, at a diagnostic AUC of <b data-static="0.813" data-current="0.815"></b>.
-        <b data-static="7.4%" data-current="6.1%"></b> of its positive predictions come without any box. On <span class="nw">ChestX-ray14</span>, its
-        box recall is <b data-static="0.423" data-current="0.447"></b>. Training needs
-        <b data-static="5.9" data-current="34.4"></b> teacher GPU-hours per seed.</p>
-
-      <h3 style="margin-top:32px">Per finding</h3>
-      <div class="split wide-left" style="align-items:center">
-        <figure>
-          <div class="legend">
-            <span><svg class="ls" width="13" height="13" aria-hidden="true"><rect width="13" height="13" fill="#8A8984"/></svg>No teacher (C1)</span>
-            <span><svg class="ls" width="13" height="13" aria-hidden="true"><rect width="13" height="13" fill="#EB6834"/></svg>Static (C2)</span>
-            <span><svg class="ls" width="13" height="13" aria-hidden="true"><rect width="13" height="13" fill="#2A78D6"/></svg>Current (Full)</span>
-          </div>
-          <div class="chart" id="cls-chart">
-            <svg role="img" aria-label="Test gF1 per finding for no teacher, static and current proposals. Current proposals are highest for all six findings; the largest gains over no teacher are for atelectasis, consolidation and effusion."></svg>
-            <div class="tip" hidden></div>
-          </div>
-          <figcaption><b>Test gF1 per class.</b> Mean ± SD over seeds.</figcaption>
-          <details class="data"><summary>Values as a table</summary><div class="tbl" data-table="cls"></div></details>
-        </figure>
-        <div>
-          <p><span class="lead">Largest gains</span> over C1: atelectasis, consolidation and effusion.</p>
-          <p><span class="lead">Cardiomegaly,</span> where C1 already performs best, changes less.</p>
-          <p><span class="lead">EDM and PTX</span> are unstable: only 12 and 10 positive pairs.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================================================ robustness -->
-    <section class="reveal" id="robustness" aria-labelledby="robustness-h">
-      <h2 id="robustness-h">Robustness and Secondary Test Set</h2>
-      <div class="chart" id="rob-chart">
-        <svg role="img" aria-label="Paired differences with 95% intervals. Common threshold plus 0.035, from 0.021 to 0.049; double-annotated subset plus 0.037, from 0.020 to 0.055; ChestX-ray14 box recall, current versus static plus 0.024, from 0.011 to 0.038; static versus manual boxes plus 0.007, from minus 0.005 to 0.019."></svg>
-        <div class="tip" hidden></div>
-      </div>
-      <p class="caption">Paired differences with 95% CIs. First two rows: current (Full) minus static (C2).</p>
-      <div class="split" style="margin-top:22px">
-        <div>
-          <p><span class="lead"><span class="nw">ChestX-ray14</span> <a class="cite" href="#ref-3">[3]</a>.</span> Box recall rises from 0.423 to
-            0.447 (577 boxes, four findings). The teacher was trained on this dataset, so this is a secondary check, not
-            independent validation.</p>
-        </div>
-        <div>
-          <p><span class="lead">Teacher vs. annotation feedback.</span> On the matched subset, scoring by overlap with
-            manual boxes (C4) gains 0.027 over C1 and the teacher 0.020. They are not separated: difference +0.007
-            [−0.009, 0.024].</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================================================ cost -->
-    <section class="reveal" id="cost" aria-labelledby="cost-h">
-      <h2 id="cost-h">Cost at Test Time and in Training</h2>
-      <div class="split">
-        <div>
-          <h3 style="margin-top:0">Test time, per image</h3>
-          <div class="tbl">
-            <table>
-              <thead><tr><th></th><th class="n">MedGemma</th><th class="n"><span class="nw">APED-CXR</span></th></tr></thead>
-              <tbody>
-                <tr><td>Input</td><td class="n">image, class names</td><td class="n">image</td></tr>
-                <tr><td>Parameters</td><td class="n">4B</td><td class="n">11.1M</td></tr>
-                <tr><td>GMACs</td><td class="n">–</td><td class="n">5.7</td></tr>
-                <tr><td>Latency</td><td class="n">1,910 ms</td><td class="n">9.6 ms</td></tr>
-                <tr><td>Peak memory</td><td class="n">9.6 GB</td><td class="n">0.38 GB</td></tr>
-                <tr class="sep"><td>Micro-gF1 (↑)</td><td class="n">0.189</td><td class="n">0.338</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p>One A100, batch size 1. MedGemma grounds zero-shot. The student is about 200 times faster.</p>
-        </div>
-        <div>
-          <h3 style="margin-top:0">Training, teacher GPU-hours per seed</h3>
-          <div class="chart" id="cost-chart">
-            <svg role="img" aria-label="Bar chart of teacher GPU-hours per seed: C2 static 5.9, C8 generated 6.1, Full current 34.4, C7 lagged 35.6, C5 dense bank 47.4, C3 random 57.5."></svg>
-            <div class="tip" hidden></div>
-          </div>
-          <p style="margin-top:12px">Current proposals cost 5.8 times static supervision, although 42% of queries are cache
-            hits.</p>
-        </div>
-      </div>
-      <p class="takeaway center" style="margin-top:14px">The extra cost stays in training; more teacher time alone does not
-        give the gain (C3, C5).</p>
+        <figcaption><b>Paired differences, 95% CI.</b> Micro-gF1 on <span class="nw">PadChest-GR</span>, box recall on
+          <span class="nw">ChestX-ray14</span>. <span class="t-cur">Current minus static</span> proposals: every interval lies above zero.
+          <span class="t-sta">Static proposals minus manual boxes only</span>: the interval includes zero.</figcaption>
+      </figure>
+      <p class="prose" style="margin-top:16px"><span class="lead">Not independent.</span> The teacher was trained on
+        <span class="nw">ChestX-ray14</span> <a class="cite" href="#ref-3">[3]</a>, so box recall there (577 boxes, four findings) is a
+        secondary check, not external validation.</p>
+      <p class="prose"><span class="lead">Teacher vs. annotation feedback.</span> On the matched subset, scoring by overlap with manual
+        boxes (C4) gains 0.027 over C1, the teacher 0.020; they are not separated (+0.007 [−0.009, 0.024]).</p>
     </section>
 
     <!-- ============================================================ conclusion -->
     <section class="reveal" aria-labelledby="conclusion">
       <h2 id="conclusion">Conclusion</h2>
-      <p class="takeaway"><b>Teacher feedback helps most on the student’s current proposals.</b></p>
-      <ul>
-        <li><b>Problem:</b> compact image-only models rarely get enough box supervision.</li>
-        <li><b>Method:</b> a report-aware teacher scores the student’s own proposals, during training only.</li>
-        <li><b>Mechanism:</b> other proposal sources and scorers stay near the static level; lagged proposals recover part of
-          the gain.</li>
-        <li><b>Result:</b> micro-gF1 <span class="nw">0.302 → 0.338</span> on held-out <span class="nw">PadChest-GR</span>, with diagnostic AUC
-          maintained.</li>
-        <li><b>Second dataset:</b> box recall <span class="nw">0.423 → 0.447</span> on <span class="nw">ChestX-ray14</span>.</li>
-      </ul>
-      <p class="prose"><span class="lead">Limitations.</span> The primary test set is from the training hospital. Labels are
-        mostly automatic, filled boxes are coarse targets, and IoU ≥ 0.5 does not establish clinical faithfulness. The
-        current branch also queries the teacher more often than static.</p>
-      <p class="prose"><span class="lead">Next.</span> Selective refreshing to cut teacher cost, and larger multi-institution
-        test sets.</p>
-      <div class="bib prose">
-        <button class="copy" type="button" data-copy="clone-code">Copy</button>
-        <pre><code id="clone-code">git clone https://github.com/Nishi-Kanta-Paul/APED-CXR</code></pre>
+      <div class="prose">
+        <p class="takeaway" style="font-weight:600; color:var(--navy)">Teacher feedback helps most on the student’s current proposals.</p>
+        <ul>
+          <li><b>Problem:</b> compact image-only models rarely get enough box supervision.</li>
+          <li><b>Method:</b> a report-aware teacher scores the student’s own proposals, during training only.</li>
+          <li><b>Mechanism:</b> other box sources and scorers stay near the static level; lagged proposals recover part of the
+            gain.</li>
+          <li><b>Result:</b> micro-gF1 <span class="nw">0.302 → 0.338</span> on held-out <span class="nw">PadChest-GR</span>, with
+            diagnostic AUC maintained.</li>
+          <li><b>Second dataset:</b> box recall <span class="nw">0.423 → 0.447</span> on <span class="nw">ChestX-ray14</span>.</li>
+        </ul>
+        <p><span class="lead">Limitations.</span> The primary test set is from the training hospital. Labels are mostly automatic,
+          filled boxes are coarse targets, and IoU ≥ 0.5 does not establish clinical faithfulness. The current branch also queries
+          the teacher more often than the static one.</p>
+        <div class="bib" style="margin-top:16px">
+          <button class="copy" type="button" data-copy="clone-code">Copy</button>
+          <pre><code id="clone-code">git clone https://github.com/Nishi-Kanta-Paul/APED-CXR</code></pre>
+        </div>
       </div>
     </section>
 
@@ -796,7 +974,8 @@
       <div class="bib">
         <button class="copy" type="button" data-copy="bibtex-code">Copy</button>
         <pre><code id="bibtex-code">@misc{shovo2026apedcxr,
-  title  = {APED-CXR: Adaptive Privileged Evidence Distillation for Chest X-Ray Grounding with Image-Only Inference},
+  title  = {APED-CXR: Adaptive Privileged Evidence Distillation for Chest X-Ray Grounding
+            with Image-Only Inference},
   author = {Shovo, Md Shihabul Islam and Paul, Nishi Kanta and Fayyad, Jamil},
   year   = {2026}
 }</code></pre>
@@ -817,14 +996,13 @@
     </section>
 
     <!-- ============================================================ acknowledgments -->
-    <section class="reveal" aria-labelledby="ack">
-      <h2 id="ack">Acknowledgments</h2>
-      <p class="ack">No funding was received for conducting this study. The authors have no relevant financial or
+    <section class="reveal" aria-labelledby="acknowledgments">
+      <h2 id="acknowledgments">Acknowledgments</h2>
+      <p class="small prose">No funding was received for conducting this study. The authors have no relevant financial or
         non-financial interests to disclose. We acknowledge the NIH Clinical Center as the provider of the <span class="nw">ChestX-ray14</span>
         data. ChatGPT (OpenAI) was used to assist with writing and Claude Opus 5.5 (Anthropic) to assist with coding; the
         authors reviewed and edited all AI-assisted output and take full responsibility for the content of this paper.</p>
-      <h3>Compliance with ethical standards</h3>
-      <p class="ack">PadChest <a class="cite" href="#ref-1">[1]</a> and <span class="nw">PadChest-GR</span> <a class="cite" href="#ref-2">[2]</a>
+      <p class="small prose"><span class="lead">Ethics.</span> PadChest <a class="cite" href="#ref-1">[1]</a> and <span class="nw">PadChest-GR</span> <a class="cite" href="#ref-2">[2]</a>
         were obtained from BIMCV under their research use agreements, and NIH <span class="nw">ChestX-ray14</span>
         <a class="cite" href="#ref-3">[3]</a> was downloaded from the
         <a href="https://nihcc.app.box.com/v/ChestXray-NIHCC">NIH site</a>. Ethical approval was not required for this
@@ -838,8 +1016,8 @@
 
 <footer>
   <div class="wrap">
-    <p><span class="nw">APED-CXR</span> · submitted to ISBI 2027</p>
-    <p>Curves and per-finding values are read from the paper’s vector figure.</p>
+    <p><span class="nw">APED-CXR</span> · submitted to ISBI 2027 ·
+      <a href="https://github.com/Nishi-Kanta-Paul/APED-CXR">Code on GitHub</a></p>
   </div>
 </footer>
 
@@ -923,29 +1101,6 @@
     rows.map((r) => `<tr>${r.map((v) => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const fillTable = (name, html) => { const el = document.querySelector(`[data-table="${name}"]`); if (el) el.innerHTML = html; };
 
-  /* ================================================================ overview: step through the figure */
-  {
-    const tabs = [...document.querySelectorAll('.steps [role="tab"]')];
-    const imgs = [...document.querySelectorAll('.stack img')];
-    const texts = [...document.querySelectorAll('.step-text > div')];
-    const panel = document.getElementById('step-panel');
-    const select = (k, focus) => {
-      tabs.forEach((t, i) => { t.setAttribute('aria-selected', String(i === k)); t.tabIndex = i === k ? 0 : -1; });
-      imgs.forEach((im, i) => im.classList.toggle('on', i === k));
-      texts.forEach((d, i) => d.classList.toggle('on', i === k));
-      panel.setAttribute('aria-labelledby', tabs[k].id);
-      if (focus) tabs[k].focus();
-    };
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => select(i, false));
-      t.addEventListener('keydown', (ev) => {
-        const n = tabs.length;
-        const to = { ArrowRight: (i + 1) % n, ArrowDown: (i + 1) % n, ArrowLeft: (i + n - 1) % n, ArrowUp: (i + n - 1) % n, Home: 0, End: n - 1 }[ev.key];
-        if (to !== undefined) { ev.preventDefault(); select(to, true); }
-      });
-    });
-  }
-
   /* ================================================================ data: the paper's tables, and the curves and per-class bars of its figure */
   const DATA = {"text": {"Full": "#1D5FB4", "C7": "#0B7550", "C2": "#B8430F", "C1": "#5F5E5A"}, "main": [["C0", "Image-level labels only", 0.14, 0.014, -0.165, -0.188, -0.144, 0.101, 0.812, 0], ["C1", "Manual boxes only", 0.284, 0.009, -0.017, -0.03, -0.004, 0.201, 0.809, 0], ["C2", "Fixed warm-up proposals", 0.302, 0.005, null, null, null, 0.215, 0.813, 5.9], ["C3", "Refreshed random boxes", 0.311, 0.022, 0.006, -0.01, 0.022, 0.223, 0.811, 57.5], ["C5", "Fixed dense bank", 0.308, 0.008, 0.004, -0.016, 0.022, 0.224, 0.813, 47.4], ["C6", "Report rules, no teacher", 0.311, 0.009, 0.006, -0.011, 0.023, 0.222, 0.81, 0], ["C8", "Teacher-generated boxes", 0.31, 0.008, 0.005, -0.012, 0.022, 0.221, 0.812, 6.1], ["C7", "Lagged proposals", 0.322, 0.022, 0.018, -0.001, 0.036, 0.24, 0.814, 35.6], ["Full", "Current proposals", 0.338, 0.018, 0.036, 0.022, 0.049, 0.253, 0.815, 34.4]], "curves": {"C1": [0.2624, 0.2636, 0.265, 0.2664, 0.2687, 0.2682, 0.2688, 0.2684, 0.2708, 0.2706, 0.2714], "C2": [0.2624, 0.272, 0.2808, 0.2816, 0.2828, 0.2843, 0.2842, 0.2848, 0.2881, 0.2854, 0.2865], "C7": [0.2611, 0.2687, 0.2799, 0.2847, 0.2881, 0.2974, 0.2982, 0.2993, 0.3053, 0.3066, 0.3065], "Full": [0.2624, 0.2755, 0.2856, 0.2933, 0.2993, 0.3024, 0.3053, 0.3059, 0.3079, 0.3086, 0.307]}, "bands": {"C1": [[0.26, 0.2605, 0.2607, 0.2634, 0.2655, 0.264, 0.265, 0.266, 0.2675, 0.2671, 0.2676], [0.2647, 0.2667, 0.2693, 0.2694, 0.2719, 0.2724, 0.2726, 0.2708, 0.2741, 0.2742, 0.2753]], "C2": [[0.26, 0.2667, 0.2781, 0.2773, 0.2808, 0.2803, 0.2792, 0.2818, 0.2833, 0.2805, 0.2839], [0.2647, 0.2774, 0.2836, 0.2859, 0.2849, 0.2883, 0.2892, 0.2878, 0.2929, 0.2903, 0.289]], "C7": [[0.259, 0.2649, 0.2767, 0.2834, 0.286, 0.2924, 0.2947, 0.2976, 0.3024, 0.3053, 0.2997], [0.2631, 0.2726, 0.2831, 0.286, 0.2902, 0.3023, 0.3017, 0.3011, 0.3083, 0.3079, 0.3133]], "Full": [[0.26, 0.2734, 0.2821, 0.2913, 0.2939, 0.2979, 0.3012, 0.3045, 0.3059, 0.3045, 0.3028], [0.2647, 0.2775, 0.289, 0.2954, 0.3047, 0.3068, 0.3095, 0.3074, 0.3098, 0.3127, 0.3112]]}, "perclass": {"ATL": {"C1": [0.218, 0.019], "C2": [0.235, 0.037], "Full": [0.286, 0.056]}, "CMG": {"C1": [0.437, 0.032], "C2": [0.459, 0.017], "Full": [0.472, 0.025]}, "CON": {"C1": [0.127, 0.025], "C2": [0.149, 0.033], "Full": [0.195, 0.028]}, "EDM": {"C1": [0.03, 0.021], "C2": [0.049, 0.027], "Full": [0.073, 0.034]}, "EFF": {"C1": [0.34, 0.024], "C2": [0.354, 0.037], "Full": [0.404, 0.029]}, "PTX": {"C1": [0.052, 0.036], "C2": [0.044, 0.044], "Full": [0.087, 0.051]}}};
   const M = DATA.main.map(([id, name, micro, sd, d, lo, hi, macro, auc, gpu]) => ({ id, name, micro, sd, d, lo, hi, macro, auc, gpu }));
@@ -958,139 +1113,102 @@
   const colOf = (id) => (BRANCH[id] ? BRANCH[id].col : COL.navy);
   const S = (t) => `<i>S</i><sub>${t}</sub>`;
 
-  /* ================================================================ schematic: a fixed box and a current box */
-  {
-    const c = 14, nx = 13, ny = 9, shades = ['', '#E4E8EE', '#BFC8D4', '#8996A8', '#56657A'], fixed = [1.6, 1.2, 4.2, 4];
-    const panel = (blob, title, boxes, cap) => {
-      const s = document.createElementNS(NS, 'svg');
-      s.setAttribute('viewBox', `-2 -2 ${nx * c + 4} ${ny * c + 4}`); s.setAttribute('aria-hidden', 'true');
-      mk('rect', { x: 0, y: 0, width: nx * c, height: ny * c, fill: '#fff' }, s);
-      for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
-        const d = Math.hypot((i + 0.5 - blob[0]) / blob[2], (j + 0.5 - blob[1]) / blob[3]), k = d < 0.5 ? 4 : d < 0.95 ? 3 : d < 1.35 ? 2 : d < 1.7 ? 1 : 0;
-        if (k) mk('rect', { x: i * c, y: j * c, width: c, height: c, fill: shades[k] }, s);
-      }
-      mk('rect', { x: 0, y: 0, width: nx * c, height: ny * c, fill: 'none', stroke: COL.navy, 'stroke-width': 1.2 }, s);
-      boxes.forEach(([b, col, dash]) => mk('rect', { x: b[0] * c, y: b[1] * c, width: b[2] * c, height: b[3] * c, fill: 'none', stroke: col, 'stroke-width': 2.4, 'stroke-dasharray': dash || 'none' }, s));
-      const f = document.createElement('div');
-      f.innerHTML = `<b>${title}</b>`; f.appendChild(s);
-      const p = document.createElement('span'); p.innerHTML = cap; f.appendChild(p);
-      return f;
-    };
-    const host = document.getElementById('stale'), sta = BRANCH.C2.col, cur = BRANCH.Full.col;
-    host.append(panel([3.7, 3.2, 1.45, 1.35], `Warm-up, ${S(0)}`, [[fixed, sta]], '<span class="t-sta">fixed box</span> on the evidence'));
-    const mid = document.createElement('div'); mid.className = 'mid'; mid.innerHTML = '<span>the student trains</span><i></i>'; host.append(mid);
-    host.append(panel([8.3, 5.3, 2, 1.7], `Later, <i>S</i><sub><i>t</i></sub>`, [[fixed, sta, '6 4'], [[5.3, 2.7, 6, 5.2], cur]], '<span class="t-sta">fixed box</span> off, <span class="t-cur">current box</span> on'));
-  }
-
-  /* ================================================================ proposal schedules */
-  document.getElementById('lanes').innerHTML = `<thead><tr><th>Refresh</th>${[0, 1, 2, 3, 4, 5, 6].map((t) => `<th class="c">${t}</th>`).join('')}<th></th></tr></thead><tbody>${
-    ['Full', 'C7', 'C2'].map((k) => `<tr><th scope="row" class="t-${{ Full: 'cur', C7: 'lag', C2: 'sta' }[k]}">${BRANCH[k].name}</th>${[0, 1, 2, 3, 4, 5, 6].map((t) => `<td><span style="border-color:${BRANCH[k].col}">${S(BRANCH[k].src(t))}</span></td>`).join('')}<td class="muted">…</td></tr>`).join('')}</tbody>`;
-
   /* ================================================================ validation curves, with a movable refresh index */
-  {
-    const panel = document.getElementById('dyn-panel'), range = panel.querySelector('[data-in="t"]');
+  const signed = (v) => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(3);
+  const ci = (lo, hi) => `[${fmt(lo, 3)}, ${fmt(hi, 3)}]`;
+  let source = 'current';
+  const recency = (() => {
+    const panel = document.getElementById('recency-explorer'), range = panel.querySelector('[data-in="t"]');
     const q = (k) => panel.querySelector(`[data-out="${k}"]`);
+    const chosen = () => (source === 'static' ? 'C2' : 'Full');
     let t = 5;
     const dyn = chart(document.getElementById('dyn-chart'), (svg, w, c) => {
-      const narrow = w < 480, h = Math.round(clamp(w * 0.66, 300, 380)), m = { l: 58, r: 16, t: 16, b: 52 };
-      const X = scale(0, 10, m.l, w - m.r), Y = scale(0.255, 0.32, h - m.b, m.t), g = mk('g', {}, svg);
-      axes(g, { X, Y, l: m.l, r: w - m.r, t: m.t, b: h - m.b, yt: [0.26, 0.28, 0.3, 0.32].map((v) => [v, v.toFixed(2)]), xt: [0, 2, 4, 6, 8, 10].map((v) => [v, String(v)]), xl: 'refresh index t', yl: narrow ? '' : 'micro-gF1, grounding-val' });
-      const order = ['C1', 'C2', 'C7', 'Full'];
+      const narrow = w < 420, h = Math.round(clamp(w * 0.74, 290, 370)), m = { l: 62, r: 16, t: 14, b: 50 };
+      const X = scale(0, 10, m.l, w - m.r), Y = scale(0.255, 0.32, h - m.b, m.t), g = mk('g', {}, svg), on = chosen();
+      axes(g, { X, Y, l: m.l, r: w - m.r, t: m.t, b: h - m.b, yt: [0.26, 0.28, 0.3, 0.32].map((v) => [v, v.toFixed(2)]), xt: [0, 2, 4, 6, 8, 10].map((v) => [v, String(v)]), xl: 'refresh index t', yl: narrow ? '' : 'micro-gF1' });
+      const order = ['C1', 'C2', 'C7', 'Full'].filter((k) => k !== on).concat(on);
       order.forEach((k) => {
         const [lo, hi] = DATA.bands[k];
-        mk('path', { d: 'M' + hi.map((v, i) => `${X(i)} ${Y(v)}`).join('L') + 'L' + lo.map((v, i) => `${X(i)} ${Y(v)}`).reverse().join('L') + 'Z', fill: BRANCH[k].col, opacity: 0.15 }, g);
+        mk('path', { d: 'M' + hi.map((v, i) => `${X(i)} ${Y(v)}`).join('L') + 'L' + lo.map((v, i) => `${X(i)} ${Y(v)}`).reverse().join('L') + 'Z', fill: BRANCH[k].col, opacity: k === on ? 0.2 : 0.11 }, g);
       });
-      order.forEach((k) => mk('path', { d: 'M' + DATA.curves[k].map((v, i) => `${X(i)} ${Y(v)}`).join('L'), fill: 'none', stroke: BRANCH[k].col, 'stroke-width': 2.6, 'stroke-dasharray': BRANCH[k].dash || 'none', 'stroke-linejoin': 'round' }, g));
-      mk('line', { x1: X(t), x2: X(t), y1: m.t, y2: h - m.b, stroke: COL.navy, 'stroke-width': 1.4, 'stroke-dasharray': '4 4' }, g);
-      order.forEach((k) => mk('circle', { cx: X(t), cy: Y(DATA.curves[k][t]), r: 5.5, fill: BRANCH[k].col, stroke: '#fff', 'stroke-width': 2 }, g));
-      [narrow ? ['Full', 0.3, 0.3135, 'start'] : ['Full', 1.35, 0.3065, 'start'], ['C7', 10, narrow ? 0.2925 : 0.2955, 'end'], ['C2', 10, 0.2785, 'end'], ['C1', 10, 0.2615, 'end']].forEach(([k, x, y, a]) => label(g, X(x), Y(y), BRANCH[k].name, { 'text-anchor': a, class: 'lab', style: `fill:${DATA.text[k]}` }));
+      order.forEach((k) => mk('path', { d: 'M' + DATA.curves[k].map((v, i) => `${X(i)} ${Y(v)}`).join('L'), fill: 'none', stroke: BRANCH[k].col, 'stroke-width': k === on ? 3.6 : 2.2, 'stroke-dasharray': BRANCH[k].dash || 'none', 'stroke-linejoin': 'round' }, g));
+      mk('line', { x1: X(t), x2: X(t), y1: m.t, y2: h - m.b, stroke: COL.navy, 'stroke-width': 2 }, g);
+      order.forEach((k) => mk('circle', { cx: X(t), cy: Y(DATA.curves[k][t]), r: k === on ? 7 : 5, fill: BRANCH[k].col, stroke: '#fff', 'stroke-width': 2 }, g));
+      [['Full', 0.25, 0.3125, 'start'], ['C7', 10, 0.2935, 'end'], ['C2', 10, 0.2785, 'end'], ['C1', 10, 0.2615, 'end']].forEach(([k, x, y, a]) => label(g, X(x), Y(y), BRANCH[k].name, { 'text-anchor': a, class: 'lab halo', style: `fill:${DATA.text[k]}` }));
       const hit = mk('rect', { x: m.l, y: m.t, width: w - m.l - m.r, height: h - m.t - m.b, fill: 'transparent' }, svg);
       const at = (ev) => clamp(Math.round(X.inv(ev.clientX - svg.getBoundingClientRect().left)), 0, 10);
-      const over = (ev) => { const i = at(ev); c.show(`<b>Refresh ${i}</b>` + ['Full', 'C7', 'C2', 'C1'].map((k) => `<div class="row">${key(BRANCH[k].col)}${BRANCH[k].name} ${DATA.curves[k][i].toFixed(3)}</div>`).join(''), X(i), Y(0.312)); };
-      hit.addEventListener('pointermove', over);
+      hit.addEventListener('pointermove', (ev) => { const i = at(ev); c.show(`<b>Refresh ${i}</b>` + ['Full', 'C7', 'C2', 'C1'].map((k) => `<div class="row">${key(BRANCH[k].col)}${BRANCH[k].name} ${DATA.curves[k][i].toFixed(3)}</div>`).join(''), X(i), Y(0.312)); });
       hit.addEventListener('pointerleave', c.hide);
       hit.addEventListener('click', (ev) => { t = at(ev); range.value = t; update(); });
       return h;
     });
     function update() {
       q('t').textContent = t;
-      q('upd').textContent = `refresh index, after ${(t * 1200).toLocaleString('en-US')} updates`;
-      q('rows').innerHTML = `<li class="hd"><span></span><span>teacher checks</span><b>micro-gF1</b></li>` + ['Full', 'C7', 'C2', 'C1'].map((k) => {
-        const b = BRANCH[k], from = !b.src ? 'no teacher' : t === 10 ? '–' : `boxes of ${S(b.src(t))}`;
-        return `<li><span>${key(b.col)}${b.name}</span><span>${from}</span><b>${DATA.curves[k][t].toFixed(3)}</b></li>`;
+      q('upd').textContent = `after ${(t * 1200).toLocaleString('en-US')} updates`;
+      q('rows').innerHTML = '<li class="hd"><span></span><span>boxes from</span><span>micro-gF1</span></li>' + ['Full', 'C7', 'C2', 'C1'].map((k) => {
+        const b = BRANCH[k], from = !b.src ? 'no teacher' : t === 10 ? '–' : S(b.src(t));
+        return `<li${k === chosen() ? ' class="on"' : ''}><span>${key(b.col)}${b.name}</span><span>${from}</span><span>${DATA.curves[k][t].toFixed(3)}</span></li>`;
       }).join('');
       q('dyn-zone').textContent = t === 0 ? 'All branches start from the same warm-up checkpoint.'
         : t === 10 ? 'Stage C ends here; there is no further refresh.'
-          : t <= 2 ? 'The lagged branch still uses the warm-up boxes; the current branch already uses newer ones.'
-            : `The current branch has the teacher check boxes from refresh ${t}, the lagged one from refresh ${t - 2}, the static one always from warm-up.`;
+          : t <= 2 ? 'Lagged proposals still come from warm-up; current ones are already newer.'
+            : `Current proposals come from refresh ${t}, lagged ones from refresh ${t - 2}, static ones always from warm-up.`;
       range.setAttribute('aria-valuetext', `refresh ${t}`);
       dyn.draw();
     }
     range.addEventListener('input', () => { t = +range.value; update(); });
-    update();
     fillTable('dyn', table(['Refresh', 'Current', 'Lagged', 'Static', 'No teacher'], DATA.curves.Full.map((v, i) => [i, ...['Full', 'C7', 'C2', 'C1'].map((k) => DATA.curves[k][i].toFixed(3))])));
-  }
+    return { update };
+  })();
 
-  /* ================================================================ main results: table and chart */
-  const signed = (v) => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(3);
-  const ci = (lo, hi) => `[${fmt(lo, 3)}, ${fmt(hi, 3)}]`;
+  /* ================================================================ global proposal source: every toggle on the page drives this one state */
+  const status = document.getElementById('source-status');
+  const said = {
+    current: 'Current proposals. The boxes are renewed from the student every 1,200 updates, so the teacher checks the regions the student emphasizes now. Test micro-gF1 0.338.',
+    static: 'Static proposals. The boxes are fixed at warm-up and may miss the regions the student emphasizes now. Test micro-gF1 0.302.',
+  };
+  const setSource = (s, announce) => {
+    source = s;
+    root.dataset.source = s;
+    document.querySelectorAll('[data-set-source]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setSource === s)));
+    document.querySelectorAll('[data-static][data-current]').forEach((el) => { el.textContent = el.dataset[s]; });
+    recency.update();
+    if (announce) status.textContent = said[s];
+  };
+  document.querySelectorAll('[data-set-source]').forEach((b) => b.addEventListener('click', () => setSource(b.dataset.setSource, true)));
+  setSource(new URLSearchParams(location.search).get('source') === 'static' ? 'static' : 'current', false);
+
+  /* ================================================================ main results: gains and table */
   {
     const cls = { Full: 't-cur', C7: 't-lag', C2: 't-sta', C1: 't-non' };
     document.getElementById('main-rows').innerHTML = M.map((r, i) => {
-      const name = cls[r.id] ? `<span class="${cls[r.id]}">${r.name}</span>` : r.name, id = cls[r.id] ? `<span class="${cls[r.id]}">${r.id}</span>` : r.id;
-      const g = r.id === 'Full' ? ' good' : '';
-      return `<tr${[2, 3, 7].includes(i) ? ' class="sep"' : ''}><td>${id}</td><td>${name}</td><td class="c${g}">${r.micro.toFixed(3)} ± ${r.sd.toFixed(3)}</td><td class="n${g}">${r.d === null ? 'reference' : `${signed(r.d)} ${ci(r.lo, r.hi)}`}</td><td class="c${g}">${r.macro.toFixed(3)}</td><td class="c${g}">${r.auc.toFixed(3)}</td><td class="n">${r.gpu ? r.gpu.toFixed(1) : '0'}</td></tr>`;
+      const tint = (s) => (cls[r.id] ? `<span class="${cls[r.id]}">${s}</span>` : s), g = r.id === 'Full' ? ' good' : '';
+      return `<tr${[2, 3, 7].includes(i) ? ' class="sep"' : ''}><td>${tint(r.id)}</td><td>${tint(r.name)}</td><td class="num${g}">${r.micro.toFixed(3)} <span class="ci">± ${r.sd.toFixed(3)}</span></td><td class="num${g}">${r.d === null ? 'reference' : `${signed(r.d)} <span class="ci">${ci(r.lo, r.hi)}</span>`}</td><td class="num${g}">${r.macro.toFixed(3)}</td><td class="num${g}">${r.auc.toFixed(3)}</td></tr>`;
     }).join('');
-
-    const METRIC = {
-      gain: { d: [-0.036, 0.056], t: [-0.02, 0, 0.02, 0.04], f: (r) => (r.d === null ? 0 : r.d), e: (r) => (r.d === null ? null : [r.lo, r.hi]), s: (r) => (r.d === null ? 'reference' : signed(r.d)), x: 'gain in micro-gF1 over C2, 95% CI', skip: ['C0'],
-        note: 'Only the interval of current proposals excludes zero on the positive side. Lagged proposals recover part of the gain, and their interval just includes zero. C0 (−0.165) lies outside the plot.' },
-      micro: { d: [0.12, 0.37], t: [0.15, 0.2, 0.25, 0.3, 0.35], f: (r) => r.micro, e: (r) => [r.micro - r.sd, r.micro + r.sd], s: (r) => r.micro.toFixed(3), x: 'micro-gF1, mean ± SD over seeds', skip: [], note: 'Manual boxes roughly double the micro-gF1 of image-level labels.' },
-      macro: { d: [0.09, 0.265], t: [0.1, 0.15, 0.2, 0.25], f: (r) => r.macro, e: () => null, s: (r) => r.macro.toFixed(3), x: 'macro-gF1', skip: [], note: 'Current proposals also give the highest macro-gF1, 0.253 vs. 0.215 for static ones.' },
-      auc: { d: [0.795, 0.825], t: [0.8, 0.81, 0.82], f: (r) => r.auc, e: () => null, s: (r) => r.auc.toFixed(3), x: 'diagnostic macro-AUC', skip: [], note: 'The diagnostic AUC stays between 0.809 and 0.815 for all branches. The axis covers a narrow range.' },
-    };
-    const panel = document.getElementById('main-panel'), zone = panel.querySelector('[data-out="main-zone"]');
-    let metric = 'gain';
-    const mainChart = chart(document.getElementById('main-chart'), (svg, w, c) => {
-      const K = METRIC[metric], rows = M.filter((r) => !K.skip.includes(r.id)), narrow = w < 560, rowH = 30, m = { l: narrow ? 58 : 250, r: narrow ? 62 : 70, t: 12, b: 52 }, h = m.t + m.b + rowH * rows.length;
-      const X = scale(K.d[0], K.d[1], m.l, w - m.r), g = mk('g', {}, svg), bottom = h - m.b;
-      K.t.forEach((v) => { mk('line', { x1: X(v), x2: X(v), y1: m.t, y2: bottom, stroke: COL.grid }, g); label(g, X(v), bottom + 20, metric === 'gain' && v < 0 ? '−' + Math.abs(v).toFixed(2) : v === 0 ? '0' : v.toFixed(2), { 'text-anchor': 'middle' }); });
-      label(g, (m.l + w - m.r) / 2, bottom + 42, K.x, { 'text-anchor': 'middle', class: 'axt' });
-      const ref = metric === 'gain' ? 0 : K.f(M.find((r) => r.id === 'C2'));
-      mk('line', { x1: X(ref), x2: X(ref), y1: m.t, y2: bottom, stroke: BRANCH.C2.col, 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }, g);
+    const rows = ['C1', 'C5', 'C8', 'C3', 'C6', 'C7', 'Full'].map((id) => M.find((r) => r.id === id));
+    const short = { C8: 'Generated boxes', C3: 'Random boxes', C6: 'Report rules' };   // for narrow screens
+    chart(document.getElementById('main-chart'), (svg, w, c) => {
+      const narrow = w < 560, rowH = narrow ? 48 : 34, m = { l: narrow ? 8 : 236, r: narrow ? 8 : 176, t: 6, b: 48 }, h = m.t + m.b + rowH * rows.length;
+      const X = scale(-0.034, 0.054, m.l, w - m.r), g = mk('g', {}, svg), bottom = h - m.b;
+      const ref = (a, b) => mk('line', { x1: X(0), x2: X(0), y1: a, y2: b, stroke: BRANCH.C2.col, 'stroke-width': 1.6, 'stroke-dasharray': '5 4' }, g);
+      if (!narrow) ref(m.t, bottom);
+      mk('line', { x1: m.l, x2: w - m.r, y1: bottom, y2: bottom, stroke: COL.ink, 'stroke-width': 1.2 }, g);
+      [-0.02, 0, 0.02, 0.04].forEach((v) => { mk('line', { x1: X(v), x2: X(v), y1: bottom, y2: bottom + 6, stroke: COL.ink, 'stroke-width': 1.2 }, g); label(g, X(v), bottom + 21, v ? fmt(v, 2) : '0', { 'text-anchor': 'middle' }); });
+      label(g, (m.l + w - m.r) / 2, bottom + 41, 'gain in micro-gF1 over static proposals', { 'text-anchor': 'middle', class: 'axt' });
       rows.forEach((r, i) => {
-        const y = m.t + rowH * (i + 0.5), col = colOf(r.id), v = K.f(r), e = K.e(r), txt = DATA.text[r.id];
-        label(g, 10, y + 5, r.id, { class: BRANCH[r.id] ? 'lab' : 'pt', style: txt ? `fill:${txt}` : '' });
-        if (!narrow) label(g, 52, y + 5, r.name, { class: BRANCH[r.id] ? 'lab' : 'pt', style: txt ? `fill:${txt}` : '' });
-        if (e) {
-          mk('line', { x1: X(e[0]), x2: X(e[1]), y1: y, y2: y, stroke: col, 'stroke-width': 2.2 }, g);
-          e.forEach((p) => mk('line', { x1: X(p), x2: X(p), y1: y - 5, y2: y + 5, stroke: col, 'stroke-width': 2.2 }, g));
-        }
-        mk('circle', { cx: X(v), cy: y, r: 6, fill: col, stroke: '#fff', 'stroke-width': 2 }, g);
-        label(g, w - 8, y + 5, K.s(r), { 'text-anchor': 'end', class: 'pt' });
-        const hit = mk('rect', { x: 4, y: y - rowH / 2 + 1, width: w - 8, height: rowH - 2, fill: 'transparent', tabindex: 0, class: 'mark' }, g);
-        tipFor(hit, c, `<b>${r.id}: ${r.name}</b><br>micro-gF1 ${r.micro.toFixed(3)} ± ${r.sd.toFixed(3)}<br>${r.d === null ? 'reference for the gains' : `gain ${signed(r.d)} ${ci(r.lo, r.hi)}`}<br>macro-gF1 ${r.macro.toFixed(3)}, AUC ${r.auc.toFixed(3)}<br>teacher GPU-hours ${r.gpu ? r.gpu.toFixed(1) : '0'}`, X(v), y);
+        const top = m.t + rowH * i, y = narrow ? top + 34 : top + rowH / 2, base = narrow ? top + 17 : y + 5, col = colOf(r.id), txt = DATA.text[r.id];
+        if (narrow) ref(y - 10, y + 10);
+        label(g, 0, base, r.id, { class: 'lab', style: txt ? `fill:${txt}` : '' });
+        label(g, 40, base, narrow ? short[r.id] || r.name : r.name, { class: BRANCH[r.id] ? 'lab' : 'pt', style: txt ? `fill:${txt}` : '' });
+        label(g, w, base, `${signed(r.d)} ${ci(r.lo, r.hi)}`, { 'text-anchor': 'end', class: 'pt' });
+        mk('line', { x1: X(r.lo), x2: X(r.hi), y1: y, y2: y, stroke: col, 'stroke-width': 2.2 }, g);
+        [r.lo, r.hi].forEach((p) => mk('line', { x1: X(p), x2: X(p), y1: y - 6, y2: y + 6, stroke: col, 'stroke-width': 2.2 }, g));
+        mk('circle', { cx: X(r.d), cy: y, r: 5.5, fill: col }, g);
+        const hit = mk('rect', { x: 0, y: top + 1, width: w, height: rowH - 2, fill: 'transparent', tabindex: 0, class: 'mark' }, g);
+        tipFor(hit, c, `<b>${r.id}: ${r.name}</b><br>micro-gF1 ${r.micro.toFixed(3)} ± ${r.sd.toFixed(3)}<br>gain ${signed(r.d)} ${ci(r.lo, r.hi)}<br>teacher GPU-hours ${r.gpu ? r.gpu.toFixed(1) : '0'}`, X(r.d), y);
       });
       return h;
     });
-    const update = () => { zone.textContent = METRIC[metric].note + ' The dashed line marks static supervision (C2).'; mainChart.draw(); };
-    panel.querySelectorAll('[data-metric]').forEach((b) => b.addEventListener('click', () => {
-      metric = b.dataset.metric;
-      panel.querySelectorAll('[data-metric]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      update();
-    }));
-    update();
-  }
-
-  /* ================================================================ static or current: switch the numbers in the text */
-  {
-    const btns = [...document.querySelectorAll('[data-source]')], vals = [...document.querySelectorAll('.swap [data-static]')];
-    const set = (src) => {
-      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.source === src)));
-      vals.forEach((v) => { v.textContent = v.dataset[src]; v.className = src === 'static' ? 't-sta' : 't-cur'; });
-    };
-    btns.forEach((b) => b.addEventListener('click', () => set(b.dataset.source)));
-    set('current');
   }
 
   /* ================================================================ per finding */
@@ -1118,33 +1236,29 @@
     fillTable('cls', table(['Finding', 'No teacher (C1)', 'Static (C2)', 'Current (Full)'], F.map(([k, d]) => [full[k], ...['C1', 'C2', 'Full'].map((b) => `${d[b][0].toFixed(3)} ± ${d[b][1].toFixed(3)}`)])));
   }
 
-  /* ================================================================ robustness and secondary test set */
+  /* ================================================================ secondary test set and robustness */
   {
-    const G = [['Micro-gF1, PadChest-GR test', [['Common threshold, all branches', 0.035, 0.021, 0.049, 'Full'], ['Double-annotated subset', 0.037, 0.020, 0.055, 'Full']]],
-      ['Box recall, ChestX-ray14', [['Current vs. static', 0.024, 0.011, 0.038, 'Full'], ['Static vs. manual boxes', 0.007, -0.005, 0.019, 'C2']]]];
+    const rows = [['PadChest-GR, common threshold', 'micro-gF1', 0.035, 0.021, 0.049, 'Full'], ['PadChest-GR, double-annotated', 'micro-gF1', 0.037, 0.020, 0.055, 'Full'],
+      ['ChestX-ray14, current vs. static', 'box recall', 0.024, 0.011, 0.038, 'Full'], ['ChestX-ray14, static vs. manual', 'box recall', 0.007, -0.005, 0.019, 'C2']];
+    const what = { Full: 'current minus static', C2: 'static minus manual boxes only' };
     chart(document.getElementById('rob-chart'), (svg, w, c) => {
-      const narrow = w < 620, rowH = narrow ? 46 : 32, headH = 30, m = { l: narrow ? 14 : 290, r: narrow ? 14 : 190, t: 8, b: 34 }, h = m.t + m.b + 2 * headH + 4 * rowH;
-      const X = scale(-0.012, 0.06, m.l, w - m.r), g = mk('g', {}, svg), bottom = h - m.b;
-      const zero = (a, b) => mk('line', { x1: X(0), x2: X(0), y1: a, y2: b, stroke: COL.axis, 'stroke-dasharray': '4 4' }, g);
-      if (!narrow) zero(m.t, bottom);   // on a phone the labels sit above the marks, so the line is drawn per row
-      mk('line', { x1: m.l, x2: w - m.r, y1: bottom, y2: bottom, stroke: COL.axis }, g);
-      [0, 0.02, 0.04, 0.06].forEach((v) => { mk('line', { x1: X(v), x2: X(v), y1: bottom, y2: bottom + 5, stroke: COL.axis }, g); label(g, X(v), bottom + 21, v ? v.toFixed(2) : '0', { 'text-anchor': v === 0.06 ? 'end' : 'middle' }); });
-      let y = m.t;
-      G.forEach(([name, rows], k) => {
-        if (k) mk('line', { x1: 10, x2: w - 10, y1: y, y2: y, stroke: '#C9CED6' }, g);
-        label(g, 14, y + 21, name, { class: 'lab' }); y += headH;
-        rows.forEach(([n, v, lo, hi, b]) => {
-          const cy = narrow ? y + 33 : y + rowH / 2, col = BRANCH[b].col;
-          if (narrow) zero(cy - 11, cy + 11);
-          label(g, narrow ? 14 : 28, narrow ? y + 16 : cy + 5, narrow ? n.split(',')[0] : n, { class: 'pt' });
-          label(g, w - 14, narrow ? y + 16 : cy + 5, `${signed(v)} ${ci(lo, hi)}`, { 'text-anchor': 'end', class: 'pt' });
-          mk('line', { x1: X(lo), x2: X(hi), y1: cy, y2: cy, stroke: col, 'stroke-width': 2.2 }, g);
-          [lo, hi].forEach((p) => mk('line', { x1: X(p), x2: X(p), y1: cy - 5, y2: cy + 5, stroke: col, 'stroke-width': 2.2 }, g));
-          mk('circle', { cx: X(v), cy, r: 6, fill: col, stroke: '#fff', 'stroke-width': 2 }, g);
-          const hit = mk('rect', { x: 6, y: y + 1, width: w - 12, height: rowH - 2, fill: 'transparent', tabindex: 0, class: 'mark' }, g);
-          tipFor(hit, c, `<b>${n}</b><br>${name}<br>${signed(v)}, 95% CI ${ci(lo, hi)}`, X(v), cy);
-          y += rowH;
-        });
+      const narrow = w < 600, rowH = narrow ? 68 : 36, m = { l: narrow ? 8 : 250, r: narrow ? 8 : 180, t: 6, b: 48 }, h = m.t + m.b + rows.length * rowH;
+      const X = scale(-0.012, 0.062, m.l, w - m.r), g = mk('g', {}, svg), bottom = h - m.b;
+      const zero = (a, b) => mk('line', { x1: X(0), x2: X(0), y1: a, y2: b, stroke: COL.muted, 'stroke-width': 1.2, 'stroke-dasharray': '5 4' }, g);
+      if (!narrow) zero(m.t, bottom);
+      mk('line', { x1: m.l, x2: w - m.r, y1: bottom, y2: bottom, stroke: COL.ink, 'stroke-width': 1.2 }, g);
+      [0, 0.02, 0.04, 0.06].forEach((v) => { mk('line', { x1: X(v), x2: X(v), y1: bottom, y2: bottom + 6, stroke: COL.ink, 'stroke-width': 1.2 }, g); label(g, X(v), bottom + 21, v ? v.toFixed(2) : '0', { 'text-anchor': 'middle' }); });
+      label(g, (m.l + w - m.r) / 2, bottom + 41, 'paired difference', { 'text-anchor': 'middle', class: 'axt' });
+      rows.forEach(([n, unit, v, lo, hi, b], i) => {
+        const top = m.t + rowH * i, y = narrow ? top + 52 : top + rowH / 2, base = narrow ? top + 17 : y + 5, col = BRANCH[b].col;
+        if (narrow) zero(y - 10, y + 10);
+        label(g, 0, base, n, { class: 'pt' });
+        label(g, narrow ? 0 : w, narrow ? base + 18 : base, `${signed(v)} ${ci(lo, hi)}`, narrow ? { style: 'font-size:14.5px' } : { 'text-anchor': 'end', class: 'pt' });
+        mk('line', { x1: X(lo), x2: X(hi), y1: y, y2: y, stroke: col, 'stroke-width': 2.2 }, g);
+        [lo, hi].forEach((p) => mk('line', { x1: X(p), x2: X(p), y1: y - 6, y2: y + 6, stroke: col, 'stroke-width': 2.2 }, g));
+        mk('circle', { cx: X(v), cy: y, r: 5.5, fill: col }, g);
+        const hit = mk('rect', { x: 0, y: top + 1, width: w, height: rowH - 2, fill: 'transparent', tabindex: 0, class: 'mark' }, g);
+        tipFor(hit, c, `<b>${n}</b><br>${unit}, ${what[b]}<br>${signed(v)}, 95% CI ${ci(lo, hi)}`, X(v), y);
       });
       return h;
     });
@@ -1215,7 +1329,7 @@
     const big = dlg.querySelector('img');
     document.querySelectorAll('a.zoom').forEach((a) => a.addEventListener('click', (ev) => {
       ev.preventDefault();
-      const im = a.querySelector('img.on') || a.querySelector('img');
+      const im = a.querySelector('img');
       big.src = a.href; big.alt = im ? im.alt : '';
       dlg.showModal();
     }));
