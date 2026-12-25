@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en" data-target="own">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Band2Net: Frequency-to-Network Transport Distillation for fMRI-Privileged, EEG-Only Session-Condition Decoding</title>
+<meta name="description" content="Band2Net uses fMRI only in training: balanced transport gives each EEG band its own fMRI network target, and EEG-only decoding reaches 0.801 ROC-AUC, 5.0 AUC points [1.8, 8.2] above an EEG-only student.">
+<meta name="theme-color" content="#142D46">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Band2Net: Frequency-to-Network Transport Distillation for fMRI-Privileged, EEG-Only Session-Condition Decoding">
+<meta property="og:description" content="Band2Net uses fMRI only in training: balanced transport gives each EEG band its own fMRI network target, and EEG-only decoding reaches 0.801 ROC-AUC, 5.0 AUC points [1.8, 8.2] above an EEG-only student.">
+<meta property="og:image" content="https://nishi-kanta-paul.github.io/papers/band2net/static/images/architecture.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+  :root {
+    --navy: #142D46; --ink: #1E293B; --muted: #526077; --line: #D3DCE6; --mist: #F4F7FA;
+    --link: #2563EB; --det: #D97706;
+    /* Band2Net and its plan; fMRI and distillation from it; trained on EEG only */
+    --own: #1F5F8B; --pool: #A35C0B; --eeg: #7C838C;
+    --accent: #9E2A2B; --rule: #C9CED6; --good: #DDF2E3;
+    --maxw: 1040px; --prose: 780px;
+    --sans: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --serif: "Source Serif 4", "STIX Two Text", "Times New Roman", serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: #fff; color: var(--ink); font-family: var(--sans); font-size: 18px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  a { color: var(--link); }
+  img { display: block; max-width: 100%; height: auto; }
+  :focus-visible { outline: 3px solid var(--det); outline-offset: 3px; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+  sup { font-size: .62em; line-height: 0; }
+  sub { font-size: .7em; line-height: 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .skip { position: absolute; left: -999px; top: 8px; background: #fff; color: var(--navy); padding: 8px 12px; z-index: 60; }
+  .skip:focus { left: 8px; }
+  .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------------------------------------------------------------- header */
+  .hero { background: #fff; color: var(--ink); text-align: center; padding: 20px 0 34px; border-bottom: 3px solid var(--accent); }
+  .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 30px; }
+  .hero .conf { height: 58px; width: auto; }
+  .logos { display: flex; align-items: center; gap: 20px; }
+  .logos img { height: 38px; width: auto; }
+  .logos img.tall { height: 52px; }
+  .logos .div { width: 1px; height: 34px; background: var(--line); }
+  @media (max-width: 600px) { .hero-top { justify-content: center; } .logos { gap: 12px; } .logos img { height: 28px; } .logos img.tall { height: 40px; } .logos .div { height: 26px; } .hero .conf { height: 44px; } }
+  h1 { margin: 0; font-size: clamp(38px, 6.4vw, 66px); line-height: 1.05; font-weight: 800; letter-spacing: -.01em; color: var(--accent); }
+  .subtitle { margin: 10px 0 22px; font-size: clamp(21px, 3vw, 30px); line-height: 1.25; font-weight: 400; color: #374151; }
+  .authors { margin: 0; font-size: 20px; color: var(--accent); }
+  .authors span { white-space: nowrap; margin: 0 9px; }
+  .affil { margin: 6px 0 0; font-size: 16px; color: var(--muted); }
+  .affil span { white-space: nowrap; margin: 0 10px; }
+  .venue { margin: 16px 0 0; font-size: 16px; font-weight: 600; color: var(--navy); }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 19px; border-radius: 999px; background: var(--navy); color: #fff; border: 2px solid var(--navy); font-size: 16px; font-weight: 700; text-decoration: none; transition: background .15s, color .15s; }
+  .btn:hover { background: #fff; color: var(--navy); }
+
+  /* ---------------------------------------------------------------- sticky section nav */
+  .topnav { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.94); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--line); }
+  .topnav .wrap { display: flex; align-items: center; gap: 18px; height: 54px; }
+  .brand { flex: none; color: var(--navy); font-weight: 800; font-size: 17px; text-decoration: none; }
+  .navlinks { display: flex; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+  .navlinks::-webkit-scrollbar { display: none; }
+  .navlinks a { padding: 5px 10px; border-radius: 6px; color: var(--muted); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: color .15s, background .15s; }
+  .navlinks a:hover { color: var(--navy); }
+  .navlinks a[aria-current="true"] { color: var(--navy); background: #E8EEF5; }
+  .navpaper { flex: none; padding: 5px 14px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; }
+  @media (max-width: 900px) { .brand { display: none; } }
+  @media (max-width: 520px) { .navpaper { display: none; } .topnav .wrap { padding-right: 0; } }
+
+  /* ---------------------------------------------------------------- page sections */
+  main { padding: 0 0 8px; }
+  section { margin: 0 0 56px; scroll-margin-top: 70px; }
+  h2 { margin: 0 0 18px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); font-family: var(--serif); font-size: 31px; line-height: 1.2; color: var(--navy); font-weight: 600; }
+  h3 { margin: 24px 0 8px; font-size: 19px; color: var(--navy); }
+  p { margin: 0 0 12px; }
+  .prose { max-width: var(--prose); }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li + li { margin-top: 4px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 16px; }
+  .lead { font-weight: 700; color: var(--navy); }
+  figure { margin: 0 0 8px; }
+  figcaption, .caption { margin-top: 10px; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+  figcaption b { color: var(--ink); }
+  .figrow { display: grid; gap: 24px; align-items: end; }
+  .figrow.three { grid-template-columns: repeat(3, 1fr); }
+  .figrow.two { grid-template-columns: 1.2fr 1fr; }
+  .figrow .sub, .sub { margin-top: 6px; font-size: 16px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+  .split > *, .figrow > * { min-width: 0; }
+  @media (max-width: 780px) { .figrow.three, .figrow.two, .split { grid-template-columns: 1fr; } }
+  a.zoom { display: block; cursor: zoom-in; }
+  a.zoom img { transition: opacity .15s; }
+  a.zoom:hover img { opacity: .9; }
+
+  /* scroll reveal: only when JS runs and motion is allowed */
+  .reveal { transition: opacity .6s ease, transform .6s ease; }
+  .js .reveal:not(.in) { opacity: 0; transform: translateY(18px); }
+
+  /* ---------------------------------------------------------------- target toggle */
+  .target-toggle { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+  .target-toggle button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+  .target-toggle button:hover { background: #EEF2F7; }
+  .target-toggle button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .dot.own { background: var(--own); } .dot.pool { background: var(--pool); }
+  .target-toggle button[aria-pressed="true"] .dot { box-shadow: 0 0 0 2px #fff; }
+  .toggle-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 18px; }
+  .toggle-row .hint { font-size: 15.5px; color: var(--muted); }
+  @media (max-width: 520px) {
+    .long { display: none; }
+    .target-toggle { display: flex; width: 100%; border-radius: 12px; }
+    .target-toggle button { flex: 1; justify-content: center; padding: 8px 6px; border-radius: 9px; font-size: 15px; }
+    .explorer .target-toggle .dot { display: none; }
+  }
+
+  /* swap: both states share one grid cell and cross-fade */
+  .swap { display: grid; }
+  .swap > * { grid-area: 1 / 1; transition: opacity .35s ease, visibility .35s; }
+  html[data-target="own"] .swap > .is-pool, html[data-target="pool"] .swap > .is-own { opacity: 0; visibility: hidden; }
+
+  /* ---------------------------------------------------------------- interactive overview */
+  .band { background: var(--mist); border-bottom: 1px solid var(--line); padding: 40px 0 36px; margin-bottom: 48px; }
+  .demo { display: grid; grid-template-columns: .95fr 30px 1fr 30px 1.5fr 30px 1fr; align-items: start; }
+  .stage { min-width: 0; }
+  .stage-h { display: flex; align-items: center; gap: 8px; min-height: 26px; margin-bottom: 8px; font-size: 15.5px; font-weight: 700; color: var(--navy); line-height: 1.2; }
+  .step { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--navy); color: #fff; font-size: 13px; }
+  .arrow { align-self: center; justify-self: center; color: var(--muted); margin-top: 34px; }
+  .arrow .icon { width: 22px; height: 22px; }
+  .shot { position: relative; border: 1px solid var(--line); background: #fff; }
+  .shot img { width: 100%; }
+  .note { margin-top: 6px; font-size: 14.5px; line-height: 1.4; color: var(--muted); }
+  .note b { color: var(--ink); }
+  .chan { border: 1px solid; padding: 10px 12px; transition: background .35s, border-color .35s; }
+  .chan + .chan { margin-top: 10px; }
+  .chan .ch-title { font-size: 14.5px; font-weight: 700; line-height: 1.3; margin-bottom: 8px; }
+  .chan.fmri { background: rgba(163,92,11,.07); border-color: rgba(163,92,11,.4); }
+  .chan.eeg { background: rgba(82,96,119,.06); border-color: rgba(82,96,119,.3); }
+  .outcome { padding: 14px 14px 16px; border: 2px solid; }
+  .outcome .icon { width: 26px; height: 26px; }
+  .outcome strong { display: block; margin-top: 6px; font-size: 21px; line-height: 1.15; }
+  .outcome span { display: block; margin-top: 6px; font-size: 15px; line-height: 1.4; }
+  .check-rule { margin: 0 0 10px; font-size: 16px; }
+  .agg { display: grid; grid-template-columns: 190px 1fr 130px; align-items: center; gap: 16px; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .agg-l { font-size: 15.5px; font-weight: 700; color: var(--navy); line-height: 1.3; }
+  .agg-l span { display: block; font-weight: 400; color: var(--muted); font-size: 14.5px; }
+  .agg-r { font-size: 16px; }
+  .agg-r b { font-size: 22px; color: var(--navy); }
+  .provenance { margin: 18px 0 0; font-size: 14.5px; color: var(--muted); max-width: 900px; }
+  @media (max-width: 860px) {
+    .demo { grid-template-columns: 1fr 1fr; gap: 18px 16px; }
+    .demo .arrow { display: none; }
+    .demo .stage.wide { grid-column: 1 / -1; }
+    .agg { grid-template-columns: 1fr; gap: 8px; }
+  }
+
+  /* ---------------------------------------------------------------- tables */
+  .tbl { overflow-x: auto; margin: 6px 0 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 16.5px; }
+  caption { caption-side: top; text-align: left; padding-bottom: 6px; font-size: 16px; }
+  thead tr { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  tbody tr:last-child { border-bottom: 2px solid var(--ink); }
+  th, td { padding: 5px 10px; text-align: left; white-space: nowrap; }
+  th { font-weight: 700; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .ci { white-space: nowrap; color: var(--muted); }
+  @media (max-width: 600px) {
+    table { font-size: 15px; }
+    th, td { padding: 5px 6px; white-space: normal; }
+    .ci { display: block; }
+  }
+
+  /* ---------------------------------------------------------------- motivation argument (cause -> consequence) */
+  .argument { display: grid; grid-template-columns: max-content 56px max-content; align-items: center; row-gap: 14px; margin: 4px 0 18px; font-family: var(--serif); font-size: 21px; line-height: 1.35; }
+  .arg { display: contents; }
+  .arg p { margin: 0; }
+  .arg b { display: block; font-weight: 600; }
+  .arg.catch b { color: var(--accent); }
+  .arg.catch > * { transition: opacity .6s ease .5s; }
+  .js .reveal:not(.in) .arg.catch > * { opacity: 0; }
+  .then { font-family: var(--sans); font-size: 24px; color: var(--muted); text-align: center; }
+  .goal { max-width: 760px; margin: 0 0 22px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: 4px; font-family: var(--serif); font-size: 20px; line-height: 1.45; }
+  @media (max-width: 600px) { .argument { font-size: 18px; grid-template-columns: 1fr 28px 1fr; } }
+  .takeaway { font-family: var(--serif); font-size: 20px; line-height: 1.45; }
+  th .muted { font-weight: 400; }
+  td.good { background: var(--good); } tr.best td { background: var(--good); }
+  tr.sep td { border-top: 1px solid var(--rule); }
+  #clone-code::before { content: "$ "; color: var(--muted); }
+
+  /* ---------------------------------------------------------------- equations */
+  .math, .eq { font-family: var(--serif); }
+  .eq { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 12px 0 6px; font-size: 24px; position: relative; }
+  .frac { display: inline-flex; flex-direction: column; text-align: center; }
+  .frac .n { padding: 0 8px 3px; border-bottom: 1.5px solid var(--ink); }
+  .frac .d { padding: 3px 8px 0; }
+  .eq sub { font-size: .62em; }
+  dl.setup { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 10px 0 0; font-size: 16.5px; }
+  dl.setup dt { font-weight: 700; color: var(--navy); }
+  dl.setup dd { margin: 0; }
+
+  /* ---------------------------------------------------------------- band explorer */
+  .explorer { display: grid; grid-template-columns: 1.08fr 1fr; gap: 32px; align-items: center; margin-top: 30px; padding: 22px 24px; background: var(--mist); border: 1px solid var(--line); }
+  .explorer h3 { margin-top: 0; }
+  .plotwrap { position: relative; background: #fff; }
+  .readout { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 6px; }
+  .readout b { font-size: 34px; line-height: 1.1; color: var(--navy); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; margin: 6px 0 2px; accent-color: var(--navy); }
+  .scale-ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .zone { min-height: 3em; margin: 10px 0 12px; font-size: 16px; }
+  .explorer .target-toggle button { font-size: 15px; padding: 6px 12px; }
+  @media (max-width: 780px) { .explorer { grid-template-columns: 1fr; padding: 18px 16px; } }
+
+  /* ---------------------------------------------------------------- charts */
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 12px; font-size: 16px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .sw { display: inline-block; width: 13px; height: 13px; }
+  /* ---------------------------------------------------------------- materials, bibtex, refs, footer */
+  .materials { display: grid; grid-template-columns: 1.42fr 1fr; gap: 26px; align-items: start; }
+  .material { display: block; text-decoration: none; color: inherit; }
+  .material img { border: 1px solid var(--line); transition: transform .2s ease, box-shadow .2s ease; }
+  .material:hover img { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(20,45,70,.14); }
+  .material .cap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 8px; font-size: 16px; }
+  .material .cap strong { color: var(--navy); }
+  .material .cap span { color: var(--link); font-weight: 700; white-space: nowrap; }
+  @media (max-width: 780px) { .materials { grid-template-columns: 1fr; } }
+  .bib { position: relative; }
+  pre { margin: 0; padding: 16px 18px; overflow-x: auto; background: var(--mist); border: 1px solid var(--line); color: var(--ink); font-size: 14px; line-height: 1.55; }
+  .copy { position: absolute; top: 8px; right: 8px; padding: 5px 12px; border: 1px solid var(--muted); background: #fff; color: var(--navy); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .copy:hover { background: var(--navy); color: #fff; }
+  @media (max-width: 600px) { .bib pre { padding-top: 46px; } }
+  ol.refs { padding-left: 0; list-style: none; font-size: 16.5px; }
+  ol.refs li { display: grid; grid-template-columns: 36px 1fr; scroll-margin-top: 80px; transition: background .4s; }
+  ol.refs li:target { background: #FFF6E5; }
+  ol.refs li > span:first-child { color: var(--muted); }
+  a.cite { color: var(--link); text-decoration: none; }
+  a.cite:hover { text-decoration: underline; }
+  .cite-tip { position: fixed; z-index: 50; max-width: 360px; padding: 10px 12px; background: var(--ink); color: #fff; font-size: 14.5px; line-height: 1.45; opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .cite-tip.on { opacity: 1; }
+  footer { margin-top: 24px; border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding-top: 20px; padding-bottom: 20px; }
+  footer p { margin: 0; font-size: 15px; color: var(--muted); }
+
+  /* lightbox */
+  dialog.lightbox { max-width: 96vw; max-height: 94vh; padding: 0; border: 0; background: #fff; }
+  dialog.lightbox::backdrop { background: rgba(15, 23, 42, .8); }
+  dialog.lightbox img { max-width: 94vw; max-height: 88vh; width: auto; margin: 0 auto; cursor: zoom-out; }
+  dialog.lightbox p { margin: 0; padding: 8px 14px 10px; font-size: 15px; color: var(--muted); }
+  .lb-close { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(20,45,70,.85); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
+
+  /* ---------------------------------------------------------------- this paper: tokens, heat maps, AUC line, charts */
+  .nw { white-space: nowrap; }
+  .subtitle { text-wrap: balance; }
+  .shot img.pix { image-rendering: pixelated; }
+  .shot + .shot { margin-top: 8px; }
+  .chips { display: grid; gap: 4px; }
+  .chips span { padding: 3px 0; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.25; background: #fff; border: 1px solid currentColor; }
+  .chips.nets { grid-template-columns: repeat(4, 1fr); color: var(--pool); } .chips.bands { grid-template-columns: repeat(5, 1fr); color: var(--own); }
+  .chips.bands span, .gk { font-family: var(--serif); font-style: italic; }
+  .chips.bands span { font-size: 17px; font-weight: 400; line-height: 1.1; }
+  .heat { display: grid; grid-template-columns: var(--lab) repeat(7, 1fr); gap: 2px; align-items: center; }
+  .heat .h { text-align: center; font-size: 12.5px; font-weight: 700; color: var(--pool); }
+  .heat .r { font-size: 15px; line-height: 1.2; white-space: nowrap; } .heat .r .gk { font-size: 19px; } .heat .r span { color: var(--muted); font-size: 13.5px; }
+  .heat .c { display: grid; place-items: center; height: var(--ch); font-size: 16px; font-variant-numeric: tabular-nums; }
+  .heat.mini { --lab: 20px; --ch: 27px; } .heat.big { --lab: 88px; --ch: 46px; }
+  .outcome.own { background: rgba(31,95,139,.08); border-color: var(--own); } .outcome.own strong { color: var(--own); }
+  .outcome.pool { background: rgba(163,92,11,.08); border-color: var(--pool); } .outcome.pool strong { color: var(--pool); }
+  .outcome strong { font-size: 25px; margin-top: 0; }
+  .line { position: relative; height: 74px; margin: 0 6px; }
+  .line .ax { position: absolute; left: 0; right: 0; top: 46px; border-top: 1px solid var(--ink); }
+  .line .tk { position: absolute; top: 50px; transform: translateX(-50%); font-size: 14px; color: var(--muted); }
+  .line .rf { position: absolute; top: 20px; height: 26px; border-left: 2px dashed var(--muted); } .line .rf em { position: absolute; bottom: 27px; left: 0; transform: translateX(-50%); font-style: normal; font-size: 14px; line-height: 1.2; white-space: nowrap; color: var(--ink); }
+  .line .iv, .line .pt { position: absolute; top: 33px; transition: left .7s cubic-bezier(.2,.7,.2,1), width .7s cubic-bezier(.2,.7,.2,1), background .35s; }
+  .line .iv { height: 3px; margin-top: -1.5px; left: calc(var(--l) * 1%); width: calc(var(--w) * 1%); } .line .pt { width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%; left: calc(var(--x) * 1%); }
+  html[data-target="own"] .line .iv, html[data-target="own"] .line .pt { background: var(--own); }
+  html[data-target="pool"] .line .iv { background: var(--pool); left: calc(var(--lp) * 1%); width: calc(var(--wp) * 1%); } html[data-target="pool"] .line .pt { background: var(--pool); left: calc(var(--xp) * 1%); }
+  .eq.long { flex-wrap: wrap; font-size: 20px; gap: 0 .3em; }
+  .rcalc { margin: 6px 0 16px; text-align: center; font-size: 17px; } .rcalc b { color: var(--navy); }
+  .chart { position: relative; touch-action: pan-y; }
+  .chart svg { display: block; width: 100%; height: auto; font-family: var(--sans); overflow: visible; }
+  .chart text { font-size: 13.5px; fill: var(--muted); }
+  .chart text.axt { font-size: 14.5px; fill: var(--muted); }
+  .chart text.pt { font-size: 15px; fill: var(--ink); } .chart text.on { font-size: 15px; font-weight: 700; fill: var(--navy); }
+  .chart text.gk { font-size: 19px; fill: var(--ink); }
+  .chart text.pt, .chart text.on { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+  .chart .mark:focus-visible { outline: none; stroke: var(--det); stroke-width: 3; }
+  .tip { position: absolute; z-index: 5; min-width: 150px; max-width: 290px; padding: 7px 10px; background: var(--ink); color: #fff; font-size: 14px; line-height: 1.45; pointer-events: none; }
+  .tip[hidden] { display: none; }
+  .tip .row { display: flex; align-items: center; gap: 7px; white-space: nowrap; } .tip .k { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .readout span { font-size: 17px; color: var(--muted); }
+  .share { margin: 14px 0 0; padding: 0; list-style: none; font-size: 15.5px; }
+  .share li { display: grid; grid-template-columns: 8.6em 1fr 2.8em; align-items: center; gap: 10px; line-height: 1.7; } .share li + li { margin-top: 0; }
+  .share i { display: block; height: 11px; transition: width .35s ease, background .35s; } .share b { text-align: right; font-variant-numeric: tabular-nums; }
+  html[data-target="own"] .share i { background: var(--own); } html[data-target="pool"] .share i { background: var(--pool); }
+  .t-own { color: var(--own); } .t-pool { color: var(--pool); }
+  td.w { white-space: normal; }
+  @media (max-width: 600px) { .heat.big { --lab: 26px; --ch: 38px; } .heat.big .r span { display: none; } .heat .c { font-size: 14.5px; } .heat.big .h { font-size: 11.5px; } .line .rf em { font-size: 13px; white-space: normal; width: 76px; text-align: center; } .line { margin-top: 18px; } .eq.long { font-size: 18px; } .share li { grid-template-columns: 8em 1fr 2.6em; } }
+
+  p, li, dd { text-wrap: pretty; } .takeaway, .rcalc { text-wrap: balance; }
+  .agg { grid-template-columns: 190px 1fr 150px; } .agg-r { white-space: nowrap; }
+  .eq > span { white-space: nowrap; }
+  @media (max-width: 860px) { .agg { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .eq { font-size: 19px; gap: 6px; } .chips.nets span { font-size: 11.5px; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-paper" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+  <symbol id="i-poster" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
+  <symbol id="i-slides" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-cite" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17M14 6l6 6-6 6"/></symbol>
+</svg>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-top">
+      <div class="logos">
+        <img src="static/logos/nimishes.png" width="324" height="120" alt="NIMISHES Lab">
+        <span class="div" aria-hidden="true"></span>
+        <img src="static/logos/ku.png" width="550" height="120" alt="Khalifa University">
+      </div>
+      <img class="conf" src="static/logos/isbi.png" width="344" height="240" alt="ISBI, International Symposium on Biomedical Imaging">
+    </div>
+    <h1>Band2Net</h1>
+    <p class="subtitle">Frequency-to-Network Transport Distillation for <span class="nw">fMRI-Privileged</span>, <span class="nw">EEG-Only</span> <span class="nw">Session-Condition</span> Decoding</p>
+    <p class="authors">
+      <span>Nishi Kanta Paul<sup>1</sup></span>
+      <span>Md Shihabul Islam Shovo<sup>1</sup></span>
+      <span>Dwarikanath Mahapatra<sup>2</sup></span>
+    </p>
+    <p class="affil">
+      <span><sup>1</sup>NIMISHES Lab, Dhaka, Bangladesh</span>
+      <span><sup>2</sup>Khalifa University, Abu Dhabi, UAE</span>
+    </p>
+    <p class="venue">Submitted to ISBI 2027 · IEEE International Symposium on Biomedical Imaging</p>
+    <nav class="links" aria-label="Paper materials">
+      <a class="btn" href="static/pdf/band2net_paper.pdf"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>Paper</a>
+      <a class="btn" href="https://github.com/Nishi-Kanta-Paul/Band2Net"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Code</a>
+      <a class="btn" href="static/pdf/band2net_poster.pdf"><svg class="icon" aria-hidden="true"><use href="#i-poster"/></svg>Poster</a>
+      <a class="btn" href="static/pdf/band2net_slides.pdf"><svg class="icon" aria-hidden="true"><use href="#i-slides"/></svg>Slides</a>
+      <a class="btn" href="#bibtex"><svg class="icon" aria-hidden="true"><use href="#i-cite"/></svg>BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">Band2Net</a>
+    <div class="navlinks">
+      <a href="#overview">Overview</a>
+      <a href="#method">Method</a>
+      <a href="#transport">Transport</a>
+      <a href="#routing">Band routing</a>
+      <a href="#results">Results</a>
+      <a href="#ablations">Ablations</a>
+      <a href="#contexts">Contexts</a>
+      <a href="#bibtex">Cite</a>
+    </div>
+    <a class="navpaper" href="static/pdf/band2net_paper.pdf">Paper</a>
+  </div>
+</nav>
+
+<main id="content">
+
+  <!-- ============================================================ interactive overview -->
+  <section class="band" id="overview" aria-labelledby="overview-h">
+    <div class="wrap">
+      <h2 id="overview-h">One EEG Recording, Two Kinds of Target</h2>
+      <div class="toggle-row">
+        <div class="target-toggle" role="group" aria-label="Kind of target">
+          <button type="button" data-set-target="own" aria-pressed="true"><i class="dot own"></i>Band2Net<span class="long">&nbsp;targets</span></button>
+          <button type="button" data-set-target="pool" aria-pressed="false"><i class="dot pool"></i>Pooled<span class="long">&nbsp;target</span></button>
+        </div>
+        <span class="hint">Same EEG, same fMRI teacher, same student. Switch the target.</span>
+      </div>
+
+      <div class="demo">
+        <div class="stage">
+          <div class="stage-h"><span class="step">1</span>Paired recordings</div>
+          <div class="shot"><img src="static/images/demo/eeg.png" width="481" height="288" alt="EEG trace with several channels."></div>
+          <div class="shot"><img class="pix" src="static/images/demo/fmri.png" width="244" height="325" alt="One axial fMRI slice." style="width:52%; margin:0 auto"></div>
+          <p class="note">Same participant, session and context, <b>not recorded at the same time</b></p>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></div>
+
+        <div class="stage">
+          <div class="stage-h"><span class="step">2</span>Two encoders</div>
+          <div class="chan eeg">
+            <div class="ch-title">EEG student: five band embeddings</div>
+            <div class="chips bands" aria-label="delta, theta, alpha, beta, gamma"><span>δ</span><span>θ</span><span>α</span><span>β</span><span>γ</span></div>
+          </div>
+          <div class="chan fmri">
+            <div class="ch-title">fMRI teacher: seven network tokens</div>
+            <div class="chips nets"><span>Vis</span><span>SM</span><span>DA</span><span>VA</span><span>Lim</span><span>FP</span><span>DMN</span></div>
+            <p class="note" style="margin-bottom:0">frozen, used in training only</p>
+          </div>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></div>
+
+        <div class="stage wide">
+          <div class="stage-h"><span class="step">3</span>fMRI target of each band</div>
+          <div class="swap">
+            <div class="is-own">
+              <div class="heat mini" role="img" aria-label="Band2Net: delta visual 6%, somatomotor 12%, dorsal attention 5%, ventral attention 10%, limbic 42%, frontoparietal 8%, default mode 17%; theta visual 6%, somatomotor 7%, dorsal attention 9%, ventral attention 17%, limbic 24%, frontoparietal 16%, default mode 21%; alpha visual 45%, somatomotor 4%, dorsal attention 5%, ventral attention 4%, limbic 3%, frontoparietal 9%, default mode 30%; beta visual 6%, somatomotor 41%, dorsal attention 11%, ventral attention 9%, limbic 1%, frontoparietal 29%, default mode 2%; gamma visual 9%, somatomotor 7%, dorsal attention 42%, ventral attention 31%, limbic 1%, frontoparietal 9%, default mode 1%.">
+                <span></span><span class="h">Vis</span><span class="h">SM</span><span class="h">DA</span><span class="h">VA</span><span class="h">Lim</span><span class="h">FP</span><span class="h">DMN</span>
+                <span class="r"><i class="gk">δ</i></span><span class="c" style="background:rgba(31,95,139,0.18)"></span><span class="c" style="background:rgba(31,95,139,0.31)"></span><span class="c" style="background:rgba(31,95,139,0.16)"></span><span class="c" style="background:rgba(31,95,139,0.26)"></span><span class="c" style="background:rgba(31,95,139,0.92);color:#fff"></span><span class="c" style="background:rgba(31,95,139,0.22)"></span><span class="c" style="background:rgba(31,95,139,0.41)"></span>
+                <span class="r"><i class="gk">θ</i></span><span class="c" style="background:rgba(31,95,139,0.18)"></span><span class="c" style="background:rgba(31,95,139,0.20)"></span><span class="c" style="background:rgba(31,95,139,0.24)"></span><span class="c" style="background:rgba(31,95,139,0.41)"></span><span class="c" style="background:rgba(31,95,139,0.55)"></span><span class="c" style="background:rgba(31,95,139,0.39)"></span><span class="c" style="background:rgba(31,95,139,0.49)"></span>
+                <span class="r"><i class="gk">α</i></span><span class="c" style="background:rgba(31,95,139,0.98);color:#fff"></span><span class="c" style="background:rgba(31,95,139,0.14)"></span><span class="c" style="background:rgba(31,95,139,0.16)"></span><span class="c" style="background:rgba(31,95,139,0.14)"></span><span class="c" style="background:rgba(31,95,139,0.12)"></span><span class="c" style="background:rgba(31,95,139,0.24)"></span><span class="c" style="background:rgba(31,95,139,0.67)"></span>
+                <span class="r"><i class="gk">β</i></span><span class="c" style="background:rgba(31,95,139,0.18)"></span><span class="c" style="background:rgba(31,95,139,0.90);color:#fff"></span><span class="c" style="background:rgba(31,95,139,0.28)"></span><span class="c" style="background:rgba(31,95,139,0.24)"></span><span class="c" style="background:rgba(31,95,139,0.08)"></span><span class="c" style="background:rgba(31,95,139,0.65)"></span><span class="c" style="background:rgba(31,95,139,0.10)"></span>
+                <span class="r"><i class="gk">γ</i></span><span class="c" style="background:rgba(31,95,139,0.24)"></span><span class="c" style="background:rgba(31,95,139,0.20)"></span><span class="c" style="background:rgba(31,95,139,0.92);color:#fff"></span><span class="c" style="background:rgba(31,95,139,0.69)"></span><span class="c" style="background:rgba(31,95,139,0.08)"></span><span class="c" style="background:rgba(31,95,139,0.24)"></span><span class="c" style="background:rgba(31,95,139,0.08)"></span>
+              </div>
+              <p class="note"><b>Each row is a different mix.</b> A transport plan decides how much each network adds to a band’s target.</p>
+            </div>
+            <div class="is-pool">
+              <div class="heat mini" role="img" aria-label="Pooled target: every network adds one seventh to the target of every band.">
+                <span></span><span class="h">Vis</span><span class="h">SM</span><span class="h">DA</span><span class="h">VA</span><span class="h">Lim</span><span class="h">FP</span><span class="h">DMN</span>
+                <span class="r"><i class="gk">δ</i></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span>
+                <span class="r"><i class="gk">θ</i></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span>
+                <span class="r"><i class="gk">α</i></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span>
+                <span class="r"><i class="gk">β</i></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span>
+                <span class="r"><i class="gk">γ</i></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span><span class="c" style="background:rgba(163,92,11,0.35)"></span>
+              </div>
+              <p class="note"><b>Every row is the same.</b> All bands learn from one vector, the mean of the seven tokens.</p>
+            </div>
+          </div>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></div>
+
+        <div class="stage wide">
+          <div class="stage-h"><span class="step">4</span>EEG-only test</div>
+          <p class="check-rule">Decode pre- vs. post-dose session <b>without fMRI</b></p>
+          <div class="swap">
+            <div class="outcome own is-own">
+              <strong>0.801</strong>
+              <span><b>ROC-AUC,</b> 5.0 points above the student trained on EEG only</span>
+            </div>
+            <div class="outcome pool is-pool">
+              <strong>0.772</strong>
+              <span><b>ROC-AUC,</b> 2.9 points below Band2Net, a nominal margin</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="agg">
+        <div class="agg-l">EEG-only decoding<span>56 participants, 95% CI</span></div>
+        <div class="line" role="img" aria-label="ROC-AUC with 95% confidence interval: Band2Net 0.801, 0.755 to 0.844; pooled target 0.772, 0.723 to 0.818. For reference: EEG-only student 0.751, fMRI teacher 0.836.">
+          <span class="rf" style="left:25.5%"><em>EEG-only student 0.751</em></span><span class="rf" style="left:68%"><em>fMRI teacher 0.836</em></span>
+          <span class="ax"></span>
+          <span class="iv" style="--l:27.5; --w:44.5; --lp:11.5; --wp:47.5"></span><span class="pt" style="--x:50.5; --xp:36"></span>
+          <span class="tk" style="left:0">0.70</span><span class="tk" style="left:25%">0.75</span><span class="tk" style="left:50%">0.80</span><span class="tk" style="left:75%">0.85</span><span class="tk" style="left:100%">0.90</span>
+        </div>
+        <div class="agg-r">ROC-AUC = <b data-own="0.801" data-pool="0.772">0.801</b></div>
+      </div>
+      <p class="provenance">The heat map is the paper’s mean plan over training observations, folds and seeds. The EEG trace and
+        the fMRI slice come from the paper’s overview figure. The margin between the two targets, 2.9 AUC points
+        [0.1, 5.7], is nominal: it is not significant after Holm correction.</p>
+      <p class="sr-only" id="target-status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <div class="wrap">
+
+    <!-- ============================================================ abstract -->
+    <section class="reveal" aria-labelledby="abstract">
+      <h2 id="abstract">Abstract</h2>
+      <p class="prose">Functional MRI resolves large-scale brain networks but is expensive and stationary, whereas EEG is
+        portable but poorly localized. We treat fMRI as privileged information, available during training and absent at
+        deployment, with EEG and fMRI acquired from the same participants under matched conditions but not simultaneously.
+        Band2Net encodes EEG into five frequency-specific connectivity graphs and fMRI into seven canonical network tokens
+        from a frozen teacher, and solves a balanced entropic transport problem between the two token sets that gives each
+        EEG band its own fMRI target. In subject-grouped cross-validation on the PsiConnect psilocybin data set, Band2Net
+        reaches 0.801 ROC-AUC for EEG-only session-condition decoding, 5.0 AUC points (95% CI 1.8–8.2) above an EEG-only
+        student. Although its margins over a single shared plan, a KL-relaxed plan and label-free network descriptors remain
+        unresolved, secondary comparisons favor band-specific transported targets over logit, global-feature, contrastive
+        and pooled-target distillation, though not after Holm correction.</p>
+    </section>
+
+    <!-- ============================================================ motivation -->
+    <section class="reveal" aria-labelledby="motivation">
+      <h2 id="motivation">Motivation</h2>
+      <div class="argument">
+        <div class="arg"><p>fMRI resolves <b>large-scale networks</b><span class="sr-only">, so</span></p><span class="then" aria-hidden="true">→</span><p>It can shape <b>EEG model training</b></p></div>
+        <div class="arg catch"><p>But it is expensive and <b>absent at deployment</b><span class="sr-only">, so</span></p><span class="then" aria-hidden="true">→</span><p>The model must decode <b>from EEG alone</b></p></div>
+      </div>
+      <p class="prose">Pooled distillation <a class="cite" href="#ref-1">[1]</a> gives every EEG band the same teacher vector,
+        although EEG–fMRI coupling is band dependent <a class="cite" href="#ref-2">[2]</a>. Fusion models
+        <a class="cite" href="#ref-3">[3]</a> need fMRI at test time, and EEG-to-fMRI synthesis
+        <a class="cite" href="#ref-4">[4]</a> needs simultaneous recordings.</p>
+      <p class="goal"><b>Goal:</b> transfer fMRI network structure from separately acquired, state-matched recordings into an
+        EEG-only model.</p>
+      <div class="prose">
+        <h3>Contributions</h3>
+        <ol>
+          <li>Balanced frequency-to-network transport that gives each EEG band its own fMRI target.</li>
+          <li>Distillation into an EEG-only student with a stop-gradient that keeps the teacher space fixed.</li>
+          <li>Subject-grouped evidence that fMRI in training improves EEG-only decoding, and that label-free network
+            descriptors recover most of the gain.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============================================================ method -->
+    <section class="reveal" id="method" aria-labelledby="method-h">
+      <h2 id="method-h">Methodology</h2>
+      <figure>
+        <a class="zoom" href="static/images/architecture.jpg"><img src="static/images/architecture.jpg" width="3200" height="1546" loading="lazy"
+          alt="Band2Net overview. Top: a frozen fMRI teacher turns fMRI connectivity into seven network tokens, in training only. Bottom: the EEG student turns five band graphs into band embeddings, an attention readout and a session-condition prediction, and is deployed at inference. Right: balanced Sinkhorn transport between the five bands and the seven tokens gives one target per band."></a>
+        <figcaption><b>Band2Net overview.</b> Five EEG band graphs and seven fMRI network tokens are matched by a balanced
+          transport plan, computed per paired observation. The transported targets supervise the EEG student; the frozen
+          fMRI branch is discarded at inference. Click to enlarge.</figcaption>
+      </figure>
+      <h3>Band graphs and network tokens</h3>
+      <p class="prose">Both modalities are encoded as connectivity graphs that keep the strongest 25% of connections:</p>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Side</th><th>Connectivity</th><th>Encoder</th><th>Output</th></tr></thead>
+          <tbody>
+            <tr><td><b class="t-own">EEG</b></td><td class="w">weighted phase-lag index <a class="cite" href="#ref-7">[7]</a> in five bands, 64 channels</td><td class="w">one shared graph encoder, trained</td><td class="w">five band embeddings <span class="math"><i>e<sub>b</sub></i></span></td></tr>
+            <tr><td><b class="t-pool">fMRI</b></td><td class="w">Pearson correlation of 200 brain regions</td><td class="w">graph encoder of the teacher, frozen</td><td class="w">seven network tokens <span class="math"><i>f<sub>k</sub></i></span> <a class="cite" href="#ref-6">[6]</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="prose"><span class="lead">Readout.</span> An attention mechanism weights the five band embeddings, and a
+        classifier predicts the session condition. <span class="lead">Inference.</span> Only the EEG branch remains; the
+        projector, about 0.02 million parameters, and the transport solver are discarded with the fMRI branch.</p>
+    </section>
+
+    <!-- ============================================================ transport -->
+    <section class="reveal" id="transport" aria-labelledby="transport-h">
+      <h2 id="transport-h">Frequency-to-Network Transport</h2>
+      <div class="toggle-row">
+        <div class="target-toggle" role="group" aria-label="Kind of target">
+          <button type="button" data-set-target="own" aria-pressed="true"><i class="dot own"></i>Band2Net</button>
+          <button type="button" data-set-target="pool" aria-pressed="false"><i class="dot pool"></i>Pooled</button>
+        </div>
+        <span class="hint">Share of each band’s target, by fMRI network (%).</span>
+      </div>
+      <div class="split" style="align-items:center">
+        <div>
+          <div class="swap">
+            <div class="is-own">
+              <div class="heat big" role="img" aria-label="Band2Net: delta visual 6%, somatomotor 12%, dorsal attention 5%, ventral attention 10%, limbic 42%, frontoparietal 8%, default mode 17%; theta visual 6%, somatomotor 7%, dorsal attention 9%, ventral attention 17%, limbic 24%, frontoparietal 16%, default mode 21%; alpha visual 45%, somatomotor 4%, dorsal attention 5%, ventral attention 4%, limbic 3%, frontoparietal 9%, default mode 30%; beta visual 6%, somatomotor 41%, dorsal attention 11%, ventral attention 9%, limbic 1%, frontoparietal 29%, default mode 2%; gamma visual 9%, somatomotor 7%, dorsal attention 42%, ventral attention 31%, limbic 1%, frontoparietal 9%, default mode 1%.">
+                <span></span><span class="h">Vis</span><span class="h">SM</span><span class="h">DA</span><span class="h">VA</span><span class="h">Lim</span><span class="h">FP</span><span class="h">DMN</span>
+                <span class="r"><span class="gk" style="color:var(--ink);font-size:19px;display:inline">δ</span> <span>0.5–4 Hz</span></span><span class="c" style="background:rgba(31,95,139,0.18)">6</span><span class="c" style="background:rgba(31,95,139,0.31)">12</span><span class="c" style="background:rgba(31,95,139,0.16)">5</span><span class="c" style="background:rgba(31,95,139,0.26)">10</span><span class="c" style="background:rgba(31,95,139,0.92);color:#fff">42</span><span class="c" style="background:rgba(31,95,139,0.22)">8</span><span class="c" style="background:rgba(31,95,139,0.41)">17</span>
+                <span class="r"><span class="gk" style="color:var(--ink);font-size:19px;display:inline">θ</span> <span>4–8 Hz</span></span><span class="c" style="background:rgba(31,95,139,0.18)">6</span><span class="c" style="background:rgba(31,95,139,0.20)">7</span><span class="c" style="background:rgba(31,95,139,0.24)">9</span><span class="c" style="background:rgba(31,95,139,0.41)">17</span><span class="c" style="background:rgba(31,95,139,0.55)">24</span><span class="c" style="background:rgba(31,95,139,0.39)">16</span><span class="c" style="background:rgba(31,95,139,0.49)">21</span>
+                <span class="r"><span class="gk" style="color:var(--ink);font-size:19px;display:inline">α</span> <span>8–13 Hz</span></span><span class="c" style="background:rgba(31,95,139,0.98);color:#fff">45</span><span class="c" style="background:rgba(31,95,139,0.14)">4</span><span class="c" style="background:rgba(31,95,139,0.16)">5</span><span class="c" style="background:rgba(31,95,139,0.14)">4</span><span class="c" style="background:rgba(31,95,139,0.12)">3</span><span class="c" style="background:rgba(31,95,139,0.24)">9</span><span class="c" style="background:rgba(31,95,139,0.67)">30</span>
+                <span class="r"><span class="gk" style="color:var(--ink);font-size:19px;display:inline">β</span> <span>13–30 Hz</span></span><span class="c" style="background:rgba(31,95,139,0.18)">6</span><span class="c" style="background:rgba(31,95,139,0.90);color:#fff">41</span><span class="c" style="background:rgba(31,95,139,0.28)">11</span><span class="c" style="background:rgba(31,95,139,0.24)">9</span><span class="c" style="background:rgba(31,95,139,0.08)">1</span><span class="c" style="background:rgba(31,95,139,0.65)">29</span><span class="c" style="background:rgba(31,95,139,0.10)">2</span>
+                <span class="r"><span class="gk" style="color:var(--ink);font-size:19px;display:inline">γ</span> <span>30–45 Hz</span></span><span class="c" style="background:rgba(31,95,139,0.24)">9</span><span class="c" style="background:rgba(31,95,139,0.20)">7</span><span class="c" style="background:rgba(31,95,139,0.92);color:#fff">42</span><span class="c" style="background:rgba(31,95,139,0.69)">31</span><span class="c" style="background:rgba(31,95,139,0.08)">1</span><span class="c" style="background:rgba(31,95,139,0.24)">9</span><span class="c" style="background:rgba(31,95,139,0.08)">1</span>
+              </div>
+            </div>
+            <div class="is-pool">
+              <div class="heat big" role="img" aria-label="Pooled target: every network adds one seventh to the target of every band.">
+                <span></span><span class="h">Vis</span><span class="h">SM</span><span class="h">DA</span><span class="h">VA</span><span class="h">Lim</span><span class="h">FP</span><span class="h">DMN</span>
+                <span class="r"><span class="gk" style="color:var(--ink);font-size:19px;display:inline">δ</span> <span>0.5–4 Hz</span></span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span>
+                <span class="r"><span class="gk" style="color:var(--ink);font-size:19px;display:inline">θ</span> <span>4–8 Hz</span></span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span>
+                <span class="r"><span class="gk" style="color:var(--ink);font-size:19px;display:inline">α</span> <span>8–13 Hz</span></span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span>
+                <span class="r"><span class="gk" style="color:var(--ink);font-size:19px;display:inline">β</span> <span>13–30 Hz</span></span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span>
+                <span class="r"><span class="gk" style="color:var(--ink);font-size:19px;display:inline">γ</span> <span>30–45 Hz</span></span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span><span class="c" style="background:rgba(163,92,11,0.35)">14</span>
+              </div>
+            </div>
+          </div>
+          <p class="note" style="margin-top:12px">Vis visual, SM somatomotor, DA/VA dorsal/ventral attention, Lim limbic, FP
+            frontoparietal, DMN default mode. Entries are teacher-space weights, not physiological coupling.</p>
+        </div>
+        <div>
+          <p>For each paired observation, Sinkhorn iterations <a class="cite" href="#ref-8">[8]</a> find the plan
+            <span class="math"><i>Π</i>*</span> that matches bands to networks at the lowest cosine cost
+            <span class="math"><i>C<sub>bk</sub></i></span>, with an entropy term of weight
+            <span class="math"><i>ε</i></span>:</p>
+          <div class="eq long" role="math" aria-label="Pi star equals arg min over Pi of the sum of Pi b k times C b k, plus epsilon times the sum of Pi b k times log Pi b k minus 1"><span><i>Π</i>* = arg min<sub><i>Π</i></sub> ∑ <i>Π<sub>bk</sub></i> <i>C<sub>bk</sub></i></span> <span>+ <i>ε</i> ∑ <i>Π<sub>bk</sub></i> (log <i>Π<sub>bk</sub></i> − 1)</span></div>
+          <p>Each band sends 1/5 of the mass and each network receives 1/7, so no network can be ignored. The target of a band
+            is its mix of tokens:</p>
+          <div class="eq" role="math" aria-label="t b equals 5 times the sum over k of Pi b k times f k"><span><i>t<sub>b</sub></i> = 5 ∑<sub><i>k</i></sub> <i>Π<sub>bk</sub></i> <i>f<sub>k</sub></i></span></div>
+          <p class="rcalc"><span data-own="Band2Net" data-pool="Pooled">Band2Net</span>, alpha:
+            <b data-own="0.45" data-pool="1/7">0.45</b> visual + <b data-own="0.30" data-pool="1/7">0.30</b> default mode +
+            <b data-own="0.25" data-pool="5/7">0.25</b> others</p>
+        </div>
+      </div>
+      <h3>Training loss</h3>
+      <div class="eq" role="math" aria-label="L equals L CE plus lambda OT over 5 times the sum over b of the squared norm of P E of e b minus stop-gradient of t b">
+        <span><i>L</i> = <i>L</i><sub>CE</sub> +</span>
+        <span class="frac" aria-hidden="true"><span class="n"><i>λ</i><sub>OT</sub></span><span class="d">5</span></span>
+        <span>∑<sub><i>b</i></sub> ‖<i>P</i><sub>E</sub>(<i>e<sub>b</sub></i>) − sg(<i>t<sub>b</sub></i>)‖<sup>2</sup></span>
+      </div>
+      <p class="small" style="text-align:center"><i>L</i><sub>CE</sub>: cross-entropy; <i>λ</i><sub>OT</sub>: distillation
+        weight; <i>P</i><sub>E</sub>: projector into the teacher space; sg: stop-gradient, which keeps the teacher space
+        fixed.</p>
+    </section>
+
+    <!-- ============================================================ setup -->
+    <section class="reveal" aria-labelledby="setup">
+      <h2 id="setup">Experimental Setup</h2>
+      <div class="tbl">
+        <table>
+          <caption><b>Compared models,</b> all tested on EEG only.</caption>
+          <thead><tr><th>Group</th><th>Models</th><th>fMRI in training</th></tr></thead>
+          <tbody>
+            <tr><td>Trained on EEG only</td><td class="w">band power, wPLI and Riemannian features with a linear classifier; EEG-only student (graph network)</td><td>no</td></tr>
+            <tr><td>Distilled from fMRI</td><td class="w">logit <a class="cite" href="#ref-9">[9]</a>, global-feature <a class="cite" href="#ref-1">[1]</a>, contrastive <a class="cite" href="#ref-10">[10]</a>, pooled target</td><td>yes</td></tr>
+            <tr><td>Band2Net variants</td><td class="w">six changes to the plan or the tokens</td><td>yes</td></tr>
+            <tr><td>Controls</td><td class="w">two shuffles of the EEG–fMRI pairs, one untrained teacher</td><td class="w">yes, mismatched or untrained</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <dl class="setup">
+        <dt>Data</dt><dd>PsiConnect <a class="cite" href="#ref-5">[5]</a>, 19 mg oral psilocybin; 56 participants with usable EEG and fMRI</dd>
+        <dt>Pairs</dt><dd>56 × 2 sessions × 4 contexts (rest, meditation, music, movie) = 448</dd>
+        <dt>Task</dt><dd>pre- vs. post-dose session, from EEG only</dd>
+        <dt>Splits</dt><dd>subject-grouped 5-fold cross-validation, 5 seeds; outer-test fMRI never enters training</dd>
+        <dt>Statistics</dt><dd>112 session scores; 95% CIs from 10,000 bootstrap resamples of participants</dd>
+      </dl>
+    </section>
+
+    <!-- ============================================================ band routing -->
+    <section class="reveal" id="routing" aria-labelledby="routing-h">
+      <h2 id="routing-h">What Each Band Learns From</h2>
+      <div class="explorer" id="band-explorer">
+        <div class="plotwrap">
+          <div class="chart" id="plan-chart">
+            <svg role="img" aria-label="Transport plan from five EEG bands to seven fMRI networks. Alpha draws most on visual and default-mode tokens, beta on somatomotor and frontoparietal, gamma on dorsal and ventral attention, delta on limbic; theta is the least committed band."></svg>
+            <div class="tip" hidden></div>
+          </div>
+        </div>
+        <div>
+          <h3>EEG band</h3>
+          <div class="readout"><b data-band-out>alpha</b><span data-hz-out>8–13 Hz</span></div>
+          <input type="range" min="0" max="4" step="1" value="2" aria-label="EEG band, from delta to gamma">
+          <div class="scale-ends"><span>delta</span><span>gamma</span></div>
+          <ul class="share" id="share"></ul>
+          <p class="zone" data-zone aria-live="polite"></p>
+          <div class="target-toggle" role="group" aria-label="Kind of target">
+            <button type="button" data-set-target="own" aria-pressed="true"><i class="dot own"></i>Band2Net</button>
+            <button type="button" data-set-target="pool" aria-pressed="false"><i class="dot pool"></i>Pooled</button>
+          </div>
+          <p class="note" style="margin-top:10px">Mean plan over training observations, folds and seeds, in whole percent. Ribbon
+            width is the share of a band’s target.</p>
+        </div>
+      </div>
+
+      <div class="split" style="margin-top:26px">
+        <div class="tbl">
+          <table>
+            <caption><b>Spread of the plan.</b></caption>
+            <thead><tr><th>Measure</th><th class="num">Value</th></tr></thead>
+            <tbody>
+              <tr><td class="w">Row entropy, start to end of training</td><td class="num">1.92 → 1.49 nats</td></tr>
+              <tr><td class="w">Median interquartile range across participants</td><td class="num">3.3 points</td></tr>
+              <tr><td class="w">Between- to within-participant variation</td><td class="num"><i>F</i> = 1.16, <i>p</i> = 0.23</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="align-self:center"><span class="lead">Diffuse, not one-to-one.</span> Plans sharpen in training, but they
+          vary about as much within participants as between them.</p>
+      </div>
+
+      <h3 id="withheld" style="margin-top:34px">Withholding EEG bands at test time</h3>
+      <div class="split" style="align-items:center">
+        <figure>
+          <div class="legend">
+            <span><i class="sw" style="background:var(--eeg)"></i>EEG-only student</span>
+            <span><i class="sw" style="background:var(--pool)"></i>global-feature KD</span>
+            <span><i class="sw" style="background:var(--own)"></i>Band2Net</span>
+          </div>
+          <div class="chart" id="drop-chart">
+            <svg role="img" aria-label="AUC points lost when bands are withheld. Delta: 0.9 for the EEG-only student, 0.8 for global-feature distillation, 0.6 for Band2Net. Theta: 1.6, 1.4, 1.1. Alpha: 4.8, 4.2, 2.9. Beta: 3.0, 2.7, 2.0. Gamma: 0.5, 0.5, 0.3. Two random bands: 6.2, 5.6, 3.9."></svg>
+            <div class="tip" hidden></div>
+          </div>
+        </figure>
+        <div>
+          <p><span class="lead">One band.</span> Among single bands, losing alpha hurts every model most: Band2Net loses 2.9 AUC
+            points, the EEG-only student 4.8.</p>
+          <p><span class="lead">Two random bands.</span> Band2Net loses 3.9 points, the EEG-only student 6.2.</p>
+          <p class="takeaway">These point estimates suggest an embedding <i>less tied</i> to one band.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ results -->
+    <section class="reveal" id="results" aria-labelledby="results-h">
+      <h2 id="results-h">Results: EEG-Only Decoding</h2>
+      <figure style="max-width:900px">
+        <div class="legend">
+          <span><i class="dot" style="background:var(--eeg)"></i>trained on EEG only</span>
+          <span><i class="dot" style="background:var(--pool)"></i>distilled from fMRI</span>
+        </div>
+        <div class="chart grow" id="main-chart">
+          <svg role="img" aria-label="Gain of Band2Net over eight methods in AUC points, with 95% confidence intervals. All eight intervals exclude zero. The gain over the EEG-only student is 5.0, from 1.8 to 8.2."></svg>
+          <div class="tip" hidden></div>
+        </div>
+        <figcaption><b>Gain of Band2Net over each method.</b> Bars are 95% CIs. † Primary comparison. * Significant after Holm
+          correction.</figcaption>
+      </figure>
+      <div class="tbl" style="max-width:900px; margin-top:24px" tabindex="0" role="region" aria-label="Decoding results">
+        <table>
+          <caption><b>Session-condition decoding</b> from EEG only.</caption>
+          <thead><tr><th>Method</th><th class="num">ROC-AUC (↑)</th><th class="num">Band2Net minus method</th><th class="num">BA % (↑)</th><th class="num">F1 % (↑)</th></tr></thead>
+          <tbody>
+            <tr><td>Band power + LR</td><td class="num">0.694 <span class="ci">[0.640, 0.746]</span></td><td class="num">10.7 <span class="ci">[6.3, 15.2]</span><sup>*</sup></td><td class="num">64.3</td><td class="num">63.9</td></tr>
+            <tr><td>EEG wPLI + SVM</td><td class="num">0.728 <span class="ci">[0.676, 0.778]</span></td><td class="num">7.3 <span class="ci">[3.2, 11.5]</span><sup>*</sup></td><td class="num">66.1</td><td class="num">65.7</td></tr>
+            <tr><td>Riemannian + LR</td><td class="num">0.739 <span class="ci">[0.688, 0.788]</span></td><td class="num">6.2 <span class="ci">[2.0, 10.5]</span><sup></sup></td><td class="num">67.0</td><td class="num">66.6</td></tr>
+            <tr><td>EEG-only student (GNN)</td><td class="num">0.751 <span class="ci">[0.701, 0.799]</span></td><td class="num">5.0 <span class="ci">[1.8, 8.2]</span><sup>†</sup></td><td class="num">68.8</td><td class="num">68.3</td></tr>
+            <tr class="sep"><td>Logit KD</td><td class="num">0.759 <span class="ci">[0.709, 0.806]</span></td><td class="num">4.2 <span class="ci">[1.3, 7.1]</span><sup></sup></td><td class="num">69.6</td><td class="num">69.2</td></tr>
+            <tr><td>Global-feature KD</td><td class="num">0.768 <span class="ci">[0.719, 0.814]</span></td><td class="num">3.3 <span class="ci">[0.6, 6.0]</span><sup></sup></td><td class="num">70.5</td><td class="num">70.1</td></tr>
+            <tr><td>Contrastive, CRD</td><td class="num">0.771 <span class="ci">[0.722, 0.817]</span></td><td class="num">3.0 <span class="ci">[0.2, 5.8]</span><sup></sup></td><td class="num">70.5</td><td class="num">70.1</td></tr>
+            <tr><td>Pooled target</td><td class="num">0.772 <span class="ci">[0.723, 0.818]</span></td><td class="num">2.9 <span class="ci">[0.1, 5.7]</span><sup></sup></td><td class="num">70.5</td><td class="num">70.2</td></tr>
+            <tr class="sep best"><td><b>Band2Net</b></td><td class="num"><b>0.801</b> <span class="ci">[0.755, 0.844]</span></td><td class="num">–</td><td class="num"><b>73.2</b></td><td class="num"><b>72.8</b></td></tr>
+            <tr><td>fMRI teacher (reference)</td><td class="num">0.836 <span class="ci">[0.793, 0.875]</span></td><td class="num">–</td><td class="num">75.9</td><td class="num">75.6</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" style="max-width:900px">Green: the best model that sees only EEG at test time. The fMRI teacher sees
+        fMRI at test time and is a reference. 95% CIs in brackets; † sole prespecified primary comparison, * significant after
+        Holm correction over 16 secondary comparisons. LR logistic regression, SVM support vector machine, KD knowledge
+        distillation, BA balanced accuracy, F1 macro-F1.</p>
+      <p class="takeaway">Band2Net gains <b>5.0 AUC points</b> [1.8, 8.2] over the EEG-only student; its margins over the four
+        distillation baselines are nominal.</p>
+    </section>
+
+    <!-- ============================================================ ablations -->
+    <section class="reveal" id="ablations" aria-labelledby="ablations-h">
+      <h2 id="ablations-h">Ablations and Controls</h2>
+      <figure>
+        <div class="legend">
+          <span><svg width="13" height="13" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.5" fill="#526077"/></svg>CI excludes zero</span>
+          <span><svg width="13" height="13" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" fill="#fff" stroke="#526077" stroke-width="2"/></svg>CI includes zero</span>
+        </div>
+        <div class="figrow two" style="grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); align-items:start; gap:36px">
+          <div>
+            <div class="chart" id="abl-chart">
+              <svg role="img" aria-label="Band2Net minus variant in AUC points: fixed random plan 2.7, 0.4 to 5.1; row-softmax plan 2.5, 0.3 to 4.7; shared plan 1.4, minus 0.7 to 3.5; unbalanced plan 1.0, minus 0.9 to 2.9; descriptor targets 0.8, minus 1.4 to 3.1; cross-fitted tokens 0.7, minus 1.1 to 2.5."></svg>
+              <div class="tip" hidden></div>
+            </div>
+            <div class="sub"><b>Changing the plan or the tokens.</b> One plan shared by all observations comes close, and
+              label-free descriptors recover most of the gain without a learned teacher.</div>
+          </div>
+          <div>
+            <div class="chart" id="ctl-chart">
+              <svg role="img" aria-label="Band2Net minus control in AUC points: matched shuffle 2.6, 0.4 to 4.9; unrestricted shuffle 5.3, 2.2 to 8.4; random frozen teacher 4.4, 1.5 to 7.4."></svg>
+              <div class="tip" hidden></div>
+            </div>
+            <div class="sub"><b>Breaking the correspondence.</b> Another participant’s fMRI from the same condition and context
+              costs 2.6 points, a nominal benefit of pairing. An untrained teacher shows that architecture and alignment alone
+              explain little of the gain.</div>
+          </div>
+        </div>
+        <figcaption><b>Ablations and controls.</b> ROC-AUC of each variant in parentheses; Band2Net reaches 0.801. No ablation
+          margin is Holm-significant; * marks the two controls that are. Cross-fitted tokens come from teachers fitted without
+          the participant, so in-sample tokens do not explain the gain.</figcaption>
+      </figure>
+      <p class="takeaway" style="margin-top:16px">Whether every observation needs its own plan is unresolved; one learned plan may
+        suffice at this sample size.</p>
+    </section>
+
+    <!-- ============================================================ held-out contexts -->
+    <section class="reveal" id="contexts" aria-labelledby="contexts-h">
+      <h2 id="contexts-h">Held-Out Contexts</h2>
+      <figure style="max-width:760px">
+        <div class="chart" id="ctx-chart">
+          <svg role="img" aria-label="Gain of Band2Net over the EEG-only student when one context is held out of training: rest 4.2, from 0.6 to 7.9; meditation 3.6, from minus 0.1 to 7.3; music 2.4, from minus 1.4 to 6.2; movie 0.8, from minus 3.2 to 4.8."></svg>
+          <div class="tip" hidden></div>
+        </div>
+        <figcaption><b>One context left out of training,</b> for the teacher as well. All four estimates are positive; only the
+          rest interval excludes zero (filled).</figcaption>
+      </figure>
+    </section>
+
+    <!-- ============================================================ conclusions -->
+    <section class="reveal" aria-labelledby="conclusions">
+      <h2 id="conclusions">Conclusion</h2>
+      <div class="prose">
+        <p class="takeaway" style="font-weight:600; color:var(--navy)">fMRI seen only in training improves EEG-only decoding.</p>
+        <ul>
+          <li><b>Problem:</b> fMRI resolves brain networks but is absent at deployment.</li>
+          <li><b>Method:</b> balanced transport gives each EEG band its own fMRI target.</li>
+          <li><b>Result:</b> 0.801 ROC-AUC, 5.0 AUC points [1.8, 8.2] above the EEG-only student.</li>
+          <li><b>Routing:</b> margins over one shared plan and label-free descriptors are unresolved.</li>
+          <li><b>Open:</b> order-balanced cohorts and continuous outcomes such as drug intensity.</li>
+        </ul>
+        <p><span class="lead">Limitations.</span> 56 participants from one data set. Session condition is partly confounded with
+          acquisition order and day: this is session-condition decoding, not a pharmacological biomarker. The plan aligns
+          representations at the state level, not neurovascular coupling.</p>
+        <div class="bib" style="margin-top:16px">
+          <button class="copy" type="button" data-copy="clone-code">Copy</button>
+          <pre><code id="clone-code">git clone https://github.com/Nishi-Kanta-Paul/Band2Net.git</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ materials -->
+    <section class="reveal" aria-labelledby="materials">
+      <h2 id="materials">Poster and Slides</h2>
+      <div class="materials">
+        <a class="material" href="static/pdf/band2net_poster.pdf">
+          <img src="static/images/poster_thumb.jpg" width="1000" height="708" alt="Thumbnail of the A0 poster" loading="lazy">
+          <div class="cap"><strong>Poster (A0)</strong><span>PDF, 1.7 MB ↓</span></div>
+        </a>
+        <a class="material" href="static/pdf/band2net_slides.pdf">
+          <img src="static/images/slides_thumb.jpg" width="1000" height="563" alt="Thumbnail of the title slide" loading="lazy">
+          <div class="cap"><strong>Slides (13 slides)</strong><span>PDF, 1.4 MB ↓</span></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============================================================ bibtex -->
+    <section class="reveal" id="bibtex" aria-labelledby="bibtex-h">
+      <h2 id="bibtex-h">BibTeX</h2>
+      <div class="bib">
+        <button class="copy" type="button" data-copy="bibtex-code">Copy</button>
+        <pre><code id="bibtex-code">@misc{paul2026band2net,
+  title  = {Band2Net: Frequency-to-Network Transport Distillation
+            for {fMRI}-Privileged, {EEG}-Only Session-Condition Decoding},
+  author = {Paul, Nishi Kanta and Shovo, Md Shihabul Islam and Mahapatra, Dwarikanath},
+  year   = {2026}
+}</code></pre>
+      </div>
+    </section>
+
+    <!-- ============================================================ references -->
+    <section class="reveal" aria-labelledby="references">
+      <h2 id="references">References</h2>
+      <ol class="refs">
+        <li id="ref-1"><span>[1]</span><span class="ref-text">A. Romero et al. FitNets: Hints for thin deep nets. <i>ICLR</i>, 2015.</span></li>
+        <li id="ref-2"><span>[2]</span><span class="ref-text">F. Deligianni et al. Relating resting-state fMRI and EEG whole-brain connectomes across frequency bands. <i>Frontiers in Neuroscience</i>, 2014.</span></li>
+        <li id="ref-3"><span>[3]</span><span class="ref-text">S.-Y. Yap et al. Brain–MGF: Multimodal graph fusion network for EEG–fMRI brain connectivity analysis under psilocybin. <i>arXiv:2511.18325</i>, 2025.</span></li>
+        <li id="ref-4"><span>[4]</span><span class="ref-text">W. Yao et al. CATD: Unified representation learning for EEG-to-fMRI cross-modal generation. <i>IEEE Transactions on Medical Imaging</i>, 2025.</span></li>
+        <li id="ref-5"><span>[5]</span><span class="ref-text">L. Novelli et al. PsiConnect: Multimodal neuroimaging of context-dependent brain and behaviour dynamics under psilocybin. <i>Scientific Data</i>, 2026.</span></li>
+        <li id="ref-6"><span>[6]</span><span class="ref-text">B. T. T. Yeo et al. The organization of the human cerebral cortex estimated by intrinsic functional connectivity. <i>Journal of Neurophysiology</i>, 2011.</span></li>
+        <li id="ref-7"><span>[7]</span><span class="ref-text">M. Vinck et al. An improved index of phase-synchronization for electrophysiological data in the presence of volume-conduction, noise and sample-size bias. <i>NeuroImage</i>, 2011.</span></li>
+        <li id="ref-8"><span>[8]</span><span class="ref-text">M. Cuturi. Sinkhorn distances: Lightspeed computation of optimal transport. <i>NeurIPS</i>, 2013.</span></li>
+        <li id="ref-9"><span>[9]</span><span class="ref-text">G. Hinton et al. Distilling the knowledge in a neural network. <i>arXiv:1503.02531</i>, 2015.</span></li>
+        <li id="ref-10"><span>[10]</span><span class="ref-text">Y. Tian et al. Contrastive representation distillation. <i>ICLR</i>, 2020.</span></li>
+      </ol>
+      <p class="small muted">The paper lists all 28 references.</p>
+    </section>
+
+    <!-- ============================================================ acknowledgments -->
+    <section class="reveal" aria-labelledby="ack">
+      <h2 id="ack">Acknowledgments</h2>
+      <p class="small prose">The authors thank the PsiConnect investigators for releasing the data under an open licence. This
+        research was funded by Khalifa University of Science and Technology. The authors have no relevant financial or
+        non-financial interests to disclose. ChatGPT (OpenAI) assisted with writing and Claude Opus 5.5 (Anthropic) with coding
+        and revision; the authors reviewed all AI-assisted output and take full responsibility for the content of this
+        paper.</p>
+      <p class="small prose"><span class="lead">Ethics.</span> This is a secondary analysis of de-identified, publicly released
+        data (CC0 waiver); the original study was approved by an institutional human research ethics committee and all
+        participants gave informed consent.</p>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Band2Net · submitted to ISBI 2027 · <a href="https://github.com/Nishi-Kanta-Paul/Band2Net">Code on GitHub</a></p>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged figure">
+  <button class="lb-close" type="button" aria-label="Close">×</button>
+  <img alt="">
+  <p>Press Esc or click to close.</p>
+</dialog>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.classList.add('js');
+
+  // written from the paper’s table, text and vector figure by build_src/page/build_page.py
+  const D = {"groups":{"eeg":[{"n":"Band power + LR","auc":[0.694,0.64,0.746],"g":[10.7,6.3,15.2],"m":"*","ba":64.3,"f1":63.9},{"n":"EEG wPLI + SVM","auc":[0.728,0.676,0.778],"g":[7.3,3.2,11.5],"m":"*","ba":66.1,"f1":65.7},{"n":"Riemannian + LR","auc":[0.739,0.688,0.788],"g":[6.2,2.0,10.5],"m":"","ba":67.0,"f1":66.6},{"n":"EEG-only student (GNN)","auc":[0.751,0.701,0.799],"g":[5.0,1.8,8.2],"m":"†","ba":68.8,"f1":68.3}],"kd":[{"n":"Logit KD","auc":[0.759,0.709,0.806],"g":[4.2,1.3,7.1],"m":"","ba":69.6,"f1":69.2},{"n":"Global-feature KD","auc":[0.768,0.719,0.814],"g":[3.3,0.6,6.0],"m":"","ba":70.5,"f1":70.1},{"n":"Contrastive, CRD","auc":[0.771,0.722,0.817],"g":[3.0,0.2,5.8],"m":"","ba":70.5,"f1":70.1},{"n":"Pooled target","auc":[0.772,0.723,0.818],"g":[2.9,0.1,5.7],"m":"","ba":70.5,"f1":70.2}],"abl":[{"n":"Fixed random plan","auc":[0.774,0.725,0.82],"g":[2.7,0.4,5.1],"m":"","ba":70.5,"f1":70.2},{"n":"Row-softmax plan","auc":[0.776,0.727,0.822],"g":[2.5,0.3,4.7],"m":"","ba":71.4,"f1":71.0},{"n":"Shared plan","auc":[0.787,0.739,0.832],"g":[1.4,-0.7,3.5],"m":"","ba":72.3,"f1":71.9},{"n":"Unbalanced plan","auc":[0.791,0.744,0.836],"g":[1.0,-0.9,2.9],"m":"","ba":71.4,"f1":71.1},{"n":"Descriptor targets","auc":[0.793,0.746,0.837],"g":[0.8,-1.4,3.1],"m":"","ba":72.3,"f1":72.1},{"n":"Cross-fitted tokens","auc":[0.794,0.747,0.839],"g":[0.7,-1.1,2.5],"m":"","ba":72.3,"f1":71.9}],"ctl":[{"n":"Matched shuffle","auc":[0.775,0.726,0.821],"g":[2.6,0.4,4.9],"m":"","ba":70.5,"f1":70.0},{"n":"Unrestricted shuffle","auc":[0.748,0.697,0.796],"g":[5.3,2.2,8.4],"m":"*","ba":67.9,"f1":67.5},{"n":"Random frozen teacher","auc":[0.757,0.707,0.805],"g":[4.4,1.5,7.4],"m":"*","ba":69.6,"f1":69.3}]},"plan":[[6,12,5,10,42,8,17],[6,7,9,17,24,16,21],[45,4,5,4,3,9,30],[6,41,11,9,1,29,2],[9,7,42,31,1,9,1]],"bands":["delta","theta","alpha","beta","gamma"],"hz":["0.5–4","4–8","8–13","13–30","30–45"],"nets":["Vis","SM","DA","VA","Lim","FP","DMN"],"netnames":["visual","somatomotor","dorsal attention","ventral attention","limbic","frontoparietal","default mode"],"drop":{"gnn":[0.9,1.6,4.8,3.0,0.5,6.2],"feature":[0.8,1.4,4.2,2.7,0.5,5.6],"band2net":[0.6,1.1,2.9,2.0,0.3,3.9]},"context":[{"name":"rest","gain":[4.2,0.6,7.9]},{"name":"meditation","gain":[3.6,-0.1,7.3]},{"name":"music","gain":[2.4,-1.4,6.2]},{"name":"movie","gain":[0.8,-3.2,4.8]}]};
+
+  /* ================================================================ small SVG toolkit */
+  const NS = 'http://www.w3.org/2000/svg';
+  const COL = { own: '#1F5F8B', pool: '#A35C0B', eeg: '#7C838C', accent: '#9E2A2B', ink: '#1E293B', muted: '#526077', grid: '#E3E7EC', axis: '#64748B', navy: '#142D46' };
+  const mk = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };
+  const label = (parent, x, y, s, a = {}) => { const t = mk('text', { x, y, ...a }, parent); t.textContent = s; return t; };
+  const clear = (g) => { while (g.firstChild) g.removeChild(g.firstChild); };
+  const scale = (d0, d1, r0, r1) => {
+    const f = (v) => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+    f.inv = (p) => d0 + (p - r0) / (r1 - r0) * (d1 - d0);
+    return f;
+  };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const fmt = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+  const key = (col) => `<span class="k" style="background:${col}"></span>`;
+
+  // horizontal gridlines with y labels, a baseline with x ticks, axis titles
+  function axes(g, o) {
+    o.yt.forEach(([v, s]) => {
+      mk('line', { x1: o.l, x2: o.r, y1: o.Y(v), y2: o.Y(v), stroke: COL.grid }, g);
+      label(g, o.l - 8, o.Y(v) + 4.5, s, { 'text-anchor': 'end' });
+    });
+    mk('line', { x1: o.l, x2: o.r, y1: o.b, y2: o.b, stroke: COL.axis }, g);
+    o.xt.forEach(([v, s]) => {
+      mk('line', { x1: o.X(v), x2: o.X(v), y1: o.b, y2: o.b + 5, stroke: COL.axis }, g);
+      if (s) label(g, o.X(v), o.b + 20, s, { 'text-anchor': 'middle' });
+    });
+    if (o.xl) label(g, (o.l + o.r) / 2, o.b + 41, o.xl, { 'text-anchor': 'middle', class: 'axt' });
+    if (o.yl) label(g, 0, 0, o.yl, { 'text-anchor': 'middle', class: 'axt', transform: `translate(15 ${(o.t + o.b) / 2}) rotate(-90)` });
+  }
+
+  // a responsive chart: render(svg, width, chart) draws at the real pixel width and returns the height,
+  // so text keeps its size on a phone instead of shrinking with a fixed viewBox
+  function chart(host, render) {
+    const svg = host.querySelector('svg'), tip = host.querySelector('.tip');
+    const c = { host, svg, tip, w: 0 };
+    c.draw = () => {
+      const w = host.clientWidth;
+      if (!w) return;
+      c.w = w;
+      clear(svg);
+      tip.hidden = true;
+      const h = render(svg, w, c);
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.setAttribute('width', w); svg.setAttribute('height', h);
+    };
+    c.show = (html, x, y) => {
+      tip.innerHTML = html; tip.hidden = false;
+      const tw = tip.offsetWidth, th = tip.offsetHeight;
+      tip.style.left = clamp(x - tw / 2, 4, c.w - tw - 4) + 'px';
+      tip.style.top = (y - th - 14 < 0 ? y + 18 : y - th - 14) + 'px';
+    };
+    c.hide = () => { tip.hidden = true; };
+    if ('ResizeObserver' in window) new ResizeObserver(() => { if (host.clientWidth !== c.w) c.draw(); }).observe(host);
+    else window.addEventListener('resize', c.draw);
+    c.draw();
+    return c;
+  }
+  // a tooltip on one mark, for mouse, touch and keyboard focus
+  function tipFor(el, c, html, x, y) {
+    const on = () => c.show(html, x, y);
+    ['pointerenter', 'pointerdown', 'focus'].forEach((e) => el.addEventListener(e, on));
+    el.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') c.hide(); });
+    el.addEventListener('blur', c.hide);
+  }
+
+  /* ================================================================ band explorer: slider, ribbons and shares */
+  const GREEK = ['δ', 'θ', 'α', 'β', 'γ'];
+  let explorer = null;
+  {
+    const NOTE = [
+      'Delta puts its top weight on the limbic network, which is prone to susceptibility artifacts in fMRI.',
+      'Theta is the least committed band: its target spreads over most networks.',
+      'Alpha draws most on the visual and default-mode tokens.',
+      'Beta draws most on the somatomotor and frontoparietal tokens.',
+      'Gamma draws most on the dorsal and ventral attention tokens.'];
+    const flat = D.plan.map((r) => r.map(() => 100 / 7));
+    const ex = document.getElementById('band-explorer'), range = ex.querySelector('input'), share = document.getElementById('share');
+    const state = { target: 'own', band: 2 };
+    share.innerHTML = D.netnames.map((n) => `<li><span>${n}</span><i></i><b></b></li>`).join('');
+    const c = chart(document.getElementById('plan-chart'), (svg, w, self) => {
+      const small = w < 420, h = small ? 390 : 430, t = 12, own = state.target === 'own', m = own ? D.plan : flat, color = own ? COL.own : COL.pool;
+      const x0 = small ? 40 : 92, x1 = w - (small ? 54 : 134), bar = 11, gL = 14, gR = 9, mid = (x0 + bar + x1) / 2;
+      // one scale for both sides: a band sends 1/5 of the mass, a network receives 1/7
+      const H = h - 2 * t, kL = (H - 4 * gL) / 5, kR = (H - 6 * gR) / 7;
+      const yL = D.plan.map((_, b) => t + b * (kL + gL)), yR = D.nets.map((_, k) => t + k * (kR + gR));
+      const row = m.map((r) => r.reduce((a, v) => a + v, 0)), col = D.nets.map((_, k) => m.reduce((a, r) => a + r[k], 0));
+      const back = mk('g', {}, svg), front = mk('g', {}, svg), offR = D.nets.map(() => 0);
+      m.forEach((r, b) => {
+        let offL = 0;
+        r.forEach((v, k) => {
+          const a = kL * v / row[b], d = kR * v / col[k], y0 = yL[b] + offL, y1 = yR[k] + offR[k], on = b === state.band; offL += a; offR[k] += d;
+          const e = mk('path', { d: `M${x0 + bar},${y0} C${mid},${y0} ${mid},${y1} ${x1},${y1} L${x1},${y1 + d} C${mid},${y1 + d} ${mid},${y0 + a} ${x0 + bar},${y0 + a} Z`, class: 'link', fill: on ? color : '#94A3B8', opacity: on ? 0.78 : 0.2 }, on ? front : back);
+          tipFor(e, self, `<b>${D.bands[b]} → ${D.netnames[k]}</b><br>${own ? `${v}% of the ${D.bands[b]} target` : '1/7 of the target, for every band'}`, mid, (y0 + y1 + a) / 2);
+        });
+      });
+      D.bands.forEach((b, i) => {
+        const on = i === state.band, hit = mk('g', { style: 'cursor:pointer' }, svg), y = yL[i] + kL / 2;
+        mk('rect', { x: 0, y: yL[i], width: x0 + bar, height: kL, fill: 'transparent' }, hit);
+        mk('rect', { x: x0, y: yL[i], width: bar, height: kL, fill: on ? color : '#94A3B8' }, hit);
+        label(hit, x0 - 9, small ? y + 6 : y - 2, small ? GREEK[i] : b, { 'text-anchor': 'end', class: small ? 'gk' : on ? 'on' : 'pt' });
+        if (!small) label(hit, x0 - 9, y + 15, `${D.hz[i]} Hz`, { 'text-anchor': 'end' });
+        hit.addEventListener('click', () => explorer.band(i));
+      });
+      D.nets.forEach((n, k) => {
+        mk('rect', { x: x1, y: yR[k], width: bar, height: kR, fill: COL.pool }, svg);
+        label(svg, x1 + bar + 6, yR[k] + kR / 2 + 5, small ? n : D.netnames[k], { class: 'pt', style: small ? 'font-size:13px' : 'font-size:14px' });
+      });
+      return h;
+    });
+    const draw = () => {
+      const own = state.target === 'own', r = D.plan[state.band];
+      ex.querySelector('[data-band-out]').textContent = D.bands[state.band];
+      ex.querySelector('[data-hz-out]').textContent = `${D.hz[state.band]} Hz`;
+      range.value = String(state.band); range.setAttribute('aria-valuetext', D.bands[state.band]);
+      [...share.children].forEach((li, k) => { li.children[1].style.width = `${(own ? r[k] : 100 / 7) / 45 * 100}%`; li.children[2].textContent = own ? `${r[k]}%` : '1/7'; });
+      ex.querySelector('[data-zone]').textContent = own ? NOTE[state.band] : 'Every band learns from the same vector, the mean of the seven tokens.';
+      c.draw();
+    };
+    range.addEventListener('input', () => explorer.band(+range.value));
+    explorer = { band: (i) => { state.band = i; draw(); }, target: (t) => { state.target = t; draw(); } };
+  }
+
+  /* ================================================================ paired gains with 95% intervals */
+  const MARK = { '†': 'primary comparison', '*': 'significant after Holm correction', '': 'nominal, not Holm-significant' };
+  function forest(id, get) {
+    return chart(document.getElementById(id), (svg, w, self) => {
+      const o = get(), narrow = w < 620, rh = narrow ? 46 : 32, t = 12;
+      const l = narrow ? 14 : 200, r = w - (narrow ? 14 : 146), n = o.rows.length, b = t + n * rh + 4;
+      const X = scale(o.range[0], o.range[1], l, r);
+      o.ticks.forEach((v) => { mk('line', { x1: X(v), x2: X(v), y1: t, y2: b, stroke: v ? COL.grid : COL.axis, 'stroke-width': v ? 1 : 1.5 }, svg); label(svg, X(v), b + 18, String(v), { 'text-anchor': 'middle' }); });
+      mk('line', { x1: l, x2: r, y1: b, y2: b, stroke: COL.axis }, svg);
+      label(svg, (l + r) / 2, b + 40, o.xl, { 'text-anchor': 'middle', class: 'axt' });
+      o.rows.forEach((d, i) => {
+        const y = t + i * rh + (narrow ? 33 : rh / 2 + 2), [g, lo, hi] = d.g, solid = lo > 0, col = d.c;
+        const text = `${fmt(g, 1)} [${fmt(lo, 1)}, ${fmt(hi, 1)}]${d.m || ''}`;
+        label(svg, narrow ? l : l - 14, narrow ? y - 15 : y + 5, d.n, { 'text-anchor': narrow ? 'start' : 'end', class: 'pt' });
+        label(svg, narrow ? r : w - 12, narrow ? y - 15 : y + 5, text, { 'text-anchor': 'end', class: 'pt' });
+        [[lo, hi, 0], [lo, lo, 5], [hi, hi, 5]].forEach(([p, q, k]) => mk('line', { x1: X(p), x2: X(q), y1: y - k, y2: y + k, stroke: col, 'stroke-width': 2 }, svg));
+        const dot = mk('circle', { cx: X(g), cy: y, r: 6, fill: solid ? col : '#fff', stroke: col, 'stroke-width': 2, class: 'mark', tabindex: 0, role: 'img', 'aria-label': `${d.n}: ${text}` }, svg);
+        const hit = mk('rect', { x: l, y: y - 14, width: r - l, height: 28, fill: 'transparent' }, svg);
+        const html = `<b>${d.n}</b>${d.auc ? `<br>ROC-AUC ${d.auc[0].toFixed(3)} [${d.auc[1].toFixed(3)}, ${d.auc[2].toFixed(3)}]` : ''}<br>Band2Net ahead by ${text.replace(/[†*]$/, '')}<br>${d.auc ? MARK[d.m] : solid ? 'CI excludes zero' : 'CI includes zero'}`;
+        tipFor(hit, self, html, X(g), y); tipFor(dot, self, html, X(g), y);
+      });
+      return b + 52;
+    });
+  }
+  const paint = (rows, c) => rows.map((r) => ({ ...r, c }));
+  const withAuc = (rows) => rows.map((r) => ({ ...r, n: `${r.n} (${r.auc[0].toFixed(3)})` }));
+  forest('main-chart', () => ({ rows: [...paint(D.groups.eeg, COL.eeg), ...paint(D.groups.kd, COL.pool)], range: [-1, 16], ticks: [0, 5, 10, 15], xl: 'Band2Net minus method (AUC points)' }));
+  forest('abl-chart', () => ({ rows: paint(withAuc(D.groups.abl), COL.own), range: [-2, 9], ticks: [0, 2, 4, 6, 8], xl: 'Band2Net minus variant (AUC points)' }));
+  forest('ctl-chart', () => ({ rows: paint(withAuc(D.groups.ctl), COL.pool), range: [-2, 9], ticks: [0, 2, 4, 6, 8], xl: 'Band2Net minus control (AUC points)' }));
+  const CTX = { rest: 'Eyes-closed rest', meditation: 'Guided meditation', music: 'Music listening', movie: 'Movie viewing' };
+  forest('ctx-chart', () => ({ rows: D.context.map((r) => ({ n: CTX[r.name], g: r.gain, c: COL.own })), range: [-4, 9], ticks: [0, 4, 8], xl: 'Band2Net minus EEG-only student (AUC points)' }));
+
+  /* ================================================================ AUC points lost when bands are withheld */
+  {
+    const S = [['EEG-only student', 'gnn', COL.eeg], ['global-feature KD', 'feature', COL.pool], ['Band2Net', 'band2net', COL.own]];
+    const cats = [...D.bands, 'two random'];
+    chart(document.getElementById('drop-chart'), (svg, w, self) => {
+      const small = w < 440, tight = w < 620, l = 44, r = w - 8, t = 22, b = 250, Y = scale(0, 7, b, t), X = (i) => l + (r - l) * (i + 0.5) / 6;
+      axes(svg, { l, r, t, b, X, Y, yt: [0, 2, 4, 6].map((v) => [v, String(v)]), xt: [], yl: 'AUC points lost' });
+      const step = (r - l) / 6, bw = Math.min(30, (step - (tight ? 10 : 26)) / 3 - 2);
+      cats.forEach((name, i) => {
+        if (small && i < 5) label(svg, X(i), b + 22, GREEK[i], { 'text-anchor': 'middle', class: 'gk' });
+        else label(svg, X(i), b + 21, i < 5 ? name : '2 random', { 'text-anchor': 'middle', class: 'pt', style: tight ? 'font-size:13.5px' : '' });
+        S.forEach(([, k, col], j) => {
+          const v = D.drop[k][i], x = X(i) + (j - 1.5) * (bw + 2) + 1;
+          mk('rect', { x, y: Y(v), width: bw, height: b - Y(v), fill: col }, svg);
+          if (!small) label(svg, x + bw / 2, Y(v) - 6, v.toFixed(1), { 'text-anchor': 'middle', style: tight ? 'font-size:12px' : '' });
+        });
+        const hit = mk('rect', { x: X(i) - step / 2, y: t, width: step, height: b - t, fill: 'transparent', class: 'mark', tabindex: 0, role: 'img', 'aria-label': `${name} withheld: ${S.map(([n, k]) => `${n} ${D.drop[k][i].toFixed(1)}`).join(', ')}` }, svg);
+        tipFor(hit, self, `<b>${name}${i < 5 ? '' : ' bands'} withheld</b>${S.map(([n, k, col]) => `<div class="row">${key(col)}${n}: ${D.drop[k][i].toFixed(1)}</div>`).join('')}`, X(i), Y(D.drop.gnn[i]) - 8);
+      });
+      return b + (small ? 36 : 34);
+    });
+  }
+
+  /* ================================================================ kind of target: every switch on the page drives this one state */
+  const status = document.getElementById('target-status');
+  const said = {
+    own: 'Band2Net. Each band has its own mix of network tokens as target. EEG-only decoding reaches 0.801 ROC-AUC.',
+    pool: 'Pooled target. Every band has the same target, the mean of the seven tokens. EEG-only decoding reaches 0.772 ROC-AUC.'
+  };
+  const setTarget = (t, announce) => {
+    root.dataset.target = t;
+    document.querySelectorAll('[data-set-target]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setTarget === t)));
+    document.querySelectorAll('[data-own][data-pool]').forEach((el) => { el.textContent = el.dataset[t]; });
+    explorer.target(t);
+    if (announce && status) status.textContent = said[t];
+  };
+  document.querySelectorAll('[data-set-target]').forEach((b) => b.addEventListener('click', () => setTarget(b.dataset.setTarget, true)));
+  setTarget(new URLSearchParams(location.search).get('target') === 'pool' ? 'pool' : 'own', false);
+
+  /* ================================================================ scroll reveal and section highlight */
+  const reveals = document.querySelectorAll('.reveal');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.04 });
+    reveals.forEach((el) => io.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add('in'));
+  }
+  const navLinks = [...document.querySelectorAll('.navlinks a')];
+  if ('IntersectionObserver' in window) {
+    const spy = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      navLinks.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + e.target.id)));
+    }), { rootMargin: '-40% 0px -55% 0px' });
+    navLinks.forEach((a) => { const t = document.querySelector(a.getAttribute('href')); if (t) spy.observe(t); });
+  }
+
+  /* ================================================================ citation previews */
+  const tip = document.createElement('div');
+  tip.className = 'cite-tip'; tip.setAttribute('role', 'tooltip'); tip.id = 'cite-tip';
+  document.body.appendChild(tip);
+  const hideTip = () => tip.classList.remove('on');
+  document.querySelectorAll('a.cite').forEach((a) => {
+    const ref = document.querySelector(a.getAttribute('href') + ' .ref-text');
+    if (!ref) return;
+    const show = () => {
+      tip.innerHTML = ref.innerHTML;
+      tip.classList.add('on');
+      const r = a.getBoundingClientRect(), w = tip.offsetWidth, ht = tip.offsetHeight;
+      tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)) + 'px';
+      tip.style.top = (r.top - ht - 8 > 60 ? r.top - ht - 8 : r.bottom + 8) + 'px';
+    };
+    a.setAttribute('aria-describedby', 'cite-tip');
+    a.addEventListener('mouseenter', show); a.addEventListener('focus', show);
+    a.addEventListener('mouseleave', hideTip); a.addEventListener('blur', hideTip);
+  });
+  window.addEventListener('scroll', hideTip, { passive: true });
+
+  /* ================================================================ figure lightbox */
+  const dlg = document.getElementById('lightbox');
+  if (dlg && typeof dlg.showModal === 'function') {
+    const big = dlg.querySelector('img');
+    document.querySelectorAll('a.zoom').forEach((a) => a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const im = a.querySelector('img.on') || a.querySelector('img');
+      big.src = a.href; big.alt = im ? im.alt : '';
+      dlg.showModal();
+    }));
+    dlg.addEventListener('click', () => dlg.close());
+  }
+
+  /* ================================================================ copy buttons */
+  document.querySelectorAll('.copy').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const el = document.getElementById(btn.dataset.copy);
+      try {
+        await navigator.clipboard.writeText(el.textContent);
+        btn.textContent = 'Copied';
+      } catch (e) {
+        const r = document.createRange(); r.selectNodeContents(el);
+        const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        btn.textContent = 'Press Ctrl+C';
+      }
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+    });
+  });
+})();
+</script>
+</body>
+</html>
