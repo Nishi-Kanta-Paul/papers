@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-use="rep">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,10 +16,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
   :root {
-    --navy: #142D46; --ink: #1E293B; --muted: #526077; --line: #D3DCE6; --mist: #F4F7FA;
-    --accent: #9E2A2B; --rule: #C9CED6; --good: #DDF2E3; --bad: #F8E0E0; --link: #2563EB;
-    /* methods and errors, one colour each on the poster, the slides and this page */
-    --sdm: #6250D6; --cmp: #EB6834; --ind: #1BAF7A; --ctl: #6B7688;
+    --navy: #142D46; --ink: #1E293B; --muted: #526077; --line: #D3DCE6; --sky: #BFD7F2; --mist: #F4F7FA;
+    --rep: #2563EB; --test: #6B21A8; --ok: #16A34A; --det: #D97706; --hid: #A6555E; --wrong: #B4343A; --link: #2563EB;
+    --sdm: #6250D6; --cmp: #EB6834; --ind: #1BAF7A;   /* methods, as on the poster and the slides */
+    --c1: #E3F4E9; --c23: #FAECDC;
+    --accent: #9E2A2B; --rule: #C9CED6; --good: #DDF2E3; --bad: #F8E0E0;
     --maxw: 1040px; --prose: 780px;
     --sans: "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
     --serif: "Source Serif 4", "STIX Two Text", "Times New Roman", serif;
@@ -30,7 +31,7 @@
   body { margin: 0; background: #fff; color: var(--ink); font-family: var(--sans); font-size: 18px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
   a { color: var(--link); }
   img { display: block; max-width: 100%; height: auto; }
-  :focus-visible { outline: 3px solid #D97706; outline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--det); outline-offset: 3px; }
   .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
   sup { font-size: .62em; line-height: 0; }
   sub { font-size: .7em; line-height: 0; }
@@ -38,36 +39,25 @@
   .skip { position: absolute; left: -999px; top: 8px; background: #fff; color: var(--navy); padding: 8px 12px; z-index: 60; }
   .skip:focus { left: 8px; }
   .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .nw { white-space: nowrap; }
 
   /* ---------------------------------------------------------------- header */
-  .hero { background: #fff; color: var(--ink); text-align: center; padding: 12px 0 20px; border-bottom: 3px solid var(--accent); }
-  .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 8px; }
-  .logos { display: flex; align-items: center; gap: 16px; }
-  .logos img { height: 30px; width: auto; }
-  .logos img.tmu { height: 40px; }
-  .conf { display: flex; align-items: center; gap: 9px; color: var(--navy); text-align: left; text-decoration: none; }
-  .conf img { height: 38px; width: auto; }
-  .conf b { display: block; font-size: 16px; line-height: 1.1; font-weight: 800; letter-spacing: .01em; }
-  .conf span { display: block; font-size: 12.5px; line-height: 1.3; color: var(--muted); }
-  h1 { margin: 0; font-size: clamp(34px, 4.6vw, 50px); line-height: 1.05; font-weight: 800; letter-spacing: -.01em; color: var(--accent); }
-  .subtitle { max-width: 860px; margin: 4px auto 10px; font-size: clamp(16.5px, 1.9vw, 21px); line-height: 1.3; font-weight: 400; color: #374151; text-wrap: balance; }
-  .authors { margin: 0; font-size: 17.5px; color: var(--accent); }
-  .authors span { white-space: nowrap; margin: 0 8px; }
-  .affil { margin: 1px 0 0; font-size: 14.5px; color: var(--muted); }
-  .venue { max-width: 820px; margin: 7px auto 0; font-size: 14.5px; font-weight: 600; color: var(--navy); text-wrap: balance; }
-  .where { margin: 0; font-size: 13.5px; color: var(--muted); }
-  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 13px; }
-  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 6px 15px; border-radius: 999px; background: var(--navy); color: #fff; border: 2px solid var(--navy); font-size: 15px; font-weight: 700; text-decoration: none; transition: background .15s, color .15s; }
-  .btn .icon { width: 16px; height: 16px; }
-  @media (max-width: 600px) {
-    .hero { padding: 10px 0 16px; }
-    .hero-top { justify-content: space-between; margin-bottom: 6px; }
-    .logos { gap: 10px; } .logos img { height: 24px; } .logos img.tmu { height: 32px; } .conf img { height: 30px; } .conf b { font-size: 14px; } .conf span { font-size: 11.5px; }
-    .authors { font-size: 15.5px; } .authors span { margin: 0 5px; }
-    .links { gap: 6px; }
-    .btn { padding: 5px 11px; font-size: 14.5px; gap: 5px; }
-  }
+  .hero { background: #fff; color: var(--ink); text-align: center; padding: 20px 0 34px; border-bottom: 3px solid var(--accent); }
+  .hero-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 30px; }
+  .hero .conf { height: 58px; width: auto; }
+  .logos { display: flex; align-items: center; gap: 20px; }
+  .logos img { height: 38px; width: auto; }
+  .logos img.tall { height: 52px; }
+  .logos .div { width: 1px; height: 34px; background: var(--line); }
+  @media (max-width: 600px) { .hero-top { justify-content: center; } .logos { gap: 12px; } .logos img { height: 28px; } .logos img.tall { height: 40px; } .logos .div { height: 26px; } .hero .conf { height: 44px; } }
+  h1 { margin: 0; font-size: clamp(38px, 6.4vw, 66px); line-height: 1.05; font-weight: 800; letter-spacing: -.01em; color: var(--accent); }
+  .subtitle { margin: 10px 0 22px; font-size: clamp(21px, 3vw, 30px); line-height: 1.25; font-weight: 400; color: #374151; }
+  .authors { margin: 0; font-size: 20px; color: var(--accent); }
+  .authors span { white-space: nowrap; margin: 0 9px; }
+  .affil { margin: 6px 0 0; font-size: 16px; color: var(--muted); }
+  .affil span { white-space: nowrap; margin: 0 10px; }
+  .venue { margin: 16px 0 0; font-size: 16px; font-weight: 600; color: var(--navy); }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 19px; border-radius: 999px; background: var(--navy); color: #fff; border: 2px solid var(--navy); font-size: 16px; font-weight: 700; text-decoration: none; transition: background .15s, color .15s; }
   .btn:hover { background: #fff; color: var(--navy); }
 
   /* ---------------------------------------------------------------- sticky section nav */
@@ -87,7 +77,7 @@
   main { padding: 0 0 8px; }
   section { margin: 0 0 56px; scroll-margin-top: 70px; }
   h2 { margin: 0 0 18px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); font-family: var(--serif); font-size: 31px; line-height: 1.2; color: var(--navy); font-weight: 600; }
-  h3 { margin: 26px 0 8px; font-size: 19px; line-height: 1.3; color: var(--navy); }
+  h3 { margin: 24px 0 8px; font-size: 19px; color: var(--navy); }
   p { margin: 0 0 12px; }
   .prose { max-width: var(--prose); }
   ul, ol { margin: 0 0 12px; padding-left: 24px; }
@@ -98,41 +88,110 @@
   figure { margin: 0 0 8px; }
   figcaption, .caption { margin-top: 10px; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
   figcaption b { color: var(--ink); }
+  .figrow { display: grid; gap: 24px; align-items: end; }
+  .figrow.three { grid-template-columns: repeat(3, 1fr); }
+  .figrow.two { grid-template-columns: 1.2fr 1fr; }
+  .figrow .sub, .sub { margin-top: 6px; font-size: 16px; }
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
-  .split.wide-left { grid-template-columns: 1.45fr 1fr; }
-  .split > * { min-width: 0; }
-  @media (max-width: 820px) { .split, .split.wide-left { grid-template-columns: 1fr; gap: 26px; } }
+  .split > *, .figrow > * { min-width: 0; }
+  @media (max-width: 780px) { .figrow.three, .figrow.two, .split { grid-template-columns: 1fr; } }
   a.zoom { display: block; cursor: zoom-in; }
   a.zoom img { transition: opacity .15s; }
   a.zoom:hover img { opacity: .9; }
-  .takeaway { font-family: var(--serif); font-size: 20px; line-height: 1.45; }
-  .center { text-align: center; }
 
   /* scroll reveal: only when JS runs and motion is allowed */
   .reveal { transition: opacity .6s ease, transform .6s ease; }
   .js .reveal:not(.in) { opacity: 0; transform: translateY(18px); }
 
-  /* ---------------------------------------------------------------- overview band: the figure, layer by layer */
-  .band { background: var(--mist); border-bottom: 1px solid var(--line); padding: 40px 0 36px; margin-bottom: 48px; }
-  .steps { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; width: max-content; max-width: 100%; margin-bottom: 18px; }
-  .steps button { display: inline-flex; align-items: center; gap: 8px; padding: 7px 15px 7px 8px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
-  .steps button:hover { background: #EEF2F7; }
-  .steps button[aria-selected="true"] { background: var(--navy); color: #fff; }
-  .num { display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--navy); color: #fff; font-size: 13.5px; font-weight: 700; }
-  .steps button[aria-selected="true"] .num { background: #fff; color: var(--navy); }
-  @media (max-width: 640px) {
-    .steps { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: 14px; }
-    .steps button { border-radius: 10px; font-size: 15px; }
+  /* ---------------------------------------------------------------- order toggle */
+  .order-toggle { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+  .order-toggle button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+  .order-toggle button:hover { background: #EEF2F7; }
+  .order-toggle button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .dot.rep { background: var(--rep); } .dot.test { background: var(--test); }
+  .order-toggle button[aria-pressed="true"] .dot { box-shadow: 0 0 0 2px #fff; }
+  .toggle-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 18px; }
+  .toggle-row .hint { font-size: 15.5px; color: var(--muted); }
+  @media (max-width: 520px) {
+    .long { display: none; }
+    .order-toggle { display: flex; width: 100%; border-radius: 12px; }
+    .order-toggle button { flex: 1; justify-content: center; padding: 8px 6px; border-radius: 9px; font-size: 15px; }
+    .explorer .order-toggle .dot { display: none; }
   }
-  .stack { display: grid; background: #fff; border: 1px solid var(--line); }
-  .stack img { grid-area: 1 / 1; width: 100%; opacity: 0; transition: opacity .45s ease; }
-  .stack img.on { opacity: 1; }
-  .step-text { display: grid; margin-top: 16px; max-width: 900px; }
-  .step-text > div { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .35s ease, visibility .35s; }
-  .step-text > div.on { visibility: visible; opacity: 1; }
-  .step-text p { margin: 0; font-size: 17.5px; }
-  .step-text b { color: var(--navy); }
-  .provenance { margin: 14px 0 0; font-size: 14.5px; color: var(--muted); max-width: 900px; }
+
+  /* swap: both states share one grid cell and cross-fade */
+  .swap { display: grid; }
+  .swap > * { grid-area: 1 / 1; transition: opacity .35s ease, visibility .35s; }
+  html[data-use="rep"] .swap > .is-test, html[data-use="test"] .swap > .is-rep { opacity: 0; visibility: hidden; }
+
+  /* ---------------------------------------------------------------- interactive overview */
+  .band { background: var(--mist); border-bottom: 1px solid var(--line); padding: 40px 0 36px; margin-bottom: 48px; }
+  .demo { display: grid; grid-template-columns: 1fr 30px 1fr 30px 1.3fr 30px 1fr; align-items: start; }
+  .stage { min-width: 0; }
+  .stage-h { display: flex; align-items: center; gap: 8px; min-height: 26px; margin-bottom: 8px; font-size: 15.5px; font-weight: 700; color: var(--navy); line-height: 1.2; }
+  .step { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--navy); color: #fff; font-size: 13px; }
+  .arrow { align-self: center; justify-self: center; color: var(--muted); margin-top: 34px; }
+  .arrow .icon { width: 22px; height: 22px; }
+  .note { margin-top: 6px; font-size: 14.5px; line-height: 1.4; color: var(--muted); }
+  .note b { color: var(--ink); }
+  .chan { border: 1px solid; padding: 10px 12px; transition: background .35s, border-color .35s; }
+  .chan + .chan { margin-top: 10px; }
+  .chan .ch-title { font-size: 14.5px; font-weight: 700; line-height: 1.3; margin-bottom: 8px; }
+  html[data-use="rep"] .chan.use { background: rgba(37,99,235,.07); border-color: rgba(37,99,235,.35); }
+  html[data-use="test"] .chan.use { background: rgba(107,33,168,.07); border-color: rgba(107,33,168,.35); }
+  .chan.reason { background: rgba(82,96,119,.06); border-color: rgba(82,96,119,.3); }
+  .verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 16px; font-weight: 700; }
+  .verdict .math { font-weight: 400; }
+  .verdict .icon { width: 18px; height: 18px; stroke-width: 3; }
+  .yes { color: var(--ok); } .no { color: var(--wrong); }
+  .outcome { padding: 14px 14px 16px; border: 2px solid; }
+  .outcome .icon { width: 26px; height: 26px; }
+  .outcome strong { display: block; margin-top: 6px; font-size: 21px; line-height: 1.15; }
+  .outcome span { display: block; margin-top: 6px; font-size: 15px; line-height: 1.4; }
+  .outcome.fires { background: #FDF1E2; border-color: var(--det); color: var(--ink); }
+  .outcome.fires .icon { color: var(--det); }
+  .outcome.silent { background: var(--hid); border-color: var(--hid); color: #fff; }
+  .agg { display: grid; grid-template-columns: 190px 1fr 130px; align-items: center; gap: 16px; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .agg-l { font-size: 15.5px; font-weight: 700; color: var(--navy); line-height: 1.3; }
+  .agg-l span { display: block; font-weight: 400; color: var(--muted); font-size: 14.5px; }
+  .agg-r { font-size: 16px; }
+  .agg-r b { font-size: 22px; color: var(--navy); }
+  .provenance { margin: 18px 0 0; font-size: 14.5px; color: var(--muted); max-width: 900px; }
+  @media (max-width: 860px) {
+    .demo { grid-template-columns: 1fr 1fr; gap: 18px 16px; }
+    .demo .arrow { display: none; }
+    .demo .stage.wide { grid-column: 1 / -1; }
+    .agg { grid-template-columns: 1fr; gap: 8px; }
+  }
+
+  /* ---------------------------------------------------------------- tables */
+  .tbl { overflow-x: auto; margin: 6px 0 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 16.5px; }
+  caption { caption-side: top; text-align: left; padding-bottom: 6px; font-size: 16px; }
+  thead tr { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+  tbody tr:last-child { border-bottom: 2px solid var(--ink); }
+  th, td { padding: 5px 10px; text-align: left; white-space: nowrap; }
+  th { font-weight: 700; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .ci { white-space: nowrap; color: var(--muted); }
+  @media (max-width: 600px) {
+    table { font-size: 15px; }
+    th, td { padding: 5px 6px; white-space: normal; }
+    .ci { display: block; }
+  }
+
+  /* ---------------------------------------------------------------- taxonomy */
+  .tax { display: grid; grid-template-columns: 76px 1fr 1fr; gap: 6px; max-width: 540px; }
+  .tax .colh { padding-bottom: 2px; text-align: center; font-size: 15.5px; font-weight: 700; }
+  .tax .rowh { display: flex; align-items: center; justify-content: center; text-align: center; font-size: 15.5px; font-weight: 700; line-height: 1.3; }
+  .cell { display: flex; flex-direction: column; min-height: 150px; padding: 12px 14px; }
+  .cell .code { font-size: 23px; font-weight: 800; line-height: 1.1; }
+  .cell .name { font-weight: 700; line-height: 1.3; }
+  .cell .note2 { font-size: 15px; }
+  .c1 { background: var(--c1); } .c1 .code { color: var(--ok); }
+  .c23 { background: var(--c23); } .c23 .code { color: var(--det); }
+  .c4 { background: var(--hid); color: #fff; }
 
   /* ---------------------------------------------------------------- motivation argument (cause -> consequence) */
   .argument { display: grid; grid-template-columns: max-content 56px max-content; align-items: center; row-gap: 14px; margin: 4px 0 18px; font-family: var(--serif); font-size: 21px; line-height: 1.35; }
@@ -143,120 +202,94 @@
   .arg.catch > * { transition: opacity .6s ease .5s; }
   .js .reveal:not(.in) .arg.catch > * { opacity: 0; }
   .then { font-family: var(--sans); font-size: 24px; color: var(--muted); text-align: center; }
+  .goal { max-width: 760px; margin: 0 0 22px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: 4px; font-family: var(--serif); font-size: 20px; line-height: 1.45; }
   @media (max-width: 600px) { .argument { font-size: 18px; grid-template-columns: 1fr 28px 1fr; } }
-  .goal { max-width: 760px; margin: 22px 0 22px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: 4px; font-family: var(--serif); font-size: 20px; line-height: 1.45; }
-
-  /* ---------------------------------------------------------------- interactive panels and charts */
-  .panel { margin-top: 24px; padding: 22px 24px; background: var(--mist); border: 1px solid var(--line); }
-  .panel h3 { margin-top: 0; }
-  @media (max-width: 600px) { .panel { padding: 18px 14px; } }
-  .panel-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px; align-items: center; }
-  .panel-grid > * { min-width: 0; }
-  @media (max-width: 820px) { .panel-grid { grid-template-columns: 1fr; gap: 18px; } }
-  .chart { position: relative; background: #fff; border: 1px solid var(--line); touch-action: pan-y; }
-  .chart.bare { border: 0; }
-  .chart svg { display: block; width: 100%; height: auto; font-family: var(--sans); overflow: visible; }
-  .chart text { font-size: 13.5px; fill: var(--muted); }
-  .chart text.axt { font-size: 14.5px; fill: var(--ink); }
-  .chart text.lab { font-size: 14.5px; font-weight: 700; fill: var(--ink); }
-  .tip { position: absolute; z-index: 5; min-width: 150px; max-width: 290px; padding: 7px 10px; background: var(--ink); color: #fff; font-size: 14px; line-height: 1.45; pointer-events: none; }
-  .tip[hidden] { display: none; }
-  .tip b { font-weight: 700; }
-  .tip .row { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
-  .tip .k { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
-  .toggle-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
-  .toggle-row .hint { font-size: 15.5px; color: var(--muted); }
-  .seg-toggle { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
-  .seg-toggle button { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 15.5px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
-  .seg-toggle button:hover { background: #EEF2F7; }
-  .seg-toggle button[aria-pressed="true"] { background: #E8EEF5; color: var(--navy); }
-  .seg-toggle button[aria-pressed="false"] svg { opacity: .35; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 10px; font-size: 15.5px; }
-  .legend span { display: inline-flex; align-items: center; gap: 7px; }
-  .ls { flex: none; overflow: visible; }
-  .sw { display: inline-block; width: 13px; height: 13px; flex: none; }
-  .readout { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 4px; }
-  .readout b { font-size: 32px; line-height: 1.1; color: var(--navy); font-variant-numeric: tabular-nums; }
-  .readout span { font-size: 16px; color: var(--muted); }
-  .rlist { margin: 6px 0 4px; padding: 0; list-style: none; font-size: 16.5px; }
-  .rlist li { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
-  .rlist li + li { margin-top: 0; }
-  .rlist b { font-variant-numeric: tabular-nums; }
-  .rlist li.best b { color: var(--navy); }
-  input[type="range"] { width: 100%; margin: 8px 0 2px; accent-color: var(--navy); }
-  .scale-ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
-  .zone { min-height: 4.5em; margin: 12px 0 0; font-size: 16px; }
-  details.data { margin-top: 10px; font-size: 15px; }
-  details.data summary { cursor: pointer; color: var(--muted); font-weight: 600; }
-  details.data .tbl { margin-top: 8px; }
-  details.data table { font-size: 14.5px; }
-
-  /* ---------------------------------------------------------------- tables */
-  .tbl { overflow-x: auto; margin: 6px 0 14px; }
-  table { border-collapse: collapse; width: 100%; font-size: 16.5px; }
-  caption { caption-side: top; text-align: left; padding-bottom: 6px; font-size: 16px; }
-  thead tr { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
-  tbody tr:last-child { border-bottom: 2px solid var(--ink); }
-  th, td { padding: 5px 10px; text-align: left; white-space: nowrap; }
-  th { font-weight: 700; }
-  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
-  td.c, th.c { text-align: center; font-variant-numeric: tabular-nums; }
-  .ci { white-space: nowrap; color: var(--muted); }
+  .takeaway { font-family: var(--serif); font-size: 20px; line-height: 1.45; }
+  th .muted { font-weight: 400; }
   td.good { background: var(--good); } td.bad { background: var(--bad); }
   tr.sep td { border-top: 1px solid var(--rule); }
-  th .muted { font-weight: 400; }
-  .key { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; vertical-align: 1px; }
-  .tnote { max-width: 860px; margin-top: -4px; font-size: 15px; color: var(--muted); }
-  @media (max-width: 600px) {
-    table { font-size: 15px; }
-    th, td { padding: 5px 6px; }
-  }
+  #clone-code::before { content: "$ "; color: var(--muted); }
 
-  /* ---------------------------------------------------------------- method */
+  /* ---------------------------------------------------------------- equations */
   .math, .eq { font-family: var(--serif); }
-  .eq { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .3em; margin: 10px 0 14px; font-size: 21px; line-height: 1.5; }
+  .eq { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 12px 0 6px; font-size: 24px; position: relative; }
   .eq sub { font-size: .62em; }
+  dl.setup { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 10px 0 0; font-size: 16.5px; }
+  dl.setup dt { font-weight: 700; color: var(--navy); }
+  dl.setup dd { margin: 0; }
 
-  .acc { color: var(--accent); }
-  .problem { max-width: 760px; margin: 22px 0; padding: 0 18px 16px; background: #FBEDED; border: 1px solid #E5C3C3; border-radius: 4px; }
-  .problem h3 { display: inline-block; margin: 0 0 12px -18px; padding: 5px 18px; background: var(--accent); color: #fff; font-size: 17px; }
-  .problem p { margin-bottom: 8px; }
-  .ans { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-weight: 700; font-size: 15.5px; }
-  .ans.bad { background: #F1C9C9; } .ans.ok { background: #CDEBD6; }
-  .split.heads { grid-template-columns: 250px 1fr; gap: 44px; align-items: center; }
-  .split.heads img { max-width: 250px; width: 100%; margin: 0 auto; }
-  .rlist.kv li { grid-template-columns: 1fr auto; }
-  .rlist .v { font-variant-numeric: tabular-nums; }
-  .certs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 28px; max-width: 760px; }
-  .hbars { margin: 6px 0 12px; }
-  .hbars { --lab: 200px; }
-  .hbars > div { display: flex; align-items: center; gap: 10px; margin: 7px 0; font-size: 15.5px; line-height: 1.25; }
-  .hbars span:first-child { flex: 0 0 var(--lab); text-align: right; }
-  .hbars i[style] { flex: none; height: 18px; width: calc((100% - var(--lab) - 60px) * var(--v) / var(--max)); background: #8A97A8; }
-  .hbars i.sdm { background: var(--sdm); }
-  .hbars b { font-variant-numeric: tabular-nums; }
-  table.main tr.g th { padding-bottom: 0; } table.main thead tr.g { border-bottom: 0; } table.main thead tr + tr { border-top: 0; }
-  @media (max-width: 820px) { .split.heads { grid-template-columns: 1fr; } }
-  @media (max-width: 600px) { th, td { white-space: normal; } td.n, .ci { white-space: nowrap; } .problem { padding: 0 12px 14px; } .problem h3 { margin-left: -12px; padding: 5px 12px; } .problem th, .problem td { padding: 5px 3px; font-size: 14.5px; } table.main th, table.main td { padding: 5px 4px; font-size: 14px; } }
-  p, li, .goal { text-wrap: pretty; }
-  .chart text { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
-  @media (max-width: 520px) { .hbars { --lab: 132px; } .hbars > div { font-size: 14.5px; } table.main tr.g th { white-space: normal; } }
+  /* ---------------------------------------------------------------- explorer */
+  .explorer { display: grid; grid-template-columns: 1.08fr 1fr; gap: 32px; align-items: center; margin-top: 30px; padding: 22px 24px; background: var(--mist); border: 1px solid var(--line); }
+  .explorer h3 { margin-top: 0; }
+  .readout { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 6px; }
+  .readout b { font-size: 34px; line-height: 1.1; color: var(--navy); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; margin: 6px 0 2px; accent-color: var(--navy); }
+  .scale-ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .zone { min-height: 3em; margin: 10px 0 12px; font-size: 16px; }
+  .explorer .order-toggle button { font-size: 15px; padding: 6px 12px; }
+  @media (max-width: 780px) { .explorer { grid-template-columns: 1fr; padding: 18px 16px; } }
+
+  /* ---------------------------------------------------------------- bars, dumbbell, forest */
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 12px; font-size: 16px; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .sw { display: inline-block; width: 13px; height: 13px; }
+  .sw.det { background: var(--det); } .sw.hid { background: var(--hid); }
+  .bar-row { display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .bar-label { font-weight: 700; }
+  .bar { display: flex; gap: 2px; height: 46px; }
+  .seg { position: relative; display: flex; align-items: center; min-width: 0; padding: 0 12px; font-size: 19px; font-weight: 800; cursor: default; flex-basis: 0; }
+  .seg:last-child { justify-content: flex-end; }
+  .seg.det { background: var(--det); color: var(--ink); }
+  .seg.hid { background: var(--hid); color: #fff; }
+  .seg.ord { flex-grow: var(--a); transition: flex-grow .7s cubic-bezier(.2,.7,.2,1); }
+  html[data-use="test"] .seg.ord { flex-grow: var(--b); }
+  .seg[data-tip]:hover::after, .seg[data-tip]:focus-visible::after {
+    content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+    padding: 6px 10px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; z-index: 3;
+  }
+  .grow { transition: clip-path 1.1s cubic-bezier(.2,.7,.2,1) .15s; clip-path: inset(-60px); }
+  .js .reveal:not(.in) .grow { clip-path: inset(0 100% 0 0); }
+
+  .dumbbell { max-width: 760px; }
+  .db-legend { display: flex; gap: 20px; margin-bottom: 10px; font-size: 15px; }
+  .db-legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .db-row, .db-axis { display: grid; grid-template-columns: 140px 1fr; gap: 14px; align-items: center; }
+  .db-row { height: 58px; }
+  .db-label { font-weight: 700; line-height: 1.2; }
+  .db-label span { display: block; font-size: 14.5px; font-weight: 400; color: var(--muted); }
+  .db-track { position: relative; height: 100%; border-left: 1px solid var(--ink); }
+  .db-track::before { content: ""; position: absolute; left: 0; right: 0; top: 60%; border-top: 1px dotted var(--line); }
+  .db-line { position: absolute; top: 60%; height: 3px; margin-top: -1.5px; background: var(--navy); left: calc(var(--b) * 200%); width: calc((var(--a) - var(--b)) * 200%); transform-origin: right center; transition: transform .9s cubic-bezier(.2,.7,.2,1) .2s; }
+  .db-line::before { content: ""; position: absolute; left: -3px; top: 50%; margin-top: -6px; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-right: 10px solid var(--navy); }
+  .db-dot { position: absolute; top: 60%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; }
+  .db-dot.before { left: calc(var(--a) * 200%); background: #fff; border: 2.5px solid var(--muted); }
+  .db-dot.after { left: calc(var(--b) * 200%); background: var(--navy); transition: opacity .3s ease 1s; }
+  .db-dot em { position: absolute; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 14.5px; font-weight: 700; line-height: 1; color: var(--ink); }
+  .db-dot.before em { left: 16px; }
+  .db-dot.after em { right: 16px; }
+  .db-dot.before em { color: var(--muted); }
+  .js .reveal:not(.in) .db-line { transform: scaleX(0); }
+  .js .reveal:not(.in) .db-dot.after { opacity: 0; }
+  .db-ticks { position: relative; height: 44px; border-top: 1px solid var(--ink); font-size: 14px; color: var(--muted); }
+  .db-ticks span { position: absolute; top: 3px; transform: translateX(-50%); }
+  .db-ticks em { position: absolute; left: 0; right: 0; top: 22px; text-align: center; font-style: normal; }
+  .ring { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid var(--muted); }
+  .fill { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--navy); }
+  @media (max-width: 520px) { .db-row, .db-axis { grid-template-columns: 92px 1fr; gap: 10px; } .db-label { font-size: 15.5px; } }
+
 
   /* ---------------------------------------------------------------- materials, bibtex, refs, footer */
-  .materials { display: grid; grid-template-columns: 1fr 1.75fr; max-width: 900px; gap: 26px; align-items: start; }
   .material { display: block; text-decoration: none; color: inherit; }
   .material img { border: 1px solid var(--line); transition: transform .2s ease, box-shadow .2s ease; }
   .material:hover img { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(20,45,70,.14); }
   .material .cap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 8px; font-size: 16px; }
   .material .cap strong { color: var(--navy); }
   .material .cap span { color: var(--link); font-weight: 700; white-space: nowrap; }
-  @media (max-width: 780px) { .materials { grid-template-columns: 1fr; } }
   .bib { position: relative; }
   pre { margin: 0; padding: 16px 18px; overflow-x: auto; background: var(--mist); border: 1px solid var(--line); color: var(--ink); font-size: 14px; line-height: 1.55; }
   .copy { position: absolute; top: 8px; right: 8px; padding: 5px 12px; border: 1px solid var(--muted); background: #fff; color: var(--navy); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
   .copy:hover { background: var(--navy); color: #fff; }
   @media (max-width: 600px) { .bib pre { padding-top: 46px; } }
-  #clone-code::before { content: "$ "; color: var(--muted); }
   ol.refs { padding-left: 0; list-style: none; font-size: 16.5px; }
   ol.refs li { display: grid; grid-template-columns: 36px 1fr; scroll-margin-top: 80px; transition: background .4s; }
   ol.refs li:target { background: #FFF6E5; }
@@ -276,6 +309,98 @@
   dialog.lightbox p { margin: 0; padding: 8px 14px 10px; font-size: 15px; color: var(--muted); }
   .lb-close { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(20,45,70,.85); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
 
+  .materials { display: grid; gap: 26px; align-items: start; }
+  /* ================================================================ this paper's additions to the shared format */
+  .conf-lockup { display: flex; align-items: center; gap: 12px; text-align: left; line-height: 1.2; color: var(--navy); }
+  .conf-lockup b { display: block; font-size: 22px; font-weight: 800; }
+  .conf-lockup span { font-size: 15px; color: var(--muted); }
+  p, li, dd { text-wrap: pretty; }
+  .subtitle { text-wrap: balance; }
+  @media (max-width: 600px) { .conf-lockup { gap: 9px; } .conf-lockup b { font-size: 17px; } .conf-lockup span { font-size: 13px; } }
+
+  /* demo: answer options and the two verifiers, on shared rows */
+  .opts { border: 1px solid var(--line); background: #fff; padding: 10px 12px; }
+  .opt { display: flex; align-items: center; gap: 10px; padding: 7px 6px; }
+  .opt i { flex: 1; height: 7px; border-radius: 4px; background: #E3E8EF; }
+  .opt em { font-style: normal; font-size: 14px; font-weight: 700; }
+  .opt.is-bad { background: #FBEDED; } .opt.is-bad em { color: var(--wrong); }
+  .opt.is-ok { background: #EAF7EE; } .opt.is-ok em { color: #15803D; }
+  .ans { display: inline-grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 50%; background: #EEF2F7; font-size: 15px; font-weight: 700; color: var(--ink); }
+  .ans.bad { background: #F1C9C9; } .ans.ok { background: #CDEBD6; }
+  .demo .chan, .demo .outcome { min-height: 118px; }
+  .demo .chan .note { margin: 6px 0 0; color: var(--ink); }
+  .demo .outcome { padding: 14px; }
+  .demo .outcome strong { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 19px; }
+  .demo .outcome strong .icon { width: 22px; height: 22px; }
+  .demo .swap + .swap { margin-top: 10px; }
+  .demo .stage > .note, .demo .swap > .note { margin-bottom: 0; }
+  .demo .verdict { margin-top: 0; font-weight: 600; }
+  .stage-h .swap { flex: 1; }
+  .agg .bar { height: 34px; } .agg .bar-row { grid-template-columns: 30px 1fr; gap: 10px; margin-bottom: 6px; } .agg .seg { font-size: 17px; }
+  .agg .legend { margin: 0; }
+  .seg.one, .seg.two { transition: flex-grow .7s cubic-bezier(.2,.7,.2,1), background .4s, color .4s; }
+  .seg.one { background: var(--navy); color: #fff; } .seg.two { background: #D3DCE6; }
+  html[data-use="test"] .seg.one { background: var(--det); color: var(--ink); }
+  html[data-use="test"] .seg.two { background: var(--hid); color: #fff; }
+  @media (max-width: 520px) { .demo { grid-template-columns: 1fr; } .demo .chan, .demo .outcome { min-height: 0; } }
+
+  .tax { max-width: 560px; }
+  .cell { min-height: 132px; }
+  .cell .code.math { font-size: 27px; line-height: .95; }
+  .cell .code .math { font-weight: 600; }
+  .split.heads { grid-template-columns: 230px 1fr; gap: 44px; align-items: center; }
+  .split.heads img { width: 100%; max-width: 230px; margin: 0 auto; }
+  @media (max-width: 780px) { .split.heads { grid-template-columns: 1fr; } .split[data-stack] { grid-template-columns: 1fr !important; } }
+
+  /* charts are drawn as SVG at the real pixel width, so their text keeps its size */
+  .chart { position: relative; background: #fff; touch-action: pan-y; }
+  .chart svg { display: block; width: 100%; height: auto; font-family: var(--sans); overflow: visible; }
+  .chart text { font-size: 13.5px; fill: var(--muted); paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+  .chart text.axt { font-size: 14.5px; fill: var(--ink); }
+  .chart text.lab { font-size: 14.5px; font-weight: 700; fill: var(--ink); }
+  .explorer .chart { padding: 8px 6px 4px; }
+  .tip { position: absolute; z-index: 5; min-width: 150px; max-width: 290px; padding: 7px 10px; background: var(--ink); color: #fff; font-size: 14px; line-height: 1.45; pointer-events: none; }
+  .tip[hidden] { display: none; }
+  .tip .row { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .tip .k { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .readout span { font-size: 16px; color: var(--muted); }
+  .ls { flex: none; }
+
+  /* figure rows whose captions start on one line */
+  .figrow.aligned { row-gap: 0; align-items: stretch; }
+  .figrow.two.aligned { grid-template-columns: 1.15fr 1fr; column-gap: 40px; }
+  @supports (grid-template-rows: subgrid) { .figrow.aligned > div { display: grid; grid-template-rows: subgrid; grid-row: span 2; } .figrow.aligned > div > :first-child { align-self: center; min-width: 0; } }
+  @media (max-width: 780px) { .figrow.two.aligned { grid-template-columns: 1fr; } .figrow.aligned .sub { margin-bottom: 26px; } }
+
+  .hbars { --lab: 128px; margin: 6px 0; }
+  .hbars > div { display: flex; align-items: center; gap: 9px; margin: 9px 0; font-size: 15px; line-height: 1.25; }
+  .hbars span { flex: 0 0 var(--lab); text-align: right; }
+  .hbars i.b { flex: none; height: 24px; width: calc((100% - var(--lab) - 52px) * var(--v) / var(--max)); background: #8A97A8; }
+  .hbars i.b.sdm { background: var(--sdm); }
+  .hbars b { font-variant-numeric: tabular-nums; }
+
+  .bars-wide .bar-row { grid-template-columns: 184px 1fr; }
+  .bars-wide .bar { height: 40px; }
+  .seg.rest { background: #E8EDF3; }
+  @media (max-width: 520px) { .bars-wide .bar-row { grid-template-columns: 112px 1fr; } .bars-wide .bar-label { font-size: 15.5px; line-height: 1.2; } }
+
+  /* pairs of verifiers: no direction, so no arrowhead; the axis runs from 0.2 to 0.6 */
+  .pairs .db-line { left: calc((var(--lo) - .2) * 250%); width: calc((var(--hi) - var(--lo)) * 250%); }
+  .pairs .db-line::before { content: none; }
+  .pairs .db-dot.before { left: calc((var(--a) - .2) * 250%); z-index: 1; }
+  .pairs .db-dot.after { left: calc((var(--b) - .2) * 250%); }
+  .pairs .db-dot.r em { left: 16px; right: auto; } .pairs .db-dot.l em { right: 16px; left: auto; }
+  .pairs .db-row { height: 54px; } .pairs .db-row, .pairs .db-axis { grid-template-columns: 104px 1fr; }
+
+  .key { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; vertical-align: 1px; }
+  table.main th[colspan] { text-align: center; } table.main thead tr.g { border-bottom: 0; } table.main thead tr + tr { border-top: 0; }
+  table.main tr.g th { padding-bottom: 0; }
+  @media (max-width: 600px) { table.main th, table.main td { padding: 5px 4px; font-size: 14px; } td.num { white-space: nowrap; } }
+
+  /* the poster is portrait, so it gets the narrower column */
+  .materials { grid-template-columns: 1fr 1.75fr; max-width: 900px; }
+  @media (max-width: 780px) { .materials { grid-template-columns: 1fr; } }
+
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -291,6 +416,10 @@
   <symbol id="i-poster" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
   <symbol id="i-slides" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
   <symbol id="i-cite" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17M14 6l6 6-6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24M1 1l22 22"/></symbol>
 </svg>
 
 <header class="hero" id="top">
@@ -298,10 +427,11 @@
     <div class="hero-top">
       <div class="logos">
         <img src="static/logos/nimishes.png" width="324" height="120" alt="NIMISHES Lab">
-        <img class="tmu" src="static/logos/tmu.png" width="295" height="160" alt="Toronto Metropolitan University">
+        <span class="div" aria-hidden="true"></span>
+        <img class="tall" src="static/logos/tmu.png" width="295" height="160" alt="Toronto Metropolitan University">
       </div>
-      <div class="conf">
-        <img src="static/logos/aaai27_navy.png" width="263" height="240" alt="">
+      <div class="conf-lockup">
+        <img class="conf" src="static/logos/aaai27_navy.png" width="263" height="240" alt="">
         <div><b>AAAI-27</b><span>Montréal, Canada</span></div>
       </div>
     </div>
@@ -312,7 +442,10 @@
       <span>Nishi Kanta Paul<sup>1</sup></span>
       <span>Guanghui Wang<sup>2</sup></span>
     </p>
-    <p class="affil"><span class="nw"><sup>1</sup>NIMISHES Lab, Bangladesh</span> &nbsp; <span class="nw"><sup>2</sup>Toronto Metropolitan University, Canada</span></p>
+    <p class="affil">
+      <span><sup>1</sup>NIMISHES Lab, Bangladesh</span>
+      <span><sup>2</sup>Toronto Metropolitan University, Canada</span>
+    </p>
     <p class="venue">AAAI 2027 Workshop · W3PHIAI-27: International Workshop on Health Intelligence</p>
     <nav class="links" aria-label="Paper materials">
       <a class="btn" href="static/pdf/when_is_accuracy_enough_paper.pdf"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg>Paper</a>
@@ -329,10 +462,10 @@
     <a class="brand" href="#top">When Is Accuracy Enough?</a>
     <div class="navlinks">
       <a href="#overview">Overview</a>
-      <a href="#motivation">Motivation</a>
-      <a href="#setup">Setup</a>
       <a href="#method">Method</a>
-      <a href="#information">Information</a>
+      <a href="#interfaces">Interfaces</a>
+      <a href="#coincident">Coincidence</a>
+      <a href="#results">Results</a>
       <a href="#onboarding">Onboarding</a>
       <a href="#transfer">Transfer</a>
       <a href="#bibtex">Cite</a>
@@ -343,43 +476,107 @@
 
 <main id="content">
 
-  <!-- ============================================================ overview: the figure, part by part -->
+  <!-- ============================================================ interactive overview -->
   <section class="band" id="overview" aria-labelledby="overview-h">
     <div class="wrap">
-      <h2 id="overview-h">Overview</h2>
-      <div class="steps" role="tablist" aria-label="Parts of the overview figure">
-        <button type="button" role="tab" id="tab-1" aria-controls="step-panel" aria-selected="true"><span class="num">1</span>Initial system</button>
-        <button type="button" role="tab" id="tab-2" aria-controls="step-panel" aria-selected="false" tabindex="-1"><span class="num">2</span>Estimates</button>
-        <button type="button" role="tab" id="tab-3" aria-controls="step-panel" aria-selected="false" tabindex="-1"><span class="num">3</span>Policy</button>
-        <button type="button" role="tab" id="tab-4" aria-controls="step-panel" aria-selected="false" tabindex="-1"><span class="num">4</span>Outcome</button>
+      <h2 id="overview-h">One Wrong Answer, Two Interfaces</h2>
+      <div class="toggle-row">
+        <div class="order-toggle" role="group" aria-label="How the verifier's output is used">
+          <button type="button" data-set-use="rep" aria-pressed="true"><i class="dot rep"></i>Replacement</button>
+          <button type="button" data-set-use="test" aria-pressed="false"><i class="dot test"></i>Test</button>
+        </div>
+        <span class="hint">Same question, same two verifiers. Switch how the verifier’s output is used.</span>
       </div>
-      <div id="step-panel" role="tabpanel" aria-labelledby="tab-1">
-        <a class="zoom" href="static/images/architecture.jpg" aria-label="Enlarge the overview figure">
-          <div class="stack">
-            <img class="on" src="static/images/arch_1.jpg" width="2080" height="760"
-              alt="Overview, part 1: an input x goes to experts f1 to fK, whose outputs are aggregated into an initial answer y0 and a vector of state features.">
-            <img src="static/images/arch_2.jpg" width="2080" height="760" loading="lazy"
-              alt="Overview, part 2: the Shared-Detectability Model gives each verifier's sensitivity and false-alarm rate from four parameters per verifier; a new verifier, in red, updates only its own parameters from a prior. A separate risk head is trained on ensemble-only records.">
-            <img src="static/images/arch_3.jpg" width="2080" height="760" loading="lazy"
-              alt="Overview, part 3: the decision policy computes a value for every verifier and compares the largest one with a threshold. Learn-then-Test selects the operating point.">
-            <img src="static/images/arch_4.jpg" width="2080" height="760" loading="lazy"
-              alt="Overview, complete: the selected verifier is consulted. If it agrees, D = 0, the initial answer is kept. If it disagrees, D = 1, its answer is adopted or the system abstains or escalates. Bottom left: verifier V1 repeats the wrong answer B, so D = 0; verifier V2 answers D, so D = 1.">
+
+      <div class="demo">
+        <div class="stage">
+          <div class="stage-h"><span class="step">1</span>Initial answer</div>
+          <div class="opts" role="img" aria-label="A question with options A to D. The initial system answers B. The correct answer is C.">
+            <div class="opt"><span class="ans">A</span><i></i></div>
+            <div class="opt is-bad"><span class="ans bad">B</span><i></i><em>initial</em></div>
+            <div class="opt is-ok"><span class="ans ok">C</span><i></i><em>correct</em></div>
+            <div class="opt"><span class="ans">D</span><i></i></div>
           </div>
-        </a>
-        <div class="step-text" aria-live="polite">
-          <div class="on"><p><b>Initial system.</b> Experts give an initial answer <i>ŷ</i><sub>0</sub> and a state
-            <i>s</i>, which describes, for example, how confident they are and how much they agree.</p></div>
-          <div><p><b>Estimates.</b> The Shared-Detectability Model (SDM) gives each verifier’s sensitivity and false-alarm
-            rate; a separate head gives the risk of an initial error. A new verifier (red) updates only four parameters.</p></div>
-          <div><p><b>Policy.</b> Consult the verifier with the largest value, if it exceeds the threshold <i>τ</i>.
-            Learn-then-Test selects the operating point.</p></div>
-          <div><p><b>Outcome.</b> On disagreement (<i>D</i>&nbsp;=&nbsp;1), adopt the verifier’s answer (replacement), or
-            abstain or escalate (test). Bottom left: <i>V</i><sub>1</sub> repeats the wrong answer, so
-            <i>D</i>&nbsp;=&nbsp;0 and the error passes.</p></div>
+          <p class="note">The initial system answers <b>B</b>. The correct answer is <b>C</b>.</p>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></div>
+
+        <div class="stage">
+          <div class="stage-h"><span class="step">2</span>Two verifiers</div>
+          <div class="chan reason">
+            <div class="ch-title">Verifier <span class="math"><i>V</i><sub>1</sub></span></div>
+            <div class="verdict"><span class="ans bad">B</span><svg class="icon no" role="img" aria-label="wrong"><use href="#i-x"/></svg></div>
+            <p class="note">repeats the initial answer</p>
+          </div>
+          <div class="chan reason">
+            <div class="ch-title">Verifier <span class="math"><i>V</i><sub>2</sub></span></div>
+            <div class="verdict"><span class="ans bad">D</span><svg class="icon no" role="img" aria-label="wrong"><use href="#i-x"/></svg></div>
+            <p class="note">gives another wrong answer</p>
+          </div>
+          <p class="note"><b>Both wrong,</b> so correctness cannot tell them apart</p>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></div>
+
+        <div class="stage wide">
+          <div class="stage-h"><span class="step">3</span><span class="swap"><span class="is-rep">Adopt the verifier’s answer</span><span class="is-test">Act only on disagreement</span></span></div>
+          <div class="chan use">
+            <div class="ch-title"><span class="math"><i>V</i><sub>1</sub></span> against the initial answer</div>
+            <div class="verdict"><span class="ans bad">B</span> = <span class="ans bad">B</span> agrees</div>
+            <div class="swap">
+              <p class="note is-rep">final answer: <b>B</b></p>
+              <p class="note is-test">no alarm, <b>B</b> is kept</p>
+            </div>
+          </div>
+          <div class="chan use">
+            <div class="ch-title"><span class="math"><i>V</i><sub>2</sub></span> against the initial answer</div>
+            <div class="verdict"><span class="ans bad">D</span> ≠ <span class="ans bad">B</span> disagrees</div>
+            <div class="swap">
+              <p class="note is-rep">final answer: <b>D</b></p>
+              <p class="note is-test">alarm: <b>abstain or escalate</b></p>
+            </div>
+          </div>
+        </div>
+        <div class="arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></div>
+
+        <div class="stage wide">
+          <div class="stage-h"><span class="step">4</span>Outcome</div>
+          <div class="swap">
+            <div class="outcome silent is-rep"><strong><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Still wrong</strong><span><i>V</i><sub>1</sub>: the final answer is B.</span></div>
+            <div class="outcome silent is-test"><strong><svg class="icon" aria-hidden="true"><use href="#i-eyeoff"/></svg>Error passes</strong><span><i>V</i><sub>1</sub>: a coincident error raises no alarm.</span></div>
+          </div>
+          <div class="swap">
+            <div class="outcome silent is-rep"><strong><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Still wrong</strong><span><i>V</i><sub>2</sub>: the final answer is D.</span></div>
+            <div class="outcome fires is-test"><strong><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>Error caught</strong><span><i>V</i><sub>2</sub>: the disagreement raises the alarm.</span></div>
+          </div>
+          <div class="swap">
+            <p class="note is-rep"><b>Same result.</b> Accuracy is enough.</p>
+            <p class="note is-test"><b>Different result.</b> Accuracy is not enough.</p>
+          </div>
         </div>
       </div>
-      <p class="provenance">The overview figure of the paper, shown one part at a time. Use the arrow keys on the step
-        buttons; click the figure to enlarge it.</p>
+
+      <div class="agg">
+        <div class="agg-l">Two real verifiers<span>L3 and L4 on MMLU-Pro</span></div>
+        <div>
+          <div role="img" aria-label="L3 and L4 have accuracies of 44.1% and 44.7%. As tests, L3 catches 50% of the initial errors and repeats 50%; L4 catches 67% and repeats 33%.">
+            <div class="bar-row"><div class="bar-label">L3</div><div class="bar">
+              <div class="seg one ord" style="--a:44.1; --b:50"><span data-rep="44.1%" data-test="50%">44.1%</span></div>
+              <div class="seg two ord" style="--a:55.9; --b:50"><span data-rep="" data-test="50%"></span></div></div></div>
+            <div class="bar-row"><div class="bar-label">L4</div><div class="bar">
+              <div class="seg one ord" style="--a:44.7; --b:67"><span data-rep="44.7%" data-test="67%">44.7%</span></div>
+              <div class="seg two ord" style="--a:55.3; --b:33"><span data-rep="" data-test="33%"></span></div></div></div>
+          </div>
+          <div class="swap" style="margin-top:8px">
+            <div class="legend is-rep"><span><i class="sw" style="background:var(--navy)"></i>correct answers (accuracy)</span><span><i class="sw" style="background:#D3DCE6"></i>wrong answers</span></div>
+            <div class="legend is-test"><span><i class="sw det"></i>initial errors caught</span><span><i class="sw hid"></i>initial errors repeated, <i class="math">ψ</i></span></div>
+          </div>
+        </div>
+        <div class="agg-r">gap <b data-rep="0.6" data-test="17">0.6</b> points</div>
+      </div>
+      <p class="provenance">The answers B, C and D follow the paper’s overview figure. L3 is Falcon3-10B and L4 is
+        Gemma-2-27B; their coincident-error rates <span class="math"><i>ψ</i></span>, 0.50 and 0.33, are read from the
+        paper’s vector figure.</p>
+      <p class="sr-only" id="use-status" aria-live="polite"></p>
     </div>
   </section>
 
@@ -408,367 +605,387 @@
     </section>
 
     <!-- ============================================================ motivation -->
-    <section class="reveal" id="motivation" aria-labelledby="motivation-h">
-      <h2 id="motivation-h">Motivation</h2>
-      <p class="takeaway prose">When is a verifier’s <i>accuracy</i> a sufficient basis for deciding whether and which
-        verifier to consult?</p>
+    <section class="reveal" aria-labelledby="motivation">
+      <h2 id="motivation">Motivation</h2>
       <div class="argument">
         <div class="arg"><p>Verifiers are selected <b>by standalone accuracy</b><span class="sr-only">, so</span></p><span class="then" aria-hidden="true">→</span><p>This assumes <b>unrelated errors</b></p></div>
         <div class="arg catch"><p>But AI models often repeat <b>the same wrong answer</b><span class="sr-only">, so</span></p><span class="then" aria-hidden="true">→</span><p>An accurate verifier <b>can be of little use</b></p></div>
       </div>
-      <div class="problem">
-        <h3>Coincident error: the verifier repeats the wrong answer</h3>
-        <p><span class="nw">Initial answer <span class="ans bad">B</span></span> &nbsp; <span class="nw">Correct answer <span class="ans ok">C</span></span></p>
-        <div class="tbl">
-          <table>
-            <thead><tr><th>Verifier says</th><th class="c">Disagrees?</th><th class="c">If adopted</th><th class="c">If used as a test</th></tr></thead>
-            <tbody>
-              <tr><td><i>V</i><sub>1</sub> &nbsp;<span class="ans bad">B</span></td><td class="c">no</td><td class="c">still wrong</td><td class="c"><b class="acc">error passes</b></td></tr>
-              <tr><td><i>V</i><sub>2</sub> &nbsp;<span class="ans bad">D</span></td><td class="c">yes</td><td class="c">still wrong</td><td class="c"><b>error is caught</b></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p style="margin:0">Both verifiers are wrong, so correctness cannot tell them apart. When two LLMs both err, they
-          agree on the same wrong answer about <b>60%</b> of the time on one leaderboard dataset
-          <a class="cite" href="#ref-1">[1]</a>.</p>
-      </div>
+      <p class="prose">When two LLMs both err, they agree on the same wrong answer about 60% of the time on one leaderboard
+        dataset <a class="cite" href="#ref-1">[1]</a>.</p>
       <p class="goal"><b>Goal:</b> value a verifier by how its output is used, and estimate that value from few labeled
         errors.</p>
       <div class="prose">
         <h3>Contributions</h3>
         <ol>
-          <li><b>Information sufficiency:</b> state-conditional expected loss suffices for replacement, binary tests need
-            correctness given the initial system’s state and predicted class, and multiclass tests need the
-            coincident-error rate.</li>
-          <li><b>Estimator quality:</b> the SDM separates verifier-independent risk, shared detectability structure, and
-            four verifier-specific parameters, with a selected fallback.</li>
-          <li><b>Evaluation:</b> separate tests of the two on chest radiography and multiple-choice questions, with
-            external validation and certified operating points.</li>
+          <li>Information sufficiency: what each interface must know about a verifier.</li>
+          <li>The Shared-Detectability Model: four parameters per verifier, with a selected fallback.</li>
+          <li>Separate tests on chest radiographs and multiple-choice questions, external validation and certified
+            operating points.</li>
         </ol>
       </div>
     </section>
 
-    <!-- ============================================================ setup -->
-    <section class="reveal" id="setup" aria-labelledby="setup-h">
-      <h2 id="setup-h">Data and Setup</h2>
-      <div class="tbl">
-        <table>
-          <thead><tr><th></th><th>RSNA radiographs <a class="cite" href="#ref-2">[2]</a></th><th>MMLU-Pro <a class="cite" href="#ref-3">[3]</a></th></tr></thead>
-          <tbody>
-            <tr><td><b>Task</b></td><td>lung opacity, binary</td><td>questions, up to 10 answer options</td></tr>
-            <tr><td><b>Initial system</b></td><td>3 image classifiers, 84.7% accuracy</td><td>3 LLMs, 44.6% accuracy</td></tr>
-            <tr><td><b>Verifiers</b></td><td>6 image classifiers, 82.7–84.4%</td><td>8 LLMs, 30.6–53.6%</td></tr>
-            <tr><td><b>Test set</b></td><td>5,337 images, 817 initial errors</td><td>3,609 questions, 1,999 initial errors</td></tr>
-            <tr><td><b>Disagreement</b></td><td>escalate to a radiologist, cost 0.3</td><td>abstain, cost 0.2</td></tr>
-            <tr><td><b>Question tested</b></td><td>estimator quality with few labels</td><td>which information a test needs</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <ul class="prose">
-        <li><b>Net benefit:</b> loss reduction per 1,000 cases, relative to a risk-based policy that never consults a
-          verifier.</li>
-        <li><b>Onboarding:</b> a verifier is held out, then added from 100 labeled cases, 10 draws each.</li>
-        <li><b>Budget:</b> 20% of cases may be consulted. A missed opacity costs 5, a false positive 1. These costs are
-          assumptions, not clinically validated values.</li>
-        <li><b>External test:</b> 14,000 VinDr-CXR radiographs <a class="cite" href="#ref-4">[4]</a>, with 1,000 labeled
-          images for adaptation.</li>
-        <li><b>Statistics:</b> 95% CIs from 2,000 paired bootstraps of test cases; Holm adjustment; TOST for equivalence.</li>
-      </ul>
-    </section>
-
     <!-- ============================================================ method -->
     <section class="reveal" id="method" aria-labelledby="method-h">
-      <h2 id="method-h">Method</h2>
-      <h3 style="margin-top:0">What each interface needs</h3>
-      <div class="split">
-        <div>
-          <p><b>Net benefit</b> of consulting verifier <i>a</i> as a test, relative to keeping <i>ŷ</i><sub>0</sub>:</p>
-          <div class="eq"><span>NB<sub>a</sub></span><span>=</span><span><i>r B</i> Se<sub>a</sub></span><span>−</span><span>(1 − <i>r</i>) <i>H</i> FA<sub>a</sub></span><span>−</span><span><i>κC</i><sub>a</sub></span></div>
-          <p class="small muted"><i>r</i>: risk that <i>ŷ</i><sub>0</sub> is wrong. Se, FA: probability that the verifier
-            disagrees when <i>ŷ</i><sub>0</sub> is wrong, or correct. <i>B</i>, <i>H</i>: gain and loss of intervening.
-            <i>κC</i>: consultation cost.</p>
-        </div>
-        <div>
-          <p><b>Multiclass tests</b> hinge on the coincident-error rate <i>ψ</i>, which correctness bounds but does not
-            identify:</p>
-          <div class="eq"><span>Se<sub>a</sub></span><span>=</span><span>1 − <i>ψ</i><sub>a</sub>,</span></div>
-          <div class="eq"><span><i>ψ</i><sub>a</sub></span><span>=</span><span>P( <i>V</i><sub>a</sub> = <i>ŷ</i><sub>0</sub> | <i>ŷ</i><sub>0</sub> wrong )</span></div>
-        </div>
-      </div>
-      <div class="tbl" style="max-width:820px">
-        <table>
-          <thead><tr><th>Interface</th><th>Sufficient quantity</th><th class="c">Correctness is</th></tr></thead>
-          <tbody>
-            <tr><td>Replacement</td><td>expected loss in each state</td><td class="c">enough</td></tr>
-            <tr><td>Binary test</td><td>Se and FA</td><td class="c">enough*</td></tr>
-            <tr><td>Multiclass test</td><td><i>ψ</i> and FA</td><td class="c"><b class="acc">not enough</b></td></tr>
-            <tr><td>Judge verdict</td><td>the judge’s own Se and FA</td><td class="c"><b class="acc">not enough</b></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="tnote">*Only when conditioned on the initial system’s state and predicted class.</p>
-
-      <div class="panel" id="lam-panel">
-        <h3>A worked example: same correctness, different test value</h3>
-        <div class="panel-grid">
-          <div class="chart" id="lam-chart">
-            <svg role="img" aria-label="Net benefit as a test falls linearly from 0.144 when a wrong verifier never repeats the initial answer to 0.064 when it always does."></svg>
-            <div class="tip" hidden></div>
-          </div>
-          <div>
-            <p class="small">A verifier is wrong on half of the initial errors. How often does its wrong answer repeat
-              <i>ŷ</i><sub>0</sub>?</p>
-            <label class="sr-only" for="lam">Share of wrong verifier answers that repeat the initial answer, in percent</label>
-            <input type="range" id="lam" min="0" max="10" step="1" value="10">
-            <div class="scale-ends"><span>never</span><span>always</span></div>
-            <div class="readout" style="margin-top:12px"><b data-out="nb">0.064</b><span>net benefit as a test</span></div>
-            <ul class="rlist kv">
-              <li><span>wrong answers that repeat <i>ŷ</i><sub>0</sub></span><b data-out="lam">100%</b></li>
-              <li><span>coincident-error rate <i>ψ</i></span><b data-out="psi">0.50</b></li>
-              <li><span>sensitivity Se = 1 − <i>ψ</i></span><b data-out="se">0.50</b></li>
-              <li><span>correct when <i>ŷ</i><sub>0</sub> is wrong</span><b>0.50</b></li>
-            </ul>
-          </div>
-        </div>
-        <p class="small muted" style="margin:12px 0 0">Initial risk 0.2, false-alarm rate 0.1, abstention cost 0.2; before
-          consultation cost. The verifier’s correctness, and so its value under replacement, is the same at every setting.
-          The paper reports the two ends, 0.064 and 0.144; the values between follow from the formula above.</p>
-      </div>
-
-      <h3 style="margin-top:34px">Shared-Detectability Model (SDM)</h3>
+      <h2 id="method-h">Methodology</h2>
+      <figure>
+        <a class="zoom" href="static/images/architecture.jpg"><img src="static/images/architecture.jpg" width="3200" height="1169" loading="lazy"
+          alt="Overview diagram. An input goes to experts f1 to fK, whose outputs are aggregated into an initial answer y0 and state features. The Shared-Detectability Model gives each verifier's sensitivity and false-alarm rate from four parameters per verifier; a separate risk head is trained on ensemble-only records. The decision policy consults the verifier with the largest value if it exceeds a threshold. If the verifier agrees, the initial answer is kept; if it disagrees, its answer is adopted or the system abstains or escalates."></a>
+        <figcaption><b>Overview.</b> Experts give an initial answer <span class="math"><i>ŷ</i><sub>0</sub></span> and a
+          state <span class="math"><i>s</i></span>. The Shared-Detectability Model (SDM) estimates each verifier’s
+          sensitivity and false-alarm rate, a separate head estimates the risk of an initial error, and a verifier is
+          consulted only if its value exceeds a threshold. On disagreement, <b style="color:var(--rep)">replacement</b>
+          adopts its answer and a <b style="color:var(--test)">test</b> abstains or escalates. A new verifier (red) updates
+          only four parameters. Click to enlarge.</figcaption>
+      </figure>
+      <h3>Shared-Detectability Model</h3>
       <div class="split heads">
         <a class="zoom" href="static/images/heads.png" aria-label="Enlarge the SDM figure"><img src="static/images/heads.png" width="869" height="1279" loading="lazy"
           alt="SDM heads. State features enter two shared networks, u and v. Each output is multiplied by a verifier-specific slope, beta or eta, shifted by an intercept, alpha or gamma, and passed through a sigmoid to give the sensitivity and the false-alarm rate of verifier a."></a>
         <div>
-          <div class="eq"><span>logit Se<sub>a</sub>(<i>s</i>)</span><span>=</span><span><i>α</i><sub>a</sub> + <i>β</i><sub>a</sub> <i>u</i><sub>ω</sub>(<i>s</i>)</span></div>
-          <div class="eq"><span>logit FA<sub>a</sub>(<i>s</i>)</span><span>=</span><span><i>γ</i><sub>a</sub> + <i>η</i><sub>a</sub> <i>v</i><sub>ω</sub>(<i>s</i>)</span></div>
-          <ul>
-            <li><b>Shared:</b> <i>u</i> and <i>v</i>, how detectable an error is and how likely a false alarm is in state
-              <i>s</i>.</li>
-            <li><b>Per verifier:</b> four parameters with a hierarchical prior.</li>
-            <li><b>New verifier:</b> a Bayesian update of its four parameters from 100 labeled cases, about 15 of them
-              errors on RSNA.</li>
-            <li><b>Risk <i>r</i>:</b> learned from ensemble-only records, which need no verifier runs.</li>
-            <li><b>Fallback:</b> independent models, if validation on the training verifiers rejects sharing. Validation
-              chose SDM in 6 of 6 RSNA and 7 of 8 LLM folds.</li>
-          </ul>
+          <div class="eq"><span>logit Se<sub>a</sub>(<i>s</i>) = <i>α</i><sub>a</sub> + <i>β</i><sub>a</sub> <i>u</i><sub>ω</sub>(<i>s</i>)</span></div>
+          <div class="eq" style="margin-bottom:18px"><span>logit FA<sub>a</sub>(<i>s</i>) = <i>γ</i><sub>a</sub> + <i>η</i><sub>a</sub> <i>v</i><sub>ω</sub>(<i>s</i>)</span></div>
+          <dl class="setup">
+            <dt>Shared</dt><dd><span class="math"><i>u</i></span> and <span class="math"><i>v</i></span>: how detectable an error is, and how likely a false alarm is, in state <span class="math"><i>s</i></span></dd>
+            <dt>Per verifier</dt><dd>four parameters with a hierarchical prior</dd>
+            <dt>New verifier</dt><dd>a Bayesian update from 100 labeled cases, about 15 of them errors on RSNA</dd>
+            <dt>Risk</dt><dd>learned from ensemble-only records, which need no verifier runs</dd>
+            <dt>Fallback</dt><dd>independent models if validation rejects sharing; it chose SDM in 6 of 6 RSNA and 7 of 8 LLM folds</dd>
+          </dl>
         </div>
       </div>
-
-      <h3>Decision policy</h3>
-      <div class="eq"><span>max<sub>a</sub> value<sub>a</sub></span><span>&gt;</span><span>max(0, value<sub>direct</sub>) + <i>τ</i></span></div>
-      <p class="prose">The best verifier must beat both keeping <i>ŷ</i><sub>0</sub> and intervening directly. The threshold
-        <i>τ</i> meets the budget of 20% consulted cases, and is set on unlabeled states.</p>
-
-      <div class="panel" id="cert-panel">
-        <h3>Certified operating points</h3>
-        <p class="small">Learn-then-Test <a class="cite" href="#ref-5">[5]</a> bounds the rate of harmful flips, correct
-          answers replaced by wrong ones, with 90% confidence. RSNA, replacement interface, 2,668 calibration radiographs.</p>
-        <div class="toggle-row">
-          <span class="hint">Target rate</span>
-          <div class="seg-toggle" role="group" aria-label="Target rate of harmful flips">
-            <button type="button" data-cert="0" aria-pressed="false">none</button>
-            <button type="button" data-cert="1" aria-pressed="false">2%</button>
-            <button type="button" data-cert="2" aria-pressed="true">1%</button>
-            <button type="button" data-cert="3" aria-pressed="false">0.5%</button>
-          </div>
-        </div>
-        <div class="certs" aria-live="polite">
-          <div class="readout"><b data-out="flip">0.74%</b><span data-out="flip-l">harmful flips on the test set</span></div>
-          <div class="readout"><b data-out="corr">6.6%</b><span>of initial errors corrected</span></div>
-        </div>
-        <p class="small" style="margin:8px 0 0">Every certified setting stays below its target, at the cost of correcting
-          fewer errors.</p>
-        <details class="data"><summary>Data</summary><div class="tbl" data-table="cert"></div></details>
-      </div>
+      <p class="prose" style="margin-top:18px"><span class="lead">Decision policy.</span> The best verifier must beat both
+        keeping <span class="math"><i>ŷ</i><sub>0</sub></span> and intervening directly by a threshold
+        <span class="math"><i>τ</i></span>, which meets the budget of 20% consulted cases and is set on unlabeled states.</p>
     </section>
 
-    <!-- ============================================================ results: information -->
-    <section class="reveal" id="information" aria-labelledby="information-h">
-      <h2 id="information-h">Information Sufficiency</h2>
-      <p class="takeaway">Whether accuracy is enough depends on how the verifier’s output is used.</p>
-
-      <div class="panel">
-        <div class="panel-grid">
-          <div>
-            <div class="legend">
-              <span><svg class="ls" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5.5" fill="#9E2A2B"/></svg>same family as the initial system</span>
-              <span><svg class="ls" width="12" height="12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" fill="#526077"/></svg>other family</span>
-            </div>
-            <div class="chart" id="pool-chart">
-              <svg role="img" aria-label="Accuracy against coincident-error rate for eight LLM verifiers on MMLU-Pro. L3 and L4 have accuracies of 44.1% and 44.7% but coincident-error rates of 0.50 and 0.33."></svg>
-              <div class="tip" hidden></div>
-            </div>
+    <!-- ============================================================ two interfaces -->
+    <section class="reveal" id="interfaces" aria-labelledby="interfaces-h">
+      <h2 id="interfaces-h">What Each Interface Needs</h2>
+      <div class="toggle-row">
+        <div class="order-toggle" role="group" aria-label="How the verifier's output is used">
+          <button type="button" data-set-use="rep" aria-pressed="true"><i class="dot rep"></i>Replacement</button>
+          <button type="button" data-set-use="test" aria-pressed="false"><i class="dot test"></i>Test</button>
+        </div>
+        <span class="hint">The same four cases, with what each interface does in them.</span>
+      </div>
+      <div class="split" style="align-items:center">
+        <div class="tax" role="table" aria-label="Initial answer correct or wrong against verifier agrees or disagrees, with the rate of each case and its consequence">
+          <div role="row" style="display:contents">
+            <div role="columnheader"></div>
+            <div class="colh" role="columnheader">Verifier agrees</div>
+            <div class="colh" role="columnheader">Verifier disagrees</div>
           </div>
-          <div>
-            <h3>Similar accuracy, different test value</h3>
-            <p class="small">Eight LLM verifiers on MMLU-Pro; lines join pairs with similar accuracy.</p>
-            <p class="small"><b>L3 and L4 differ by 0.6 accuracy points but by 0.17 in <i>ψ</i></b>, the rate of repeating
-              the initial system’s wrong answer. The member that shares a family with the initial system has the higher
-              <i>ψ</i> in three of four pairs.</p>
-            <p class="small muted" style="margin:0">Hover or tap a point for its values.</p>
+          <div role="row" style="display:contents">
+            <div class="rowh" role="rowheader">Initial<br>correct</div>
+            <div class="cell c1" role="cell"><span class="code">1 − FA</span><span class="name" data-rep="Still correct" data-test="Kept">Still correct</span><span class="note2" data-rep="the same answer is adopted" data-test="no alarm">the same answer is adopted</span></div>
+            <div class="cell c23" role="cell"><span class="code">FA</span><span class="name" data-rep="Harmful flip" data-test="False alarm">Harmful flip</span><span class="note2" data-rep="a correct answer is replaced" data-test="needless abstention or escalation">a correct answer is replaced</span></div>
+          </div>
+          <div role="row" style="display:contents">
+            <div class="rowh" role="rowheader">Initial<br>wrong</div>
+            <div class="cell c4" role="cell"><span class="code math"><i>ψ</i></span><span class="name">Coincident error</span><span class="note2" data-rep="still wrong" data-test="the error passes">still wrong</span></div>
+            <div class="cell c23" role="cell"><span class="code">Se = 1 − <span class="math"><i>ψ</i></span></span><span class="name" data-rep="Answer changes" data-test="Error caught">Answer changes</span><span class="note2" data-rep="fixed only if the verifier is right" data-test="abstain or escalate">fixed only if the verifier is right</span></div>
           </div>
         </div>
-        <details class="data"><summary>Data</summary><div class="tbl" data-table="pool"></div></details>
+        <div class="swap">
+          <div class="is-rep">
+            <p>The final answer is always the verifier’s, because the two are equal whenever they agree. The value of an
+              optional consultation compares two expected losses,</p>
+            <div class="eq" role="math" aria-label="G a equals the maximum of zero and R 0 minus R a minus kappa C a"><span><i>G</i><sub>a</sub> = max(0, <i>R</i><sub>0</sub> − <i>R</i><sub>a</sub> − <i>κC</i><sub>a</sub>)</span></div>
+            <p class="small muted" style="text-align:center"><span class="math"><i>R</i><sub>0</sub></span>, <span class="math"><i>R</i><sub>a</sub></span>: expected
+              loss of the initial system and of the verifier; <span class="math"><i>κC</i><sub>a</sub></span>: consultation cost.</p>
+            <p><span class="lead">Accuracy is enough,</span> if it is measured in each state <span class="math"><i>s</i></span>;
+              for general losses, the confusion matrix is needed. How often the verifier repeats an error does not matter.</p>
+          </div>
+          <div class="is-test">
+            <p>Only the disagreement is used. The net benefit relative to keeping
+              <span class="math"><i>ŷ</i><sub>0</sub></span> is</p>
+            <div class="eq" role="math" aria-label="N B a equals r B Se a minus one minus r times H F A a minus kappa C a"><span>NB<sub>a</sub> = <i>rB</i> Se<sub>a</sub> − (1 − <i>r</i>)<i>H</i> FA<sub>a</sub> − <i>κC</i><sub>a</sub></span></div>
+            <p class="small muted" style="text-align:center"><span class="math"><i>r</i></span>: risk of an initial error;
+              <span class="math"><i>B</i></span>, <span class="math"><i>H</i></span>: gain and loss of intervening;
+              <span class="math"><i>κC</i><sub>a</sub></span>: consultation cost.</p>
+            <p><span class="lead">Accuracy is not enough</span> with three or more classes. Sensitivity is
+              <span class="math">1 − <i>ψ</i></span>, where <span class="math"><i>ψ</i> = P(<i>V</i><sub>a</sub> =
+              <i>ŷ</i><sub>0</sub> | <i>ŷ</i><sub>0</sub> wrong)</span> is the coincident-error rate. Correctness bounds
+              <span class="math"><i>ψ</i></span> but does not identify it.</p>
+          </div>
+        </div>
       </div>
-
-      <h3 style="margin-top:34px">Net benefit per 1,000 cases</h3>
-      <div class="tbl">
-        <table class="main">
-          <thead>
-            <tr class="g"><th></th><th class="c" colspan="2">MMLU-Pro, multiclass abstention</th><th class="c" colspan="2">RSNA, binary escalation</th></tr>
-            <tr><th>Method</th><th class="n">Net benefit</th><th class="n">% oracle</th><th class="n">Net benefit</th><th class="n">% oracle</th></tr>
-          </thead>
+      <div class="tbl" style="max-width:780px; margin-top:26px">
+        <table>
+          <caption><b>Sufficient quantities.</b> What must be known about a verifier to value it.</caption>
+          <thead><tr><th>Interface</th><th>Sufficient quantity</th><th>Correctness is</th></tr></thead>
           <tbody>
-            <tr><td>Always keep</td><td class="n">−382.9</td><td class="n">–</td><td class="n">−255.8</td><td class="n">–</td></tr>
-            <tr><td>Always abstain or escalate</td><td class="n">−29.0</td><td class="n">–</td><td class="n">−64.0</td><td class="n">–</td></tr>
-            <tr><td>Risk-based reference</td><td class="n">0.0</td><td class="n">–</td><td class="n">0.0</td><td class="n">–</td></tr>
-            <tr class="sep"><td>Confidence routing</td><td class="n">19.6</td><td class="n">41</td><td class="n">9.7</td><td class="n">29</td></tr>
-            <tr><td>Accuracy-based selection</td><td class="n">22.3</td><td class="n">47</td><td class="n">12.4</td><td class="n">37</td></tr>
-            <tr class="sep"><td>Calibrated naive Bayes</td><td class="n">25.2</td><td class="n">53</td><td class="n">14.1</td><td class="n">42</td></tr>
-            <tr><td>CAPA selection</td><td class="n">24.9</td><td class="n">53</td><td class="n">13.6</td><td class="n">41</td></tr>
-            <tr><td>Directional agreement</td><td class="n">27.8</td><td class="n">59</td><td class="n">15.0</td><td class="n">45</td></tr>
-            <tr class="sep"><td>Outcome stacker</td><td class="n">29.4</td><td class="n">62</td><td class="n">19.3</td><td class="n">58</td></tr>
-            <tr><td>Cost-sensitive L2D†</td><td class="n">26.7</td><td class="n">56</td><td class="n">15.8</td><td class="n">47</td></tr>
-            <tr><td>L2D-Pop†</td><td class="n">27.3</td><td class="n">58</td><td class="n">17.6</td><td class="n">53</td></tr>
-            <tr><td>EA-L2D†</td><td class="n">27.9</td><td class="n">59</td><td class="n">18.4</td><td class="n">55</td></tr>
-            <tr><td>IFD†</td><td class="n">28.4</td><td class="n">60</td><td class="n">19.7</td><td class="n">59</td></tr>
-            <tr><td>RACER†, competence-based <a class="cite" href="#ref-6">[6]</a></td><td class="n">30.1</td><td class="n">64</td><td class="n">20.8</td><td class="n">62</td></tr>
-            <tr><td>Weak–strong two-threshold†</td><td class="n">25.8</td><td class="n">55</td><td class="n">16.9</td><td class="n">50</td></tr>
-            <tr class="sep"><td>Pooled detection MLP</td><td class="n">35.1</td><td class="n">74</td><td class="n">21.1</td><td class="n">63</td></tr>
-            <tr><td>Hierarchical logistic</td><td class="n">34.6</td><td class="n">73</td><td class="n">22.0</td><td class="n">66</td></tr>
-            <tr class="sep"><td><span class="key" style="background:var(--cmp)"></span><b>Selected comparator</b></td><td class="n">30.1</td><td class="n">64</td><td class="n">21.6</td><td class="n">64</td></tr>
-            <tr class="sep"><td><span class="key" style="background:var(--ind)"></span>Independent fallback (ours)</td><td class="n">35.9</td><td class="n">76</td><td class="n">17.2</td><td class="n">51</td></tr>
-            <tr><td><span class="key" style="background:var(--sdm)"></span><b>SDM (ours)</b></td><td class="n good">36.9</td><td class="n good">78</td><td class="n good">24.6</td><td class="n good">73</td></tr>
-            <tr class="sep"><td><i>Oracle</i></td><td class="n">47.3</td><td class="n">100</td><td class="n">33.5</td><td class="n">100</td></tr>
+            <tr><td><b style="color:var(--rep)">Replacement</b></td><td>expected loss in each state</td><td class="good">enough</td></tr>
+            <tr class="sep"><td><b style="color:var(--test)">Binary test</b></td><td>sensitivity and false-alarm rate</td><td class="good">enough*</td></tr>
+            <tr><td><b style="color:var(--test)">Multiclass test</b></td><td>coincident-error and false-alarm rates</td><td class="bad">not enough</td></tr>
+            <tr><td><b style="color:var(--test)">Judge verdict</b></td><td>the judge’s own sensitivity and false-alarm rate</td><td class="bad">not enough</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="tnote">Loss reduction relative to the risk-based policy that never consults a verifier. Green: best in
-        column, oracle aside. Oracle: same policy with test-set rates. Comparator: chosen on development data. RSNA: new
-        verifier with 100 labeled cases. †Adapted to verifier selection.</p>
+      <p class="small muted" style="max-width:780px">*Only when conditioned on the initial system’s state and predicted class.</p>
+    </section>
+
+    <!-- ============================================================ setup -->
+    <section class="reveal" aria-labelledby="setup">
+      <h2 id="setup">Experimental Setup</h2>
+      <div class="tbl" style="max-width:940px">
+        <table>
+          <caption><b>Datasets,</b> with the accuracy of the initial system and of the verifiers.</caption>
+          <thead><tr><th>Dataset</th><th class="num">Test cases</th><th class="num">Initial errors</th><th>Initial system</th><th>Verifiers</th><th>On disagreement</th></tr></thead>
+          <tbody>
+            <tr><td>RSNA radiographs <a class="cite" href="#ref-2">[2]</a></td><td class="num">5,337</td><td class="num">817</td><td>3 classifiers, 84.7%</td><td>6, 82.7–84.4%</td><td>escalate, cost 0.3</td></tr>
+            <tr><td>MMLU-Pro <a class="cite" href="#ref-3">[3]</a></td><td class="num">3,609</td><td class="num">1,999</td><td>3 LLMs, 44.6%</td><td>8, 30.6–53.6%</td><td>abstain, cost 0.2</td></tr>
+            <tr><td>VinDr-CXR <a class="cite" href="#ref-4">[4]</a></td><td class="num">14,000</td><td class="num">–</td><td colspan="3">external test of the RSNA system; 1,000 more labeled images to adapt</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <dl class="setup">
+        <dt>Tasks</dt><dd>RSNA: lung opacity, binary. MMLU-Pro: questions with up to 10 options</dd>
+        <dt>Net benefit</dt><dd>loss reduction per 1,000 cases, relative to a risk-based policy that never consults a verifier</dd>
+        <dt>Onboarding</dt><dd>a verifier is held out, then added from 100 labeled cases, 10 draws each</dd>
+        <dt>Costs</dt><dd>a missed opacity costs 5, a false positive 1; assumptions, not clinically validated values</dd>
+        <dt>Statistics</dt><dd>95% CIs, 2,000 paired bootstraps of test cases; Holm adjustment; TOST for equivalence</dd>
+      </dl>
+    </section>
+
+    <!-- ============================================================ coincident errors -->
+    <section class="reveal" id="coincident" aria-labelledby="coincident-h">
+      <h2 id="coincident-h">Effect of Coincident Errors</h2>
+      <div class="explorer" id="lam-panel" style="margin-top:0">
+        <div class="chart" id="lam-chart">
+          <svg role="img" aria-label="Value of one verifier against the share of its wrong answers that repeat the initial answer. As a test the value falls linearly from 0.144 to 0.064. As a replacement it stays at 0.020."></svg>
+          <div class="tip" hidden></div>
+        </div>
+        <div>
+          <h3>Same correctness, different test value</h3>
+          <div class="readout"><b data-out="v">0.020</b><span data-rep="value as a replacement" data-test="value as a test">value as a replacement</span></div>
+          <label class="sr-only" for="lam">Share of the verifier's wrong answers that repeat the initial answer, in percent</label>
+          <input type="range" id="lam" min="0" max="10" step="1" value="10">
+          <div class="scale-ends"><span>never repeats <span class="math"><i>ŷ</i><sub>0</sub></span></span><span>always repeats</span></div>
+          <p class="zone" data-out="zone" aria-live="polite"></p>
+          <div class="order-toggle" role="group" aria-label="How the verifier's output is used">
+            <button type="button" data-set-use="rep" aria-pressed="true"><i class="dot rep"></i>Replacement</button>
+            <button type="button" data-set-use="test" aria-pressed="false"><i class="dot test"></i>Test</button>
+          </div>
+          <p class="note" style="margin-top:10px">The verifier is wrong on half of the initial errors at every setting.
+            Initial risk 0.2, false-alarm rate 0.1, abstention cost 0.2, before consultation cost. The paper reports 0.064
+            and 0.144; the other values follow from its formulas, with a loss of 1 for any wrong answer.</p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:34px">Similar accuracy, different coincident-error rate</h3>
+      <div class="split" style="grid-template-columns:1.35fr 1fr; align-items:center" data-stack>
+        <div class="dumbbell pairs" role="img"
+          aria-label="Coincident-error rate of eight LLM verifiers in four pairs of similar accuracy, same family against other family: L1 0.46 and L2 0.31; L3 0.50 and L4 0.33; L5 0.41 and L6 0.34; L7 0.37 and L8 0.39.">
+          <div class="db-legend"><span><i class="ring"></i>same family as the initial system</span><span><i class="fill"></i>other family</span></div>
+          <div class="db-row" style="--a:0.46; --b:0.31; --lo:0.31; --hi:0.46"><div class="db-label">L1, L2<span>49.3%, 53.6%</span></div>
+            <div class="db-track"><span class="db-line"></span><span class="db-dot before r"><em>0.46</em></span><span class="db-dot after l"><em>0.31</em></span></div></div>
+          <div class="db-row" style="--a:0.50; --b:0.33; --lo:0.33; --hi:0.50"><div class="db-label">L3, L4<span>44.1%, 44.7%</span></div>
+            <div class="db-track"><span class="db-line"></span><span class="db-dot before r"><em>0.50</em></span><span class="db-dot after l"><em>0.33</em></span></div></div>
+          <div class="db-row" style="--a:0.41; --b:0.34; --lo:0.34; --hi:0.41"><div class="db-label">L5, L6<span>32.7%, 35.0%</span></div>
+            <div class="db-track"><span class="db-line"></span><span class="db-dot before r"><em>0.41</em></span><span class="db-dot after l"><em>0.34</em></span></div></div>
+          <div class="db-row" style="--a:0.37; --b:0.39; --lo:0.37; --hi:0.39"><div class="db-label">L7, L8<span>32.1%, 30.6%</span></div>
+            <div class="db-track"><span class="db-line"></span><span class="db-dot before l"><em>0.37</em></span><span class="db-dot after r"><em>0.39</em></span></div></div>
+          <div class="db-axis"><div></div>
+            <div class="db-ticks"><span style="left:0">0.2</span><span style="left:25%">0.3</span><span style="left:50%">0.4</span><span style="left:75%">0.5</span><span style="left:100%">0.6</span><em>coincident-error rate ψ</em></div></div>
+          <div class="sub"><b>Eight LLM verifiers on MMLU-Pro,</b> in pairs of similar accuracy (below each pair).</div>
+        </div>
+        <div>
+          <p><span class="lead">L3 and L4</span> differ by 0.6 accuracy points, but by 0.17 in
+            <span class="math"><i>ψ</i></span>.</p>
+          <p><span class="lead">Family.</span> The verifier that shares a family with the initial system repeats its errors
+            more often in three of four pairs.</p>
+          <p class="takeaway">Accuracy <i>hides</i> the difference between L3 and L4; the coincident-error rate <i>shows</i> it.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ results -->
+    <section class="reveal" id="results" aria-labelledby="results-h">
+      <h2 id="results-h">Results: Information Sufficiency</h2>
+      <figure style="max-width:780px">
+        <div class="bars-wide" role="img" aria-label="Share of the oracle's net benefit on MMLU-Pro: accuracy-based selection 47%, best correctness-based learner 64%, SDM 78%.">
+          <div class="bar-row"><div class="bar-label">Accuracy-based</div><div class="bar grow">
+            <div class="seg" style="flex-grow:47; background:#8A97A8; color:var(--ink)" tabindex="0" data-tip="22.3 of 47.3 per 1,000 questions">47%</div><div class="seg rest" style="flex-grow:53"></div></div></div>
+          <div class="bar-row"><div class="bar-label">Best correctness-based</div><div class="bar grow">
+            <div class="seg" style="flex-grow:64; background:var(--cmp); color:var(--ink)" tabindex="0" data-tip="RACER: 30.1 of 47.3 per 1,000 questions">64%</div><div class="seg rest" style="flex-grow:36"></div></div></div>
+          <div class="bar-row"><div class="bar-label">SDM (ours)</div><div class="bar grow">
+            <div class="seg" style="flex-grow:78; background:var(--sdm); color:#fff" tabindex="0" data-tip="36.9 of 47.3 per 1,000 questions">78%</div><div class="seg rest" style="flex-grow:22"></div></div></div>
+        </div>
+        <figcaption><b>Share of the oracle’s net benefit</b> on MMLU-Pro, multiclass abstention. The oracle runs the same
+          policy with test-set rates.</figcaption>
+      </figure>
+      <div class="tbl" style="max-width:860px; margin-top:24px">
+        <table class="main">
+          <caption><b>Net benefit per 1,000 cases,</b> and its share of the oracle’s.</caption>
+          <thead>
+            <tr class="g"><th></th><th colspan="2">MMLU-Pro, multiclass abstention</th><th colspan="2">RSNA, binary escalation</th></tr>
+            <tr><th>Method</th><th class="num">Net benefit</th><th class="num">% oracle</th><th class="num">Net benefit</th><th class="num">% oracle</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Always keep</td><td class="num">−382.9</td><td class="num">–</td><td class="num">−255.8</td><td class="num">–</td></tr>
+            <tr><td>Always abstain or escalate</td><td class="num">−29.0</td><td class="num">–</td><td class="num">−64.0</td><td class="num">–</td></tr>
+            <tr><td>Risk-based reference</td><td class="num">0.0</td><td class="num">–</td><td class="num">0.0</td><td class="num">–</td></tr>
+            <tr class="sep"><td>Confidence routing</td><td class="num">19.6</td><td class="num">41</td><td class="num">9.7</td><td class="num">29</td></tr>
+            <tr><td>Accuracy-based selection</td><td class="num">22.3</td><td class="num">47</td><td class="num">12.4</td><td class="num">37</td></tr>
+            <tr class="sep"><td>Calibrated naive Bayes</td><td class="num">25.2</td><td class="num">53</td><td class="num">14.1</td><td class="num">42</td></tr>
+            <tr><td>CAPA selection</td><td class="num">24.9</td><td class="num">53</td><td class="num">13.6</td><td class="num">41</td></tr>
+            <tr><td>Directional agreement</td><td class="num">27.8</td><td class="num">59</td><td class="num">15.0</td><td class="num">45</td></tr>
+            <tr class="sep"><td>Outcome stacker</td><td class="num">29.4</td><td class="num">62</td><td class="num">19.3</td><td class="num">58</td></tr>
+            <tr><td>Cost-sensitive L2D†</td><td class="num">26.7</td><td class="num">56</td><td class="num">15.8</td><td class="num">47</td></tr>
+            <tr><td>L2D-Pop†</td><td class="num">27.3</td><td class="num">58</td><td class="num">17.6</td><td class="num">53</td></tr>
+            <tr><td>EA-L2D†</td><td class="num">27.9</td><td class="num">59</td><td class="num">18.4</td><td class="num">55</td></tr>
+            <tr><td>IFD†</td><td class="num">28.4</td><td class="num">60</td><td class="num">19.7</td><td class="num">59</td></tr>
+            <tr><td>RACER†, competence-based <a class="cite" href="#ref-6">[6]</a></td><td class="num">30.1</td><td class="num">64</td><td class="num">20.8</td><td class="num">62</td></tr>
+            <tr><td>Weak–strong two-threshold†</td><td class="num">25.8</td><td class="num">55</td><td class="num">16.9</td><td class="num">50</td></tr>
+            <tr class="sep"><td>Pooled detection MLP</td><td class="num">35.1</td><td class="num">74</td><td class="num">21.1</td><td class="num">63</td></tr>
+            <tr><td>Hierarchical logistic</td><td class="num">34.6</td><td class="num">73</td><td class="num">22.0</td><td class="num">66</td></tr>
+            <tr class="sep"><td><span class="key" style="background:var(--cmp)"></span><b>Selected comparator</b></td><td class="num">30.1</td><td class="num">64</td><td class="num">21.6</td><td class="num">64</td></tr>
+            <tr class="sep"><td><span class="key" style="background:var(--ind)"></span>Independent fallback (ours)</td><td class="num">35.9</td><td class="num">76</td><td class="num">17.2</td><td class="num">51</td></tr>
+            <tr><td><span class="key" style="background:var(--sdm)"></span><b>SDM (ours)</b></td><td class="num good">36.9</td><td class="num good">78</td><td class="num good">24.6</td><td class="num good">73</td></tr>
+            <tr class="sep"><td><i>Oracle</i></td><td class="num">47.3</td><td class="num">100</td><td class="num">33.5</td><td class="num">100</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" style="max-width:860px">Loss reduction relative to the risk-based policy that never consults a
+        verifier. Green: best in column, oracle aside. Comparator: chosen on development data. RSNA: new verifier with 100
+        labeled cases. †Adapted to verifier selection.</p>
       <p class="takeaway">Modeling coincident errors adds <b>6.8</b> [3.9, 9.6] per 1,000 questions over the best
         correctness-based learner.</p>
 
-      <div class="panel" id="gap-panel">
-        <div class="panel-grid">
+      <figure style="margin-top:30px">
+        <div class="figrow three aligned">
           <div>
-            <div class="legend">
-              <span><svg class="ls" width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#6250D6" stroke-width="3"/></svg>multiclass test</span>
-              <span><svg class="ls" width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#6B7688" stroke-width="3" stroke-dasharray="7 4"/></svg>replacement</span>
+            <div>
+              <div class="legend" style="margin-bottom:6px; font-size:15px">
+                <span><svg class="ls" width="24" height="10" aria-hidden="true"><line x1="1" y1="5" x2="23" y2="5" stroke="#6B21A8" stroke-width="3"/></svg>test</span>
+                <span><svg class="ls" width="24" height="10" aria-hidden="true"><line x1="1" y1="5" x2="23" y2="5" stroke="#2563EB" stroke-width="3" stroke-dasharray="7 4"/></svg>replacement</span>
+              </div>
+              <div class="chart" id="gap-chart">
+                <svg role="img" aria-label="Gain in net benefit against paired training records per verifier. For the multiclass test on MMLU-Pro the gain is 4.6 at 481 records and 6.8 at 4,813. Under replacement on RSNA it falls from 2.9 at 667 records to 0.4 at 6,671."></svg>
+                <div class="tip" hidden></div>
+              </div>
             </div>
-            <div class="chart" id="gap-chart">
-              <svg role="img" aria-label="Gain in net benefit against paired training records per verifier. For the multiclass test on MMLU-Pro the gain is 4.6 at 481 records and 6.8 at 4,813. Under replacement on RSNA it falls from 2.9 at 667 records to 0.4 at 6,671."></svg>
-              <div class="tip" hidden></div>
-            </div>
+            <div class="sub"><b>Gap vs. training data.</b> For the <b style="color:var(--test)">multiclass test</b> the gain
+              over correctness does not shrink. Under <b style="color:var(--rep)">replacement</b> it falls to 0.4
+              [−0.8, 1.6]: equivalent within 2.0.</div>
           </div>
           <div>
-            <h3>The multiclass gap persists as data grow</h3>
-            <p class="small"><b>Multiclass test:</b> SDM minus the best correctness-based learner, MMLU-Pro. The gap does
-              not shrink with more data.</p>
-            <p class="small"><b>Replacement:</b> SDM minus state-conditional competence, RSNA. It shrinks to 0.4
-              [−0.8, 1.6]: equivalent within 2.0.</p>
-            <p class="small" style="margin:0">The information matters, not SDM itself: the independent fallback and the
-              pooled detection models nearly match it on MMLU-Pro.</p>
+            <div class="hbars" style="--max:37">
+              <div><span>correctness, pooled <i class="math">ψ</i> factor</span><i class="b" style="--v:29.6"></i><b>29.6</b></div>
+              <div><span>correctness, <i class="math">ψ</i> factor per verifier</span><i class="b" style="--v:34.2"></i><b>34.2</b></div>
+              <div><span>full verifier output</span><i class="b" style="--v:35.4"></i><b>35.4</b></div>
+              <div><span>disagreement given an error</span><i class="b" style="--v:35.6"></i><b>35.6</b></div>
+            </div>
+            <div class="sub"><b>Multiclass, MMLU-Pro.</b> One network, features and data; only the target changes. Keeping
+              coincidence information is worth 6.0 [3.3, 8.8].</div>
+          </div>
+          <div>
+            <div class="hbars" style="--max:37">
+              <div><span>marginal competence</span><i class="b" style="--v:21.9"></i><b>21.9</b></div>
+              <div><span>state-conditional competence</span><i class="b" style="--v:28.1"></i><b>28.1</b></div>
+              <div><span>SDM</span><i class="b sdm" style="--v:28.4"></i><b>28.4</b></div>
+            </div>
+            <div class="sub"><b>Binary, RSNA, full data.</b> The most accurate verifier, V3 (84.4%), has the lowest
+              sensitivity (0.20): it shares architecture and training data with an expert.</div>
           </div>
         </div>
-        <details class="data"><summary>Data</summary><div class="tbl" data-table="gap"></div></details>
-      </div>
-
-      <div class="split" style="margin-top:34px">
-        <div>
-          <h3 style="margin-top:0">Multiclass abstention, MMLU-Pro</h3>
-          <p class="small">One two-layer network with the same features, data and tuning; only the target changes. Net
-            benefit per 1,000 questions:</p>
-          <div class="hbars" style="--max:37">
-            <div><span>correctness, pooled <i>ψ</i> factor</span><i style="--v:29.6"></i><b>29.6</b></div>
-            <div><span>correctness, <i>ψ</i> factor per verifier</span><i style="--v:34.2"></i><b>34.2</b></div>
-            <div><span>full verifier output</span><i style="--v:35.4"></i><b>35.4</b></div>
-            <div><span>disagreement given an error</span><i style="--v:35.6"></i><b>35.6</b></div>
-          </div>
-          <p class="small">Keeping coincidence information is worth <b>6.0</b> [3.3, 8.8].</p>
-        </div>
-        <div>
-          <h3 style="margin-top:0">Binary escalation, RSNA</h3>
-          <p class="small">The most accurate verifier, V3 (84.4%), has the lowest sensitivity (0.20): it shares architecture
-            and training data with an expert. Net benefit per 1,000 radiographs, full data:</p>
-          <div class="hbars" style="--max:37">
-            <div><span>marginal competence</span><i style="--v:21.9"></i><b>21.9</b></div>
-            <div><span>state-conditional competence</span><i style="--v:28.1"></i><b>28.1</b></div>
-            <div><span>SDM</span><i class="sdm" style="--v:28.4"></i><b>28.4</b></div>
-          </div>
-          <p class="small">With 100 labels, selecting by accuracy recovers only <b>37%</b> of the oracle.</p>
-        </div>
-      </div>
-      <p class="takeaway">In binary tests, correctness given the state and predicted class is enough. In multiclass tests it
-        is not.</p>
+        <figcaption><b>Which information a test needs.</b> Net benefit per 1,000 cases; bands are 95% CIs. The information
+          matters, not SDM itself: the independent fallback and the pooled detection models nearly match it on
+          MMLU-Pro.</figcaption>
+      </figure>
+      <p class="takeaway" style="margin-top:18px">In binary tests, correctness given the state and predicted class is
+        enough. In multiclass tests it is not.</p>
     </section>
 
-    <!-- ============================================================ results: onboarding -->
+    <!-- ============================================================ onboarding and certification -->
     <section class="reveal" id="onboarding" aria-labelledby="onboarding-h">
-      <h2 id="onboarding-h">Onboarding a New Verifier on RSNA</h2>
-      <p class="takeaway">From 100 labeled cases, SDM gains <b>3.0</b> [0.5, 5.6] per 1,000 over the development-selected
-        comparator.</p>
-      <div class="panel" id="onb-panel">
-        <div class="panel-grid">
-          <div class="chart" id="onb-chart">
-            <svg role="img" aria-label="Net benefit per 1,000 radiographs against labeled cases of the new verifier, from 25 to all. SDM rises from 19.8 to 28.4, the comparator from 15.2 to 28.7 and the independent fallback from 9.8 to 28.1. The oracle is 33.5."></svg>
-            <div class="tip" hidden></div>
+      <h2 id="onboarding-h">Onboarding and Certification</h2>
+      <figure>
+        <div class="figrow two aligned">
+          <div>
+            <div>
+              <div class="legend" style="margin-bottom:6px; font-size:15px">
+                <span><svg class="ls" width="26" height="12" aria-hidden="true"><line x1="1" y1="6" x2="25" y2="6" stroke="#6250D6" stroke-width="2.6"/><circle cx="13" cy="6" r="4.5" fill="#6250D6"/></svg>SDM</span>
+                <span><svg class="ls" width="26" height="12" aria-hidden="true"><line x1="1" y1="6" x2="25" y2="6" stroke="#EB6834" stroke-width="2.6" stroke-dasharray="7 4"/><rect x="9" y="2" width="8" height="8" fill="#EB6834"/></svg>comparator</span>
+                <span><svg class="ls" width="26" height="12" aria-hidden="true"><line x1="1" y1="6" x2="25" y2="6" stroke="#1BAF7A" stroke-width="2.6" stroke-dasharray="2 3"/><path d="M13 1L18 10H8Z" fill="#1BAF7A"/></svg>independent fallback</span>
+              </div>
+              <div class="chart" id="onb-chart">
+                <svg role="img" aria-label="Net benefit per 1,000 radiographs against labeled cases of the new verifier, from 25 to all. SDM rises from 19.8 to 28.4, the comparator from 15.2 to 28.7 and the independent fallback from 9.8 to 28.1. The oracle is 33.5."></svg>
+                <div class="tip" hidden></div>
+              </div>
+            </div>
+            <div class="sub"><b>Net benefit of a new verifier, RSNA.</b> At 100 labeled cases SDM reaches 24.6, the
+              comparator 21.6. The gain is largest at 25 cases (4.6 [1.4, 7.9]) and disappears with the full partition
+              (−0.3 [−1.8, 1.2]).</div>
           </div>
           <div>
-            <label for="onb">Labeled cases for the new verifier</label>
-            <input type="range" id="onb" min="0" max="5" step="1" value="2">
-            <div class="scale-ends"><span>25</span><span>all</span></div>
-            <div class="readout" style="margin-top:10px"><b data-out="n">100</b><span data-out="nerr">cases, about 15 initial errors</span></div>
-            <ul class="rlist" data-out="onb"></ul>
-            <p class="zone" data-out="onb-zone" aria-live="polite"></p>
+            <div class="chart" id="ver-chart">
+              <svg role="img" aria-label="Gain of SDM over the comparator at 100 labeled cases for six held-out verifiers. It is positive for V1 to V5 and negative for V6; the pooled gain is 3.0 with a 95% confidence interval from 0.5 to 5.6."></svg>
+            </div>
+            <div class="sub"><b>Gain per held-out verifier, 95% CI.</b> 100 labeled cases. Positive for five of six; the
+              exception, V6, is the only transformer.</div>
           </div>
         </div>
-        <details class="data"><summary>Data</summary><div class="tbl" data-table="onb"></div></details>
-      </div>
-      <div class="panel">
-        <h3>Gain over the comparator, per held-out verifier</h3>
-        <div class="chart bare" id="ver-chart">
-          <svg role="img" aria-label="Gain of SDM over the comparator at 100 labeled cases for six held-out verifiers. It is positive for V1 to V5 and negative for V6; the pooled gain is 3.0 with a 95% confidence interval from 0.5 to 5.6."></svg>
-          <div class="tip" hidden></div>
+        <figcaption><b>Onboarding.</b> From 100 labeled cases, about 15 of them initial errors, SDM gains 3.0 [0.5, 5.6] per
+          1,000 radiographs over the development-selected comparator.</figcaption>
+      </figure>
+
+      <h3 style="margin-top:34px">Certified operating points</h3>
+      <div class="split">
+        <div class="tbl">
+          <table>
+            <caption><b>Harmful flips and corrected errors,</b> RSNA test, replacement.</caption>
+            <thead><tr><th>Target rate</th><th class="num">Harmful flips (↓)</th><th class="num">Errors corrected (↑)</th></tr></thead>
+            <tbody>
+              <tr><td>none</td><td class="num">–</td><td class="num">10.1%</td></tr>
+              <tr class="sep"><td>2%</td><td class="num">1.21%</td><td class="num">9.3%</td></tr>
+              <tr><td>1%</td><td class="num">0.74%</td><td class="num">6.6%</td></tr>
+              <tr><td>0.5%</td><td class="num">0.36%</td><td class="num">3.2%</td></tr>
+            </tbody>
+          </table>
         </div>
-        <p class="small" style="margin:8px 0 0">100 labeled cases, 95% CIs; bold: the CI excludes 0. Positive for five of
-          six held-out verifiers; the exception, V6, is the only transformer.</p>
+        <div style="align-self:center">
+          <p><span class="lead">Learn-then-Test</span> <a class="cite" href="#ref-5">[5]</a> bounds the rate of harmful
+            flips, correct answers replaced by wrong ones, with 90% confidence from 2,668 calibration radiographs.</p>
+          <p class="takeaway">Every certified setting stays below its target, at the cost of correcting fewer errors.</p>
+        </div>
       </div>
     </section>
 
-    <!-- ============================================================ results: transfer -->
+    <!-- ============================================================ transfer -->
     <section class="reveal" id="transfer" aria-labelledby="transfer-h">
-      <h2 id="transfer-h">Transfer and Sources of the Gain</h2>
-      <h3 style="margin-top:0">Gain of SDM over the comparator, per 1,000 cases</h3>
-      <div class="chart bare" id="tra-chart">
-        <svg role="img" aria-label="Gain of SDM over the comparator in six transfer settings, with 95% confidence intervals. Only a new RSNA verifier, 3.0, and VinDr-CXR after adaptation, 2.7, have intervals above zero."></svg>
-        <div class="tip" hidden></div>
-      </div>
-      <p class="tnote" style="margin-top:8px">95% CIs; bold: the CI excludes 0. The frozen policy consulted 27.4% of VinDr-CXR
-        cases, above the 20% budget.</p>
-      <div class="split" style="margin-top:28px">
-        <div>
-          <h3 style="margin-top:0">Net benefit lost on RSNA without each part</h3>
-          <div class="hbars" style="--max:9">
-            <div><span>ensemble-only risk records</span><i class="sdm" style="--v:7.7"></i><b>7.7</b></div>
-            <div><span>shared functions</span><i class="sdm" style="--v:5.7"></i><b>5.7</b></div>
-            <div><span>hierarchical prior</span><i class="sdm" style="--v:3.1"></i><b>3.1</b></div>
-          </div>
+      <h2 id="transfer-h">Transfer and External Validation</h2>
+      <figure>
+        <div class="chart" id="tra-chart" style="max-width:820px">
+          <svg role="img" aria-label="Gain of SDM over the comparator, with 95% confidence intervals: RSNA new verifier 3.0, new architecture 1.5; MMLU-Pro new verifier 0.6, new model family 0.2; VinDr-CXR frozen policy 0.6, with 1,000 labels to adapt 2.7. Only the RSNA new verifier and the adapted VinDr-CXR interval exclude zero."></svg>
         </div>
+        <figcaption><b>Gain of SDM over the comparator.</b> Bold: the CI excludes zero. The frozen policy consulted 27.4% of
+          VinDr-CXR cases, above the 20% budget.</figcaption>
+      </figure>
+      <div class="split" style="margin-top:30px">
         <div>
-          <h3 style="margin-top:0">RSNA gain by the cost of a missed opacity</h3>
-          <div class="tbl">
-            <table>
-              <thead><tr><th>Miss cost</th><th class="n">Gain</th><th class="n">95% CI</th></tr></thead>
-              <tbody>
-                <tr><td>1</td><td class="n">0.2</td><td class="n">[−1.5, 1.9]</td></tr>
-                <tr><td>2</td><td class="n">1.2</td><td class="n">[−0.7, 3.1]</td></tr>
-                <tr><td>5, the default</td><td class="n"><b>3.0</b></td><td class="n"><b>[0.5, 5.6]</b></td></tr>
-                <tr><td>10</td><td class="n"><b>4.3</b></td><td class="n"><b>[1.1, 7.6]</b></td></tr>
-              </tbody>
-            </table>
+          <h3 style="margin-top:0">Sources of the gain</h3>
+          <div class="hbars" style="--max:9; --lab:190px">
+            <div><span>ensemble-only risk records</span><i class="b sdm" style="--v:7.7"></i><b>7.7</b></div>
+            <div><span>shared functions</span><i class="b sdm" style="--v:5.7"></i><b>5.7</b></div>
+            <div><span>hierarchical prior</span><i class="b sdm" style="--v:3.1"></i><b>3.1</b></div>
           </div>
+          <div class="sub"><b>Net benefit lost without each part,</b> per 1,000 RSNA cases.</div>
+        </div>
+        <div class="tbl" style="margin-top:0">
+          <table>
+            <caption><b>RSNA gain</b> by the cost of a missed opacity.</caption>
+            <thead><tr><th>Miss cost</th><th class="num">Gain</th><th class="num">95% CI</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td class="num">0.2</td><td class="num">[−1.5, 1.9]</td></tr>
+              <tr><td>2</td><td class="num">1.2</td><td class="num">[−0.7, 3.1]</td></tr>
+              <tr><td>5, the default</td><td class="num"><b>3.0</b></td><td class="num"><b>[0.5, 5.6]</b></td></tr>
+              <tr><td>10</td><td class="num"><b>4.3</b></td><td class="num"><b>[1.1, 7.6]</b></td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
       <p class="takeaway">The gain is not reliable for new architectures or model families, and external data need
@@ -873,11 +1090,10 @@
 
   /* ================================================================ data, read from the paper's vector figure */
   const DATA = {"pool":[["L1",49.3,0.46,1],["L2",53.6,0.31,0],["L3",44.1,0.5,1],["L4",44.7,0.33,0],["L5",32.7,0.41,1],["L6",35.0,0.34,0],["L7",32.1,0.37,1],["L8",30.6,0.39,0]],"gap":{"test":[[481,4.6,1.4,7.9],[963,5.9,2.9,8.9],[1925,6.4,3.5,9.3],[3369,6.9,4.0,9.8],[4813,6.8,3.9,9.6]],"replacement":[[667,2.9,0.9,4.9],[1334,2.1,0.4,3.8],[2668,1.2,-0.3,2.7],[4670,0.7,-0.6,2.0],[6671,0.4,-0.8,1.6]]},"onboarding":{"sdm":[19.8,22.1,24.6,26.3,27.6,28.4],"comparator":[15.2,18.1,21.6,24.4,26.8,28.7],"g2ind":[9.8,13.2,17.2,21.4,25.3,28.1],"n":["25","50","100","200","500","all"],"nerr":[4,7,15,31,78,1021],"oracle":33.5},"forest":[["V1",4.4,0.0,8.9],["V2",4.1,-0.1,8.4],["V3",5.1,1.2,9.2],["V4",3.2,-1.4,7.7],["V5",2.8,-1.5,7.2],["V6",-1.6,-6.1,2.8],["pooled",3.0,0.5,5.6,1]]};
-  const MODELS = { L1: 'Qwen2.5-14B', L2: 'Phi-4', L3: 'Falcon3-10B', L4: 'Gemma-2-27B', L5: 'Qwen2.5-3B', L6: 'Mistral-Nemo-2407', L7: 'Llama-3.2-3B', L8: 'Mistral-7B-v0.3' };
 
   /* ================================================================ small SVG toolkit */
   const NS = 'http://www.w3.org/2000/svg';
-  const COL = { sdm: '#6250D6', cmp: '#EB6834', ind: '#1BAF7A', ctl: '#6B7688', err: '#9E2A2B', ink: '#1E293B', muted: '#526077', grid: '#E3E7EC', axis: '#64748B', navy: '#142D46' };
+  const COL = { sdm: '#6250D6', cmp: '#EB6834', ind: '#1BAF7A', rep: '#2563EB', test: '#6B21A8', err: '#9E2A2B', ink: '#1E293B', muted: '#526077', grid: '#E3E7EC', axis: '#64748B', navy: '#142D46' };
   const mk = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; };
   const label = (parent, x, y, s, a = {}) => { const t = mk('text', { x, y, ...a }, parent); t.textContent = s; return t; };
   const clear = (g) => { while (g.firstChild) g.removeChild(g.firstChild); };
@@ -916,7 +1132,7 @@
       if (!w) return;
       c.w = w;
       clear(svg);
-      tip.hidden = true;
+      if (tip) tip.hidden = true;
       const h = render(svg, w, c);
       svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
       svg.setAttribute('width', w); svg.setAttribute('height', h);
@@ -942,137 +1158,93 @@
     r.addEventListener('pointerdown', (ev) => onMove(...at(ev)));
     r.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') { onLeave(); c.hide(); } });
   }
-  const table = (head, rows) => `<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${
-    rows.map((r) => `<tr>${r.map((v) => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  const fillTable = (name, html) => { const el = document.querySelector(`[data-table="${name}"]`); if (el) el.innerHTML = html; };
-  const lineKey = (col, dash) => `<svg class="ls" width="26" height="10" aria-hidden="true"><line x1="2" y1="5" x2="24" y2="5" stroke="${col}" stroke-width="3"${dash ? ` stroke-dasharray="${dash}"` : ''}${dash === '1 4' ? ' stroke-linecap="round"' : ''}/></svg>`;
 
-  /* ================================================================ overview: step through the figure */
-  {
-    const tabs = [...document.querySelectorAll('.steps [role="tab"]')];
-    const imgs = [...document.querySelectorAll('.stack img')];
-    const texts = [...document.querySelectorAll('.step-text > div')];
-    const panel = document.getElementById('step-panel');
-    const select = (k, focus) => {
-      tabs.forEach((t, i) => { t.setAttribute('aria-selected', String(i === k)); t.tabIndex = i === k ? 0 : -1; });
-      imgs.forEach((im, i) => im.classList.toggle('on', i === k));
-      texts.forEach((d, i) => d.classList.toggle('on', i === k));
-      panel.setAttribute('aria-labelledby', tabs[k].id);
-      if (focus) tabs[k].focus();
-    };
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => select(i, false));
-      t.addEventListener('keydown', (ev) => {
-        const n = tabs.length;
-        const to = { ArrowRight: (i + 1) % n, ArrowDown: (i + 1) % n, ArrowLeft: (i + n - 1) % n, ArrowUp: (i + n - 1) % n, Home: 0, End: n - 1 }[ev.key];
-        if (to !== undefined) { ev.preventDefault(); select(to, true); }
-      });
-    });
-  }
-
-  /* ================================================================ worked example: same correctness, different psi */
-  {
-    // r = 0.2, B = 0.8, H = 0.2, delta = 0.5, FA = 0.1 (the paper's example), before consultation cost
+  /* ================================================================ worked example: one verifier under both interfaces */
+  const lam = (() => {
+    // r = 0.2, B = 0.8, H = 0.2, delta = 0.5, FA = 0.1 (the paper's example), before consultation cost.
+    // Replacement with a loss of 1 for any wrong answer: R0 - Ra = r (1 - delta) - (1 - r) FA, whatever lambda is.
     const r = 0.2, B = 0.8, H = 0.2, delta = 0.5, FA = 0.1;
-    const nb = (l) => r * B * (1 - l * delta) - (1 - r) * H * FA;
+    const test = (l) => r * B * (1 - l * delta) - (1 - r) * H * FA;
+    const rep = () => r * (1 - delta) - (1 - r) * FA;
+    const f = { rep, test }, col = { rep: COL.rep, test: COL.test };
     const panel = document.getElementById('lam-panel'), range = document.getElementById('lam');
     const out = (k) => panel.querySelector(`[data-out="${k}"]`);
-    let k = 10, P = null;
+    let k = 10, use = 'rep', P = null;
     const drawDyn = () => {
       if (!P) return;
-      const { X, Y, dyn, m, h } = P, l = k / 10;
+      const { X, Y, dyn, m, h, paths } = P, l = k / 10;
+      for (const u in paths) paths[u].setAttribute('opacity', u === use ? 1 : .3);
       clear(dyn);
-      mk('line', { x1: X(l), x2: X(l), y1: Y(nb(l)), y2: h - m.b, stroke: COL.navy, 'stroke-width': 1.3, 'stroke-dasharray': '4 3' }, dyn);
-      mk('circle', { cx: X(l), cy: Y(nb(l)), r: 7.5, fill: COL.navy, stroke: '#fff', 'stroke-width': 2.5 }, dyn);
+      mk('line', { x1: X(l), x2: X(l), y1: m.t, y2: h - m.b, stroke: COL.navy, 'stroke-width': 1.6 }, dyn);
+      mk('circle', { cx: X(l), cy: Y(f[use](l)), r: 7.5, fill: col[use], stroke: '#fff', 'stroke-width': 2.5 }, dyn);
     };
     const set = (i) => {
       k = i;
-      const l = i / 10;
+      const l = i / 10, psi = Math.round(l * delta * 100), v = f[use](l).toFixed(3);
       range.value = String(i);
-      out('nb').textContent = nb(l).toFixed(3);
-      out('lam').textContent = i * 10 + '%';
-      out('psi').textContent = (l * delta).toFixed(2);
-      out('se').textContent = (1 - l * delta).toFixed(2);
-      range.setAttribute('aria-valuetext', `${i * 10}%: net benefit ${nb(l).toFixed(3)}`);
+      out('v').textContent = v;
+      out('zone').textContent = use === 'rep'
+        ? 'The value does not move: the verifier is equally often right, and only that counts.'
+        : `The verifier repeats ${psi}% of the initial errors and catches the other ${100 - psi}%.`;
+      range.setAttribute('aria-valuetext', `${i * 10}% repeat the initial answer: value ${v}`);
       drawDyn();
     };
     chart(document.getElementById('lam-chart'), (svg, w, c) => {
-      const h = Math.round(clamp(w * 0.56, 240, 320)), m = { l: 58, r: 22, t: 16, b: 52 };
-      const X = scale(0, 1, m.l + 8, w - m.r), Y = scale(0, 0.16, h - m.b, m.t), g = mk('g', {}, svg);
+      const h = Math.round(clamp(w * 0.68, 250, 340)), m = { l: 58, r: 20, t: 16, b: 52 };
+      const X = scale(0, 1, m.l + 10, w - m.r - 6), Y = scale(0, 0.16, h - m.b, m.t), g = mk('g', {}, svg);
       axes(g, { X, Y, l: m.l, r: w - m.r, t: m.t, b: h - m.b, yt: [0, 0.05, 0.1, 0.15].map((v) => [v, v.toFixed(2)]),
-        xt: [0, 0.5, 1].map((v) => [v, v * 100 + '%']), xl: w < 420 ? 'wrong answers that repeat ŷ₀' : 'share of wrong answers that repeat ŷ₀', yl: 'net benefit' });
-      mk('path', { d: line([[X(0), Y(nb(0))], [X(1), Y(nb(1))]]), stroke: COL.navy, 'stroke-width': 2.6, fill: 'none' }, g);
-      label(g, X(0) + 4, Y(nb(0)) + 17 + 46 * (Y(nb(1)) - Y(nb(0))) / (X(1) - X(0)), '0.144', { class: 'lab' });   // clear of the line at any width
-      label(g, X(1), Y(nb(1)) - 14, '0.064', { class: 'lab', 'text-anchor': 'end' });
-      P = { X, Y, m, h, dyn: mk('g', { 'pointer-events': 'none' }, svg) };
+        xt: [0, 0.5, 1].map((v) => [v, v * 100 + '%']), xl: w < 420 ? 'wrong answers that repeat ŷ₀' : 'share of its wrong answers that repeat ŷ₀', yl: 'value' });
+      const paths = {};
+      for (const u of ['rep', 'test']) {
+        paths[u] = mk('g', {}, g);
+        mk('path', { d: line([[X(0), Y(f[u](0))], [X(1), Y(f[u](1))]]), stroke: col[u], 'stroke-width': 3, fill: 'none', 'stroke-dasharray': u === 'rep' ? '8 5' : 'none' }, paths[u]);
+      }
+      label(paths.test, X(0.42), Y(test(0.42)) - 13, 'test', { class: 'lab', style: `fill:${COL.test}` });
+      label(paths.rep, X(0.42), Y(rep()) - 11, 'replacement', { class: 'lab', style: `fill:${COL.rep}` });
+      P = { X, Y, m, h, paths, dyn: mk('g', { 'pointer-events': 'none' }, svg) };
       drawDyn();
       hover(svg, c, { l: m.l, r: w - m.r, t: m.t, b: h - m.b }, (px) => {
         const i = clamp(Math.round(X.inv(px) * 10), 0, 10);
         if (i !== k) set(i);
-        c.show(`<b>${i * 10}% repeat ŷ₀</b><br>ψ = ${(i / 10 * delta).toFixed(2)}, net benefit ${nb(i / 10).toFixed(3)}`, X(i / 10), Y(nb(i / 10)));
+        c.show(`<b>${i * 10}% repeat ŷ₀</b><div class="row">${key(col.test)}test ${test(i / 10).toFixed(3)}</div><div class="row">${key(col.rep)}replacement ${rep().toFixed(3)}</div>`, X(i / 10), Y(test(i / 10)));
       }, () => {});
       return h;
     });
     range.addEventListener('input', () => set(+range.value));
-    set(k);
-  }
+    return { use: (u) => { use = u; set(k); } };
+  })();
 
-  /* ================================================================ certified operating points */
-  {
-    const C = [['none', '–', '10.1%'], ['2%', '1.21%', '9.3%'], ['1%', '0.74%', '6.6%'], ['0.5%', '0.36%', '3.2%']];
-    const panel = document.getElementById('cert-panel'), btns = [...panel.querySelectorAll('[data-cert]')];
-    btns.forEach((b) => b.addEventListener('click', () => {
-      const i = +b.dataset.cert;
-      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      panel.querySelector('[data-out="flip"]').textContent = C[i][1];
-      panel.querySelector('[data-out="flip-l"]').textContent = i ? 'harmful flips on the test set' : 'harmful flips, not reported without certification';
-      panel.querySelector('[data-out="corr"]').textContent = C[i][2];
-    }));
-    fillTable('cert', table(['Target rate', 'Harmful flips, test', 'Errors corrected, test'], C));
-  }
-
-  /* ================================================================ accuracy against coincident-error rate */
-  {
-    const D = DATA.pool;   // [id, accuracy, psi, shares a family]
-    chart(document.getElementById('pool-chart'), (svg, w, c) => {
-      const h = Math.round(clamp(w * 0.66, 270, 390)), m = { l: 50, r: 18, t: 18, b: 52 };
-      const X = scale(28.5, 56, m.l, w - m.r), Y = scale(0.28, 0.52, h - m.b, m.t), g = mk('g', {}, svg);
-      axes(g, { X, Y, l: m.l, r: w - m.r, t: m.t, b: h - m.b, yt: [0.3, 0.4, 0.5].map((v) => [v, v.toFixed(1)]),
-        xt: [30, 40, 50].map((v) => [v, v + '%']), xl: 'verifier accuracy', yl: 'coincident-error rate ψ' });
-      for (let i = 0; i < D.length; i += 2) mk('line', { x1: X(D[i][1]), y1: Y(D[i][2]), x2: X(D[i + 1][1]), y2: Y(D[i + 1][2]), stroke: '#94A3B8', 'stroke-width': 1.6 }, g);
-      const off = { L1: [12, 5], L2: [-12, 5, 'end'], L3: [-12, 5, 'end'], L4: [12, 5], L5: [12, -4], L6: [12, 6], L7: [-2, 23, 'middle'], L8: [-4, -12, 'middle'] };
-      D.forEach(([id, a, p, f]) => {
-        if (f) mk('circle', { cx: X(a), cy: Y(p), r: 7, fill: COL.err, stroke: '#fff', 'stroke-width': 1.5 }, g);
-        else mk('rect', { x: X(a) - 6, y: Y(p) - 6, width: 12, height: 12, fill: COL.muted, stroke: '#fff', 'stroke-width': 1.5 }, g);
-        label(g, X(a) + off[id][0], Y(p) + off[id][1], id, { 'text-anchor': off[id][2] || 'start', ...(id === 'L3' || id === 'L4' ? { class: 'lab' } : {}) });
-      });
-      const dyn = mk('g', { 'pointer-events': 'none' }, svg);
-      hover(svg, c, { l: m.l, r: w - m.r, t: m.t, b: h - m.b }, (px, py) => {
-        const near = D.reduce((a, b) => (Math.hypot(X(b[1]) - px, Y(b[2]) - py) < Math.hypot(X(a[1]) - px, Y(a[2]) - py) ? b : a));
-        clear(dyn);
-        mk('circle', { cx: X(near[1]), cy: Y(near[2]), r: 11, fill: 'none', stroke: COL.navy, 'stroke-width': 2 }, dyn);
-        c.show(`<b>${near[0]} ${MODELS[near[0]]}</b><br>accuracy ${near[1].toFixed(1)}%, ψ = ${near[2].toFixed(2)}<br>${near[3] ? 'same family as the initial system' : 'other family'}`, X(near[1]), Y(near[2]));
-      }, () => clear(dyn));
-      return h;
-    });
-    fillTable('pool', table(['Verifier', 'Model', 'Accuracy', 'ψ', 'Family'], D.map(([id, a, p, f]) => [id, MODELS[id], a.toFixed(1) + '%', p.toFixed(2), f ? 'same as the initial system' : 'other'])));
-  }
+  /* ================================================================ one interface for the whole page: every toggle drives it */
+  const status = document.getElementById('use-status');
+  const said = {
+    rep: 'Replacement. The verifier’s answer is adopted. Both verifiers are wrong, so both final answers are wrong: same result.',
+    test: 'Test. A disagreement leads to abstention or escalation. The first verifier repeats the error, so it passes. The second disagrees, so the error is caught.'
+  };
+  const setUse = (u, announce) => {
+    root.dataset.use = u;
+    document.querySelectorAll('[data-set-use]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setUse === u)));
+    document.querySelectorAll('[data-rep][data-test]').forEach((el) => { el.textContent = el.dataset[u]; });
+    lam.use(u);
+    if (announce && status) status.textContent = said[u];
+  };
+  document.querySelectorAll('[data-set-use]').forEach((b) => b.addEventListener('click', () => setUse(b.dataset.setUse, true)));
+  setUse(new URLSearchParams(location.search).get('use') === 'test' ? 'test' : 'rep', false);
 
   /* ================================================================ valuation gap against training records */
   {
     const G = DATA.gap, lg = Math.log10;
-    const S2 = [['test', 'multiclass test', COL.sdm, ''], ['replacement', 'replacement', COL.ctl, '7 4']];
+    const S2 = [['test', 'multiclass test', COL.test, ''], ['replacement', 'replacement', COL.rep, '7 4']];
     const num = (v) => v.toLocaleString('en-US');
     chart(document.getElementById('gap-chart'), (svg, w, c) => {
-      const h = Math.round(clamp(w * 0.66, 270, 370)), m = { l: 46, r: 18, t: 16, b: 52 };
+      const h = Math.round(clamp(w * 0.72, 220, 330)), m = { l: 40, r: 10, t: 10, b: 50 };
       const X = scale(lg(430), lg(7400), m.l, w - m.r), Y = scale(-1.6, 11, h - m.b, m.t), g = mk('g', {}, svg);
       axes(g, { X, Y, l: m.l, r: w - m.r, t: m.t, b: h - m.b, yt: [0, 5, 10].map((v) => [v, String(v)]),
-        xt: [[500, '500'], [1000, '1,000'], [2000, '2,000'], [5000, '5,000']].map(([v, s]) => [lg(v), s]), xl: 'paired training records per verifier', yl: 'gain per 1,000 cases' });
+        xt: [[500, '500'], [1000, '1k'], [2000, '2k'], [5000, '5k']].map(([v, s]) => [lg(v), s]), xl: 'training records per verifier', yl: 'gain per 1,000' });
       mk('line', { x1: m.l, x2: w - m.r, y1: Y(0), y2: Y(0), stroke: COL.axis }, g);
       S2.slice().reverse().forEach(([id, , col, dash]) => {
         const R = G[id], up = R.map((p) => [X(lg(p[0])), Y(p[3])]), dn = R.slice().reverse().map((p) => [X(lg(p[0])), Y(p[2])]);
-        mk('path', { d: line(up.concat(dn)) + 'Z', fill: col, 'fill-opacity': .17 }, g);
-        mk('path', { d: line(R.map((p) => [X(lg(p[0])), Y(p[1])])), fill: 'none', stroke: col, 'stroke-width': 2.8, 'stroke-dasharray': dash || 'none' }, g);
+        mk('path', { d: line(up.concat(dn)) + 'Z', fill: col, 'fill-opacity': .14 }, g);
+        mk('path', { d: line(R.map((p) => [X(lg(p[0])), Y(p[1])])), fill: 'none', stroke: col, 'stroke-width': 2.6, 'stroke-dasharray': dash || 'none' }, g);
         R.forEach((p) => (dash ? mk('rect', { x: X(lg(p[0])) - 4.5, y: Y(p[1]) - 4.5, width: 9, height: 9, fill: col, stroke: '#fff', 'stroke-width': 1.3 }, g)
           : mk('circle', { cx: X(lg(p[0])), cy: Y(p[1]), r: 5, fill: col, stroke: '#fff', 'stroke-width': 1.3 }, g)));
       });
@@ -1085,46 +1257,16 @@
       }, () => clear(dyn));
       return h;
     });
-    fillTable('gap', table(['Interface', 'Records per verifier', 'Gain per 1,000', '95% CI'],
-      S2.flatMap(([id, name]) => G[id].map((p) => [name, num(p[0]), fmt(p[1], 1), `[${fmt(p[2], 1)}, ${fmt(p[3], 1)}]`]))));
   }
 
   /* ================================================================ onboarding: net benefit against labeled cases */
   {
     const O = DATA.onboarding, M3 = [['sdm', 'SDM', COL.sdm, ''], ['comparator', 'comparator', COL.cmp, '7 4'], ['g2ind', 'independent fallback', COL.ind, '2 3']];
-    const panel = document.getElementById('onb-panel'), range = document.getElementById('onb'), out = (k) => panel.querySelector(`[data-out="${k}"]`);
-    const say = [
-      'The gain over the comparator is largest here: 4.6 [1.4, 7.9].',
-      '',
-      'The main setting: SDM gains 3.0 [0.5, 5.6] over the comparator.',
-      '', '',
-      'With the full partition the gain disappears: −0.3 [−1.8, 1.2].',
-    ];
     const shape = (g, id, x, y, s, a) => (id === 'sdm' ? mk('circle', { cx: x, cy: y, r: s, ...a }, g)
       : id === 'comparator' ? mk('rect', { x: x - s * .9, y: y - s * .9, width: s * 1.8, height: s * 1.8, ...a }, g)
         : mk('path', { d: `M${x},${y - s * 1.15}L${x + s * 1.1},${y + s * .85}L${x - s * 1.1},${y + s * .85}Z`, ...a }, g));
-    let k = 2, P = null;
-    const drawDyn = () => {
-      if (!P) return;
-      const { X, Y, dyn, m, h } = P;
-      clear(dyn);
-      mk('line', { x1: X(k), x2: X(k), y1: m.t, y2: h - m.b, stroke: COL.navy, 'stroke-width': 1.3, 'stroke-dasharray': '4 3' }, dyn);
-      M3.slice().reverse().forEach(([id, , col]) => shape(dyn, id, X(k), Y(O[id][k]), 7.5, { fill: col, stroke: '#fff', 'stroke-width': 2 }));
-    };
-    const set = (i) => {
-      k = i;
-      range.value = String(i);
-      const err = O.nerr[i].toLocaleString('en-US');
-      out('n').textContent = O.n[i];
-      out('nerr').textContent = `cases, about ${err} initial errors`;
-      range.setAttribute('aria-valuetext', `${O.n[i]} cases: SDM ${O.sdm[i]}, comparator ${O.comparator[i]}, independent fallback ${O.g2ind[i]}`);
-      const best = Math.max(...M3.map(([id]) => O[id][i]));
-      out('onb').innerHTML = M3.map(([id, name, col, dash]) => `<li>${lineKey(col, dash)}<span>${name}</span>${O[id][i] === best ? `<b>${O[id][i].toFixed(1)}</b>` : `<span class="v">${O[id][i].toFixed(1)}</span>`}</li>`).join('');
-      out('onb-zone').textContent = say[i];
-      drawDyn();
-    };
     chart(document.getElementById('onb-chart'), (svg, w, c) => {
-      const h = Math.round(clamp(w * 0.68, 290, 400)), m = { l: 50, r: 18, t: 18, b: 70 };
+      const h = Math.round(clamp(w * 0.66, 270, 360)), m = { l: 46, r: 10, t: 12, b: 70 };
       const X = scale(-0.25, 5.25, m.l, w - m.r), Y = scale(6, 36, h - m.b, m.t), g = mk('g', {}, svg);
       axes(g, { X, Y, l: m.l, r: w - m.r, t: m.t, b: h - m.b, yt: [10, 20, 30].map((v) => [v, String(v)]), xt: O.n.map((s, i) => [i, s]), yl: 'net benefit per 1,000' });
       O.nerr.forEach((e, i) => label(g, X(i), h - m.b + 37, e.toLocaleString('en-US'), { 'text-anchor': 'middle', style: `fill:${COL.err}` }));
@@ -1136,51 +1278,49 @@
         mk('path', { d: line(O[id].map((v, i) => [X(i), Y(v)])), fill: 'none', stroke: col, 'stroke-width': 2.7, 'stroke-dasharray': dash || 'none' }, g);
         O[id].forEach((v, i) => shape(g, id, X(i), Y(v), 4.8, { fill: col, stroke: '#fff', 'stroke-width': 1.2 }));
       });
-      P = { X, Y, m, h, dyn: mk('g', { 'pointer-events': 'none' }, svg) };
-      drawDyn();
+      const dyn = mk('g', { 'pointer-events': 'none' }, svg);
       hover(svg, c, { l: m.l, r: w - m.r, t: m.t, b: h - m.b }, (px) => {
         const i = clamp(Math.round(X.inv(px)), 0, 5);
-        if (i !== k) set(i);
+        clear(dyn);
+        mk('line', { x1: X(i), x2: X(i), y1: m.t, y2: h - m.b, stroke: COL.navy, 'stroke-width': 1.3, 'stroke-dasharray': '4 3' }, dyn);
+        M3.slice().reverse().forEach(([id, , col]) => shape(dyn, id, X(i), Y(O[id][i]), 7, { fill: col, stroke: '#fff', 'stroke-width': 2 }));
         c.show(`<b>${O.n[i]} labeled cases</b>` + M3.map(([id, name, col]) => `<div class="row">${key(col)}${name} ${O[id][i].toFixed(1)}</div>`).join(''), X(i), Y(O.sdm[i]));
-      }, () => {});
+      }, () => clear(dyn));
       return h;
     });
-    range.addEventListener('input', () => set(+range.value));
-    set(k);
-    fillTable('onb', table(['Labeled cases', 'Initial errors', 'SDM', 'Comparator', 'Independent fallback'],
-      O.n.map((s, i) => [s, O.nerr[i].toLocaleString('en-US'), O.sdm[i].toFixed(1), O.comparator[i].toFixed(1), O.g2ind[i].toFixed(1)])));
   }
 
   /* ================================================================ gains with confidence intervals */
-  function forest(id, rows, dom, ticks) {   // rows: [name, gain, lo, hi, starts a group]
-    chart(document.getElementById(id), (svg, w, c) => {
-      const narrow = w < 560, pitch = narrow ? 46 : 32, m = { l: narrow ? 8 : 250, r: narrow ? 8 : 130, t: 6, b: 46 };
-      if (id === 'ver-chart' && !narrow) m.l = 90;
-      const h = m.t + pitch * rows.length + m.b, X = scale(dom[0], dom[1], m.l + 6, w - m.r - 6), g = mk('g', {}, svg);
+  function forest(id, rows, dom, ticks, o) {   // rows: [name, gain, lo, hi, starts a group]; o: label width, narrow limit
+    chart(document.getElementById(id), (svg, w) => {
+      const narrow = w < o.narrow, pitch = narrow ? 48 : 36, m = { l: narrow ? 8 : o.lab, r: narrow ? 8 : 124, t: 4, b: 50 };
+      const h = m.t + pitch * rows.length + m.b, base = h - m.b, X = scale(dom[0], dom[1], m.l + 6, w - m.r - 6), g = mk('g', {}, svg);
+      mk('line', { x1: X(0), x2: X(0), y1: m.t, y2: base, stroke: COL.muted, 'stroke-width': 1.2, 'stroke-dasharray': '5 4' }, g);
+      mk('line', { x1: m.l, x2: w - m.r, y1: base, y2: base, stroke: COL.ink, 'stroke-width': 1.2 }, g);
       ticks.forEach((v) => {
-        mk('line', { x1: X(v), x2: X(v), y1: m.t, y2: h - m.b, stroke: v ? COL.grid : COL.axis, 'stroke-width': v ? 1 : 1.4 }, g);
-        label(g, X(v), h - m.b + 19, fmt(v, 0), { 'text-anchor': 'middle' });
+        mk('line', { x1: X(v), x2: X(v), y1: base, y2: base + 6, stroke: COL.ink, 'stroke-width': 1.2 }, g);
+        label(g, X(v), base + 21, fmt(v, 0), { 'text-anchor': 'middle' });
       });
-      label(g, (m.l + w - m.r) / 2, h - 6, 'gain in net benefit per 1,000 cases', { 'text-anchor': 'middle', class: 'axt' });
+      label(g, (m.l + w - m.r) / 2, h - 7, 'gain per 1,000 cases', { 'text-anchor': 'middle' });
       rows.forEach(([name, v, lo, hi, sep], i) => {
-        const y = m.t + pitch * i + (narrow ? 32 : pitch / 2), sure = lo > 0 || hi < 0, ty = narrow ? y - 14 : y + 5;
+        const y = m.t + pitch * i + (narrow ? 33 : pitch / 2), sure = lo > 0 || hi < 0, ty = narrow ? y - 14 : y + 5;
         if (sep) mk('line', { x1: 0, x2: w, y1: m.t + pitch * i, y2: m.t + pitch * i, stroke: '#C9CED6' }, g);
-        const cls = (b) => (b ? 'lab' : 'axt');
-        // white strips keep the gridlines out of the row labels on a phone
-        const texts = [label(g, narrow ? 4 : 0, ty, name, { class: cls(name === 'pooled') }), label(g, w - (narrow ? 4 : 0), ty, `${fmt(v, 1)} [${fmt(lo, 1)}, ${fmt(hi, 1)}]`, { class: cls(sure), 'text-anchor': 'end' })];
-        if (narrow) texts.forEach((t) => { const b = t.getBBox(); g.insertBefore(mk('rect', { x: b.x - 2, y: b.y, width: b.width + 4, height: b.height, fill: '#fff' }), t); });
-        mk('line', { x1: X(lo), x2: X(hi), y1: y, y2: y, stroke: COL.sdm, 'stroke-width': 2.4 }, g);
-        mk('circle', { cx: X(v), cy: y, r: 6, fill: COL.sdm, stroke: '#fff', 'stroke-width': 1.5 }, g);
+        label(g, 0, ty, name, { class: name === 'pooled' ? 'lab' : 'axt' });
+        label(g, w, ty, `${fmt(v, 1)} [${fmt(lo, 1)}, ${fmt(hi, 1)}]`, { class: sure ? 'lab' : 'axt', 'text-anchor': 'end' });
+        const s = mk('g', { stroke: COL.navy, 'stroke-width': 2.2 }, g);
+        mk('line', { x1: X(lo), x2: X(hi), y1: y, y2: y }, s);
+        [lo, hi].forEach((e) => mk('line', { x1: X(e), x2: X(e), y1: y - 6, y2: y + 6 }, s));
+        mk('circle', { cx: X(v), cy: y, r: 5.5, fill: COL.navy }, g);
       });
       return h;
     });
   }
-  forest('ver-chart', DATA.forest, [-6.5, 9.8], [-5, 0, 5]);
+  forest('ver-chart', DATA.forest, [-6.5, 9.8], [-5, 0, 5], { lab: 62, narrow: 340 });
   forest('tra-chart', [
     ['RSNA, new verifier', 3.0, 0.5, 5.6], ['RSNA, new architecture', 1.5, -0.8, 3.8],
     ['MMLU-Pro, new verifier', 0.6, -1.8, 3.0, 1], ['MMLU-Pro, new model family', 0.2, -2.4, 2.9],
     ['VinDr-CXR, frozen policy', 0.6, -1.5, 2.7, 1], ['VinDr-CXR, 1,000 labels to adapt', 2.7, 0.4, 5.1],
-  ], [-3, 6.2], [-2, 0, 2, 4, 6]);
+  ], [-3, 6.2], [-2, 0, 2, 4, 6], { lab: 250, narrow: 600 });
 
   /* ================================================================ scroll reveal and section highlight */
   const reveals = document.querySelectorAll('.reveal');
@@ -1228,7 +1368,7 @@
     const big = dlg.querySelector('img');
     document.querySelectorAll('a.zoom').forEach((a) => a.addEventListener('click', (ev) => {
       ev.preventDefault();
-      const im = a.querySelector('img.on') || a.querySelector('img');
+      const im = a.querySelector('img');
       big.src = a.href; big.alt = im ? im.alt : '';
       dlg.showModal();
     }));
